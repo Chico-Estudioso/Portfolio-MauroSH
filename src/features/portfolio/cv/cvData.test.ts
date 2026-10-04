@@ -15,7 +15,15 @@ const profile = {
   updatedAt: null,
   updatedBy: '',
 }
-const lists = { experience: [], education: [], projects: [], skills: [], languages: [] }
+const lists = {
+  experience: [],
+  education: [],
+  projects: [],
+  skills: [],
+  languages: [],
+  socials: [],
+  customSections: [],
+}
 const privateData = { phone: '600111222', address: 'Calle Falsa 123', birthDate: '' }
 
 describe('contactLines', () => {

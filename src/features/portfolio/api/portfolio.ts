@@ -20,10 +20,10 @@ import type {
   PrivateProfile,
   Profile,
   ProfileFields,
-  SectionId,
+  SeoSettings,
   SiteSettings,
 } from '../types'
-import { byOrder, toItem, toPrivate, toProfile, toSiteSettings } from './converters'
+import { byOrder, toItem, toPrivate, toProfile, toSeo, toSiteSettings, toTexts } from './converters'
 
 type Unsubscribe = () => void
 type OnError = (error: Error) => void
@@ -135,6 +135,47 @@ export function subscribeSiteSettings(
   )
 }
 
-export async function saveHiddenSections(hiddenSections: SectionId[], uid: string) {
-  await setDoc(doc(db, 'settings', 'site'), { hiddenSections, ...meta(uid) })
+type SiteFields = Pick<SiteSettings, 'hiddenSections' | 'sectionOrder' | 'defaultTheme'>
+
+export async function saveSiteSettings(settings: SiteFields, uid: string) {
+  await setDoc(doc(db, 'settings', 'site'), {
+    hiddenSections: settings.hiddenSections,
+    sectionOrder: settings.sectionOrder,
+    defaultTheme: settings.defaultTheme,
+    ...meta(uid),
+  })
+}
+
+export function subscribeTexts(
+  onData: (texts: Record<string, string>) => void,
+  onError: OnError,
+): Unsubscribe {
+  return onSnapshot(
+    doc(db, 'settings', 'texts'),
+    (snap) => {
+      onData(toTexts(snap.data()))
+    },
+    onError,
+  )
+}
+
+export async function saveTexts(values: Record<string, string>, uid: string) {
+  await setDoc(doc(db, 'settings', 'texts'), { values, ...meta(uid) })
+}
+
+export function subscribeSeo(onData: (seo: SeoSettings) => void, onError: OnError): Unsubscribe {
+  return onSnapshot(
+    doc(db, 'settings', 'seo'),
+    (snap) => {
+      onData(toSeo(snap.data({ serverTimestamps: 'estimate' })))
+    },
+    onError,
+  )
+}
+
+export async function saveSeo(
+  seo: Pick<SeoSettings, 'title' | 'description' | 'image'>,
+  uid: string,
+) {
+  await setDoc(doc(db, 'settings', 'seo'), { ...seo, ...meta(uid) })
 }

@@ -72,16 +72,62 @@ export interface LanguageFields {
   level: string
 }
 
+export const SOCIAL_ICONS = [
+  'github',
+  'linkedin',
+  'x',
+  'instagram',
+  'youtube',
+  'itch',
+  'web',
+  'mail',
+  'otro',
+] as const
+export type SocialIcon = (typeof SOCIAL_ICONS)[number]
+export const SOCIAL_ICON_LABEL: Record<SocialIcon, string> = {
+  github: 'GitHub',
+  linkedin: 'LinkedIn',
+  x: 'X (Twitter)',
+  instagram: 'Instagram',
+  youtube: 'YouTube',
+  itch: 'itch.io',
+  web: 'Web',
+  mail: 'Email',
+  otro: 'Otro enlace',
+}
+
+export interface SocialFields {
+  label: string
+  url: string
+  icon: SocialIcon
+}
+
+/** Sección libre creada por el admin (título + contenido markdown) */
+export interface CustomSectionFields {
+  title: string
+  body: string
+}
+
 export interface ListFields {
   experience: ExperienceFields
   education: EducationFields
   projects: ProjectFields
   skills: SkillFields
   languages: LanguageFields
+  socials: SocialFields
+  customSections: CustomSectionFields
 }
 
 export type ListName = keyof ListFields
-export const LIST_NAMES = ['experience', 'education', 'projects', 'skills', 'languages'] as const
+export const LIST_NAMES = [
+  'experience',
+  'education',
+  'projects',
+  'skills',
+  'languages',
+  'socials',
+  'customSections',
+] as const
 
 export type Item<N extends ListName> = ListFields[N] & ItemMeta
 
@@ -118,6 +164,19 @@ export const SECTIONS = [
 ] as const
 export type SectionId = (typeof SECTIONS)[number]['id']
 
+/** Id de sección en el orden de la home: una fija o "custom:<id>" (sección propia) */
+export type SectionKey = SectionId | `custom:${string}`
+
+export type ThemeDefault = 'system' | 'light' | 'dark'
+
 export interface SiteSettings extends EditMeta {
-  hiddenSections: SectionId[]
+  hiddenSections: SectionKey[]
+  sectionOrder: SectionKey[]
+  defaultTheme: ThemeDefault
+}
+
+export interface SeoSettings extends EditMeta {
+  title: string
+  description: string
+  image: string
 }

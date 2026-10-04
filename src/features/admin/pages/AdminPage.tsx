@@ -9,22 +9,12 @@ import {
   savePrivateProfile,
   saveProfile,
 } from '@/features/portfolio/api/portfolio'
-import { usePortfolio, type Lists } from '@/features/portfolio/hooks/usePortfolio'
+import { onlyVisible, usePortfolio } from '@/features/portfolio/hooks/usePortfolio'
 import type { PrivateFields } from '@/features/portfolio/types'
 import { useAsync } from '@/shared/hooks/useAsync'
 import { listRecentComments } from '../api/moderation'
 import { LastEdit } from '../components/LastEdit'
 import '../admin.css'
-
-function onlyVisible(lists: Lists): Lists {
-  return {
-    experience: lists.experience.filter((i) => i.visible),
-    education: lists.education.filter((i) => i.visible),
-    projects: lists.projects.filter((i) => i.visible),
-    skills: lists.skills.filter((i) => i.visible),
-    languages: lists.languages.filter((i) => i.visible),
-  }
-}
 
 /** Panel de administración (la ruta exige rol admin y las reglas lo garantizan) */
 export function AdminPage() {
