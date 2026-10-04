@@ -6,6 +6,7 @@ export type AsyncState<T> =
 /**
  * Ejecuta `load` al montar y cada vez que cambia `key`.
  * `load` debe ser estable (useCallback) o depender solo de `key`.
+ * `reload()` vuelve a pedir los datos manteniendo los anteriores en pantalla mientras tanto.
  */
 export function useAsync<T>(
   load: () => Promise<T>,
@@ -18,9 +19,11 @@ export function useAsync<T>(
   })
   const [version, setVersion] = useState(0)
 
-  // Si cambia la clave o se pide recargar, volvemos a "cargando" durante el render
-  if (state.key !== key || state.version !== version) {
+  // Nueva clave: otros datos, volvemos a "cargando". Recarga: se mantienen los actuales.
+  if (state.key !== key) {
     setState({ status: 'loading', key, version })
+  } else if (state.version !== version) {
+    setState({ ...state, version })
   }
 
   useEffect(() => {

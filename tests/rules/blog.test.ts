@@ -261,6 +261,18 @@ describe('posts: escritura de miembros', () => {
       await assertFails(setDoc(doc(member(), 'posts/mio'), newPost('mio', MEMBER)))
     })
 
+    it('no pueden pisar un post existente con el mismo slug', async () => {
+      await assertFails(
+        setDoc(
+          doc(member(), 'posts/publicado'),
+          newPost('publicado', MEMBER, { status: 'pending' }),
+        ),
+      )
+      await assertFails(
+        setDoc(doc(member(), 'posts/borrador'), newPost('borrador', MEMBER, { status: 'pending' })),
+      )
+    })
+
     it('no pueden proponer a nombre de otro', async () => {
       await assertFails(
         setDoc(doc(member(), 'posts/mio'), newPost('mio', OTHER, { status: 'pending' })),

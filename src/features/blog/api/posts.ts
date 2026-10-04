@@ -52,13 +52,9 @@ export async function getPost(slug: string): Promise<Post | null> {
   return snap.exists() ? toPost(snap.id, snap.data()) : null
 }
 
+/** Solo admin: los miembros no pueden leer posts que no sean publicados o suyos. */
 export async function postExists(slug: string): Promise<boolean> {
-  try {
-    return (await getDoc(doc(db, 'posts', slug))).exists()
-  } catch {
-    // Sin permiso para leerlo (p. ej. borrador ajeno): existe
-    return true
-  }
+  return (await getDoc(doc(db, 'posts', slug))).exists()
 }
 
 interface Author {
