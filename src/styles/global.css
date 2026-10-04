@@ -10,6 +10,7 @@ html {
   color-scheme: light;
 }
 
+html[data-theme='dark'],
 html[data-theme='joker'] {
   color-scheme: dark;
 }
@@ -116,10 +117,28 @@ img {
 
 .site-header__nav {
   display: flex;
+  align-items: center;
   gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  border-color: var(--color-text);
 }
 
 .site-header__nav a {

@@ -6,22 +6,31 @@
 
 :root {
   /* ---------- Primitivos: paleta ---------- */
-  --color-lila-50: #f3eeff; /* Fondo */
-  --color-lila-100: #e6daff; /* Superficie */
+  --color-lila-50: #f3eeff; /* Fondo original (DESIGN.md) */
+  --color-lila-75: #e9e1f7; /* Fondo del tema claro: algo más oscuro para no cansar la vista */
+  --color-lila-100: #e6daff; /* Superficie original */
+  --color-lila-150: #dccff5; /* Superficie del tema claro */
+  --color-lila-200: #ece6fa; /* Texto del tema oscuro */
+  --color-lila-250: #c4b8e6; /* Texto secundario del tema oscuro */
+  --color-lila-350: #c9b3ff; /* Enlaces del tema oscuro */
   --color-lila-300: #b79cff; /* Morado principal */
   --color-lila-700: #4b3a75; /* Derivado: texto secundario (AA sobre lila-50/100) */
   --color-lila-900: #2a1b4d; /* Morado oscuro: texto y títulos */
   --color-lila-950: #150c2b; /* Derivado: fondo del tema joker */
+  --color-night-900: #17112b; /* Fondo del tema oscuro */
+  --color-night-800: #241b42; /* Superficie del tema oscuro */
+  --color-night-700: #3d2e6b; /* Chips y rellenos del tema oscuro */
+  --color-night-500: #6e5ca8; /* Bordes del tema oscuro (3:1) */
   --color-neon: #39ff14; /* Verde neón: acento, CTAs, hover */
   --color-joker: #7cfc00; /* Verde Joker */
   --color-magenta: #d946ef; /* Magenta puntual */
-  --color-danger: #b42318; /* Derivado: errores (AA sobre lila-50) */
+  --color-danger: #a1201a; /* Derivado: errores (AA sobre lila-75/150) */
   --color-danger-light: #ff9b8f; /* Derivado: errores en tema joker (AA sobre lila-900/950) */
   --color-magenta-light: #f0abfc; /* Derivado: magenta legible sobre oscuro */
 
   /* ---------- Semánticos: tema claro (por defecto) ---------- */
-  --color-bg: var(--color-lila-50);
-  --color-surface: var(--color-lila-100);
+  --color-bg: var(--color-lila-75);
+  --color-surface: var(--color-lila-150);
   --color-primary: var(--color-lila-300);
   --color-text: var(--color-lila-900);
   --color-text-muted: var(--color-lila-700);
@@ -85,6 +94,30 @@
   --duration-fast: 120ms;
   --duration-base: 200ms;
   --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Tema oscuro de la web: morado noche, el neón solo en botones y enlaces activos */
+[data-theme='dark'] {
+  --color-bg: var(--color-night-900);
+  --color-surface: var(--color-night-800);
+  --color-primary: var(--color-night-700);
+  --color-text: var(--color-lila-200);
+  --color-text-muted: var(--color-lila-250);
+  --color-heading: var(--color-lila-300);
+  --color-border: var(--color-night-500);
+  --color-link: var(--color-lila-350);
+  --color-link-active: var(--color-lila-200);
+  --color-link-active-decoration: var(--color-neon);
+  --color-accent: var(--color-neon);
+  --color-accent-hover: var(--color-joker);
+  --color-accent-contrast: var(--color-night-900);
+  --color-focus: var(--color-neon);
+  --color-highlight: var(--color-magenta-light);
+  --color-error: var(--color-danger-light);
+  --color-badge-draft: var(--color-lila-300);
+  --color-badge-pending: var(--color-magenta-light);
+  --color-badge-text: var(--color-night-900);
+  --shadow-card: 4px 4px 0 var(--color-night-500);
 }
 
 /* Tema oscuro del blog secreto: más verde neón */

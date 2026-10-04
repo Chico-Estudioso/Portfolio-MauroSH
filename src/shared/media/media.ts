@@ -143,7 +143,7 @@ export function loadMedia(mediaRef: string): Promise<LoadedMedia> {
 /** Descarga un archivo media con su nombre (o abre la URL si ya está en Storage u otro sitio) */
 export async function downloadMedia(mediaRef: string, fileName?: string): Promise<void> {
   const a = document.createElement('a')
-  if (mediaRef.startsWith("https://")) {
+  if (mediaRef.startsWith('https://')) {
     a.href = mediaRef
     a.target = '_blank'
     a.rel = 'noopener noreferrer'
