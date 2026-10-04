@@ -117,3 +117,14 @@ Sin él, el blog funciona igual pegando la URL de la imagen.
 npm run test:rules                             # siempre antes de subir
 npx firebase deploy --only firestore:rules
 ```
+
+## 10. Desplegar la web
+
+`npm run build` usa `.env.production`, que fuerza `VITE_USE_EMULATORS=false` aunque tu
+`.env.local` diga `true`. Así la web publicada siempre apunta al Firebase real.
+
+```bash
+npm run deploy   # build + firebase deploy --only hosting,firestore:rules
+```
+
+La web queda en https://portfolio-maurosh.web.app
