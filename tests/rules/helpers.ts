@@ -11,5 +11,10 @@ export function createTestEnv(): Promise<RulesTestEnvironment> {
       host: '127.0.0.1',
       port: 8080,
     },
+    storage: {
+      rules: readFileSync(new URL('../../storage.rules', import.meta.url), 'utf8'),
+      host: '127.0.0.1',
+      port: 9199,
+    },
   })
 }
