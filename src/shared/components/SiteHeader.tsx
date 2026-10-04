@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router'
 import { useAuth, useHasRole } from '@/features/auth/useAuth'
+import { ThemeToggle } from '@/shared/theme/ThemeToggle'
 
 export function SiteHeader() {
   const { user } = useAuth()
@@ -31,6 +32,9 @@ export function SiteHeader() {
           )}
           <li>
             <NavLink to="/login">{user ? 'Mi cuenta' : 'Acceder'}</NavLink>
+          </li>
+          <li>
+            <ThemeToggle />
           </li>
         </ul>
       </nav>

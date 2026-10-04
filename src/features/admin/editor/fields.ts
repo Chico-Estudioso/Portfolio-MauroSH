@@ -3,6 +3,8 @@ import {
   EXPERIENCE_KIND_LABEL,
   SKILL_GROUPS,
   SKILL_GROUP_LABEL,
+  SOCIAL_ICONS,
+  SOCIAL_ICON_LABEL,
   type Item,
   type ListFields,
   type ListName,
@@ -140,6 +142,38 @@ export const LIST_CONFIG: { [N in ListName]: ListConfig<N> } = {
     ],
     empty: () => ({ name: '', level: '' }),
     summary: (i) => [i.name, i.level].filter(Boolean).join(' · '),
+  },
+  socials: {
+    label: 'Redes y enlaces',
+    singular: 'enlace',
+    fields: [
+      { key: 'label', label: 'Nombre', type: 'text', required: true, max: 40 },
+      {
+        key: 'url',
+        label: 'URL (o mailto:correo@…)',
+        type: 'url',
+        required: true,
+        max: 500,
+      },
+      {
+        key: 'icon',
+        label: 'Icono',
+        type: 'select',
+        options: SOCIAL_ICONS.map((i) => ({ value: i, label: SOCIAL_ICON_LABEL[i] })),
+      },
+    ],
+    empty: () => ({ label: '', url: '', icon: 'web' }),
+    summary: (i) => `${i.label} · ${SOCIAL_ICON_LABEL[i.icon]}`,
+  },
+  customSections: {
+    label: 'Secciones propias',
+    singular: 'sección',
+    fields: [
+      { key: 'title', label: 'Título', type: 'text', required: true, max: 80 },
+      { key: 'body', label: 'Contenido', type: 'markdown', max: 10000 },
+    ],
+    empty: () => ({ title: '', body: '' }),
+    summary: (i) => i.title,
   },
 }
 

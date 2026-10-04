@@ -10,7 +10,9 @@ import {
   type ListName,
   type PrivateProfile,
   type Profile,
-  type SectionId,
+  SOCIAL_ICONS,
+  type SectionKey,
+  type SeoSettings,
   type SiteSettings,
 } from '../types'
 
@@ -71,6 +73,12 @@ export const FIELD_CONVERTERS: { [N in ListName]: (d: DocumentData) => ListField
     primary: bool(d.primary, true),
   }),
   languages: (d) => ({ name: str(d.name), level: str(d.level) }),
+  socials: (d) => ({
+    label: str(d.label),
+    url: str(d.url),
+    icon: oneOf(SOCIAL_ICONS, d.icon, 'otro'),
+  }),
+  customSections: (d) => ({ title: str(d.title), body: str(d.body) }),
 }
 
 export function toItem<N extends ListName>(name: N, id: string, data: DocumentData): Item<N> {
@@ -92,6 +100,7 @@ export function toProfile(data: DocumentData | undefined): Profile | null {
     linkedin: str(data.linkedin),
     location: str(data.location),
     photoUrl: str(data.photoUrl),
+    cvFile: str(data.cvFile),
     ...toMeta(data),
   }
 }
@@ -105,13 +114,38 @@ export function toPrivate(data: DocumentData | undefined): PrivateProfile {
   }
 }
 
-const SECTION_IDS = SECTIONS.map((s) => s.id)
+const SECTION_IDS: string[] = SECTIONS.map((s) => s.id)
+
+export function isSectionKey(value: string): value is SectionKey {
+  return SECTION_IDS.includes(value) || /^custom:[A-Za-z0-9_-]+$/.test(value)
+}
 
 export function toSiteSettings(data: DocumentData | undefined): SiteSettings {
+  const theme: unknown = data?.defaultTheme
   return {
-    hiddenSections: strList(data?.hiddenSections).filter((s): s is SectionId =>
-      (SECTION_IDS as string[]).includes(s),
-    ),
+    hiddenSections: strList(data?.hiddenSections).filter(isSectionKey),
+    sectionOrder: strList(data?.sectionOrder).filter(isSectionKey),
+    defaultTheme: theme === 'light' || theme === 'dark' ? theme : 'system',
     ...toMeta(data ?? {}),
   }
+}
+
+export function toSeo(data: DocumentData | undefined): SeoSettings {
+  return {
+    title: str(data?.title),
+    description: str(data?.description),
+    image: str(data?.image),
+    ...toMeta(data ?? {}),
+  }
+}
+
+/** Textos editables: solo strings */
+export function toTexts(data: DocumentData | undefined): Record<string, string> {
+  const values: unknown = data?.values
+  if (typeof values !== 'object' || values === null) return {}
+  return Object.fromEntries(
+    Object.entries(values as Record<string, unknown>).filter(
+      (entry): entry is [string, string] => typeof entry[1] === 'string',
+    ),
+  )
 }

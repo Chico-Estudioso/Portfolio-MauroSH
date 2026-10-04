@@ -24,6 +24,7 @@ React + Vite + TypeScript, React Router, Firebase (Auth, Firestore, Hosting), Fi
 - npm run seed:blog -> datos de ejemplo del blog en el emulador
 - npm run seed:portfolio -- [--emulator] [--force] -> vuelca CONTENT.md a Firestore (no pisa ediciones)
 - npm run set-admin -- <email> [--role admin|memberEsp|member] [--revoke] [--emulator] -> rol vía Admin SDK (solo local)
+- npm run migrate:media -- [--dry-run] -> pasa los archivos de Firestore (media) a Storage (cuando haya Blaze)
 - npm run deploy -> build + firebase deploy --only hosting,firestore:rules (manual)
 - Deploy automático: cada push a `main` pasa la CI y despliega (.github/workflows/ci-deploy.yml)
 

@@ -9,6 +9,7 @@ export const profile: Profile = {
   linkedin: '',
   location: '',
   photoUrl: '',
+  cvFile: '',
   updatedAt: null,
   updatedBy: '',
 }
