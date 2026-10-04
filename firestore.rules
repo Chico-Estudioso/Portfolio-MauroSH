@@ -103,8 +103,21 @@ service cloud.firestore {
         && isReqStr(d.name, 40) && isStr(d.level, 60);
     }
 
+    function isValidSocial(d) {
+      return isValidItem(d, ['label', 'url', 'icon'])
+        && isReqStr(d.label, 40) && isReqStr(d.url, 500)
+        && d.icon in ['github', 'linkedin', 'x', 'instagram', 'youtube', 'itch', 'web', 'mail', 'otro'];
+    }
+
+    function isValidCustomSection(d) {
+      return isValidItem(d, ['title', 'body'])
+        && isReqStr(d.title, 80) && isStr(d.body, 10000);
+    }
+
     function isValidItemFor(collection, d) {
       return (collection == 'experience' && isValidExperience(d))
+        || (collection == 'socials' && isValidSocial(d))
+        || (collection == 'customSections' && isValidCustomSection(d))
         || (collection == 'education' && isValidEducation(d))
         || (collection == 'projects' && isValidProject(d))
         || (collection == 'skills' && isValidSkill(d))
@@ -114,18 +127,20 @@ service cloud.firestore {
     // Listas del portfolio: el público solo ve lo visible (las consultas deben filtrar por
     // visible == true); el admin lo ve y lo edita todo.
     match /{collection}/{itemId} {
-      allow read: if collection in ['experience', 'education', 'projects', 'skills', 'languages']
+      allow read: if collection in ['experience', 'education', 'projects', 'skills', 'languages',
+                                    'socials', 'customSections']
         && (isAdmin() || resource.data.visible == true);
       allow create, update: if isAdmin() && isValidItemFor(collection, request.resource.data);
       allow delete: if isAdmin()
-        && collection in ['experience', 'education', 'projects', 'skills', 'languages'];
+        && collection in ['experience', 'education', 'projects', 'skills', 'languages',
+                          'socials', 'customSections'];
     }
 
     match /profile/main {
       allow read: if true;
       allow write: if isAdmin()
         && request.resource.data.keys().hasOnly(['name', 'headline', 'about', 'email', 'github',
-                                                 'linkedin', 'location', 'photoUrl',
+                                                 'linkedin', 'location', 'photoUrl', 'cvFile',
                                                  'updatedAt', 'updatedBy'])
         && isReqStr(request.resource.data.name, 80)
         && isStr(request.resource.data.headline, 160)
@@ -135,6 +150,7 @@ service cloud.firestore {
         && isStr(request.resource.data.linkedin, 300)
         && isStr(request.resource.data.location, 120)
         && isStr(request.resource.data.photoUrl, 2000)
+        && isStr(request.resource.data.get('cvFile', ''), 2000)
         && hasValidMeta(request.resource.data);
     }
 
@@ -153,9 +169,64 @@ service cloud.firestore {
     match /settings/site {
       allow read: if true;
       allow write: if isAdmin()
-        && request.resource.data.keys().hasOnly(['hiddenSections', 'updatedAt', 'updatedBy'])
-        && isStrList(request.resource.data.hiddenSections, 10, 30)
+        && request.resource.data.keys().hasOnly(['hiddenSections', 'sectionOrder', 'defaultTheme',
+                                                 'updatedAt', 'updatedBy'])
+        && isStrList(request.resource.data.hiddenSections, 40, 60)
+        && isStrList(request.resource.data.get('sectionOrder', []), 40, 60)
+        && request.resource.data.get('defaultTheme', 'system') in ['system', 'light', 'dark']
         && hasValidMeta(request.resource.data);
+    }
+
+    // Textos de la web editables (mapa clave -> texto)
+    match /settings/texts {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['values', 'updatedAt', 'updatedBy'])
+        && request.resource.data.values is map
+        && request.resource.data.values.size() <= 80
+        && hasValidMeta(request.resource.data);
+    }
+
+    match /settings/seo {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['title', 'description', 'image',
+                                                 'updatedAt', 'updatedBy'])
+        && isStr(request.resource.data.title, 70)
+        && isStr(request.resource.data.description, 200)
+        && isStr(request.resource.data.image, 2000)
+        && hasValidMeta(request.resource.data);
+    }
+
+    // Archivos guardados en Firestore (imágenes y PDFs) troceados en base64.
+    // Lectura pública (se muestran en la web); solo el admin sube y borra.
+    match /media/{mediaId} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['name', 'mime', 'size', 'chunks',
+                                                 'updatedAt', 'updatedBy'])
+        && isReqStr(request.resource.data.name, 200)
+        && request.resource.data.mime in ['image/webp', 'image/png', 'image/jpeg', 'image/gif',
+                                          'image/avif', 'application/pdf']
+        && request.resource.data.size is int
+        && request.resource.data.size > 0
+        && request.resource.data.size <= 4500000
+        && request.resource.data.chunks is int
+        && request.resource.data.chunks >= 1
+        && request.resource.data.chunks <= 8
+        && hasValidMeta(request.resource.data);
+      allow delete: if isAdmin();
+
+      match /chunks/{chunkId} {
+        allow read: if true;
+        allow create, update: if isAdmin()
+          && chunkId.matches('^[0-7]$')
+          && request.resource.data.keys().hasOnly(['data'])
+          && request.resource.data.data is string
+          && request.resource.data.data.size() > 0
+          && request.resource.data.data.size() <= 800000;
+        allow delete: if isAdmin();
+      }
     }
 
     // Moderación: el admin puede listar todos los comentarios del blog (collectionGroup)

@@ -10,7 +10,8 @@ import { routes } from './router'
 vi.mock('@/lib/firebase', () => ({ auth: {}, db: {}, storage: {}, useEmulators: true }))
 
 // La home lee de Firestore: aquí se simula un portfolio mínimo
-vi.mock('@/features/portfolio/hooks/usePortfolio', () => ({
+vi.mock('@/features/portfolio/hooks/usePortfolio', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/features/portfolio/hooks/usePortfolio')>()),
   usePortfolio: () => ({
     status: 'ready',
     profile: {
@@ -22,11 +23,28 @@ vi.mock('@/features/portfolio/hooks/usePortfolio', () => ({
       linkedin: '',
       location: '',
       photoUrl: '',
+      cvFile: '',
       updatedAt: null,
       updatedBy: '',
     },
-    lists: { experience: [], education: [], projects: [], skills: [], languages: [] },
-    settings: { hiddenSections: [], updatedAt: null, updatedBy: '' },
+    lists: {
+      experience: [],
+      education: [],
+      projects: [],
+      skills: [],
+      languages: [],
+      socials: [],
+      customSections: [],
+    },
+    settings: {
+      hiddenSections: [],
+      sectionOrder: [],
+      defaultTheme: 'system',
+      updatedAt: null,
+      updatedBy: '',
+    },
+    texts: {},
+    seo: { title: '', description: '', image: '', updatedAt: null, updatedBy: '' },
   }),
 }))
 

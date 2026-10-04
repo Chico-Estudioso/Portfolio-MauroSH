@@ -8,11 +8,30 @@
       name="description"
       content="Portfolio de Mauro Serrano Hevia, programador IA, web y multiplataforma."
     />
+    <script>
+      // Aplica el tema guardado (o el del sistema) ANTES de pintar: sin parpadeo blanco
+      ;(function () {
+        try {
+          var p = localStorage.getItem('theme')
+          var dark =
+            p === 'dark' ||
+            ((p === null || p === 'system') &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches)
+          if (dark) document.documentElement.dataset.theme = 'dark'
+        } catch (e) {}
+      })()
+    </script>
     <style>
       /* Esqueleto mientras carga el JS (primera pintura inmediata). Colores de tokens.css */
       body {
         margin: 0;
-        background: #f3eeff;
+        background: #e9e1f7;
+      }
+      [data-theme='dark'] body {
+        background: #17112b;
+      }
+      [data-theme='dark'] .boot {
+        color: #ece6fa;
       }
       .boot {
         display: grid;

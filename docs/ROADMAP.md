@@ -21,8 +21,12 @@ Lo que necesita una acción tuya (se revisa en cada fase):
 - [ ] **CSP completa:** revisar la consola de la web publicada y activarla (ver docs/SECURITY.md).
 - [ ] **Completar el portfolio desde el modo edición:** LinkedIn, ubicación, foto, enlaces y stack
       de proyectos, meses de STEMDO/DAM, datos privados en `/admin`.
-- [ ] **Plan Blaze** si quieres subir portadas a Storage en producción (la opción de URL a mano
-      funciona sin él). Luego: `npx firebase deploy --only storage`.
+- [ ] **Subir tu foto y tu CV en PDF** (modo edición → Perfil; `/admin` → «Mi CV en PDF»).
+- [ ] **Imagen para compartir (SEO):** pon una URL https (las subidas no sirven para redes).
+- [ ] **Contarme tu idea del minijuego** (flujo rápido de varios pasos encadenados).
+- [ ] **Cuando haya Blaze sin cobros:** pasar los archivos a Storage con
+      `npm run migrate:media -- --dry-run` (y luego sin `--dry-run`) y
+      `npx firebase deploy --only storage`.
 - [ ] **Definir qué es `memberEsp`** (de momento tiene los mismos permisos que `member`).
 - [ ] **Crear las categorías reales del blog** en `/secreto/ajustes`.
 - [ ] **Fechas de DAW** por confirmar (puestas sep 2022 – jun 2024).
@@ -97,15 +101,36 @@ Lo que necesita una acción tuya (se revisa en cada fase):
   de carga. Lighthouse local (escritorio): 99 / 100 / 96 / 100. Lighthouse en la CI tras cada
   deploy contra la web publicada.
 
+## Fase 2.5 — Personalización ✅ (`fase-2-5-personalizacion`)
+
+- **Archivos sin Blaze:** imágenes y PDFs guardados en Firestore (`media/{id}` + trozos base64
+  de ≤ 800.000 caracteres en `media/{id}/chunks`). Las imágenes se reducen a WebP de 1200 px
+  como máximo en el navegador (una foto de 1 MB queda en ~10-200 KB). Los campos guardan
+  `media:<id>` o una URL https. Script `migrate:media` preparado para pasar a Storage.
+- **CV propio:** en `/admin` se sube, reemplaza o quita tu PDF. «Descargar CV» en la home da tu
+  PDF si existe y, si no, el generado.
+- **Temas:** claro más suave (fondo `#E9E1F7`), oscuro nuevo (morado noche) y joker para el
+  blog. Interruptor en la cabecera (claro → oscuro → sistema), recordado en el navegador, sin
+  parpadeo al cargar. Contraste AA comprobado en los dos temas.
+- **Más editable desde el modo edición:**
+  - textos de la web (`settings/texts`): títulos de secciones, botones, contacto, pie;
+  - redes y enlaces (`socials`): en el hero, en contacto y en el pie;
+  - orden de las secciones arrastrando, con mostrar u ocultar, y tema por defecto (`settings/site`);
+  - SEO: título, descripción e imagen para compartir (`settings/seo`);
+  - secciones propias en markdown (`customSections`), que se pueden ordenar con las demás.
+- Reglas nuevas con validación e historial: 136 tests de reglas, 94 unitarios y E2E con
+  emuladores (foto, CV propio y generado, tema, textos, redes, sección propia, orden y SEO).
+
 ## Fase 7 — Pulido (pendiente)
 
-- Accesibilidad (auditoría AA, teclado), rendimiento móvil ≥ 90, SEO (Open Graph desde el
-  perfil), activar la CSP completa.
+- Accesibilidad (auditoría AA, teclado), rendimiento móvil ≥ 90, activar la CSP completa.
+- SEO: meta Open Graph estáticas en el build (algunas redes no ejecutan JS al generar la vista
+  previa).
 - Tests E2E de Playwright dentro del repo y en la CI.
 
 ## Decisiones
 
-- **Tipografía:** Bangers (titulares) + Inter (cuerpo), desde Google Fonts.
+- **Tipografía:** Bangers (titulares) + Inter (cuerpo), alojadas en la propia web (`@fontsource`).
 - **Colores:** solo vía tokens semánticos; Stylelint prohíbe hex fuera de `tokens.css`.
   El verde neón nunca es texto sobre fondo claro (contraste 1.19:1); se usa como relleno con
   texto `#2A1B4D` (11.4:1).
@@ -131,8 +156,10 @@ Lo que necesita una acción tuya (se revisa en cada fase):
 - **Blog: propuestas de miembros.** No pueden editarlas ni borrarlas tras enviarlas; el admin
   las publica, edita o borra. Un member no puede pisar un post existente (las reglas lo
   tratan como edición).
-- **Storage:** solo `blog/covers/`, imágenes PNG/JPG/WebP/GIF/AVIF de menos de 5 MB (SVG no,
-  por seguridad). Lectura con sesión; escritura solo admin.
+- **Archivos en Firestore mientras no haya Blaze** (Storage necesita Blaze). Colección
+  `media` de lectura pública, escritura solo admin, mime en lista blanca (imágenes sin SVG y
+  PDF), ≤ 4,5 MB y ≤ 8 trozos. Las reglas de Storage (`blog/covers/`, `portfolio/`) se quedan
+  listas para cuando se active.
 - **Deploy continuo:** GitHub Actions despliega en cada push a `main` tras pasar toda la CI.
   Autenticación sin claves (Workload Identity Federation) restringida a este repo y a `main`.
 - **Datos privados en Firestore** (`private/profile`), solo admin. Criterio general: guardar en
@@ -140,4 +167,7 @@ Lo que necesita una acción tuya (se revisa en cada fase):
 - **Fechas** "AAAA-MM", "AAAA" (solo año) o vacío; `end: null` = actualidad.
 - **Sin índices compuestos** en el portfolio: el público filtra `visible == true` y se ordena
   en cliente.
-- **Firebase Storage** en su propio módulo (`src/lib/storage.ts`) para no cargarlo en la home.
+- **Tema:** el visitante manda (localStorage `theme`); si no ha elegido, el ajuste del admin;
+  si no, el del sistema. El blog secreto fuerza el tema joker y al salir se restaura.
+- **Textos editables con respaldo:** los textos por defecto viven en el código
+  (`src/features/portfolio/texts.ts`); en Firestore solo se guardan los cambiados.

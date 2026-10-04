@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { MediaImage } from '@/shared/media/MediaImage'
 import type { Category, Post } from '../types'
 import { STATUS_LABEL } from '../types'
 import { formatDate } from '../utils/formatDate'
@@ -25,7 +26,7 @@ export function PostCard({ post, category, featured = false }: PostCardProps) {
       </span>
 
       {post.coverUrl && (
-        <img className="playing-card__cover" src={post.coverUrl} alt="" loading="lazy" />
+        <MediaImage className="playing-card__cover" source={post.coverUrl} loading="lazy" />
       )}
 
       <div className="playing-card__body">

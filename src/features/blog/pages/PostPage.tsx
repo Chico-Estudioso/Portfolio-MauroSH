@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 import { Link, useParams } from 'react-router'
 import { useHasRole } from '@/features/auth/useAuth'
+import { MediaImage } from '@/shared/media/MediaImage'
 import { useAsync } from '@/shared/hooks/useAsync'
 import { listCategories } from '../api/categories'
 import { getPost } from '../api/posts'
@@ -52,7 +53,7 @@ export function PostPage() {
         <Link to="/secreto">← Volver a la mesa</Link>
       </p>
 
-      {post.coverUrl && <img className="post__cover" src={post.coverUrl} alt="" />}
+      {post.coverUrl && <MediaImage className="post__cover" source={post.coverUrl} />}
 
       <header className="post__header">
         {post.status !== 'published' && (

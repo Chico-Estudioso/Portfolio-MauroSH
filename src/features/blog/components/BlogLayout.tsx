@@ -1,20 +1,24 @@
 import { useEffect } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { useHasRole } from '@/features/auth/useAuth'
+import { useTheme } from '@/shared/theme/ThemeContext'
 import { JokerSmile } from './JokerSmile'
 import '../blog.css'
 
 /** Todo /secreto usa el tema oscuro "joker" */
 export function BlogLayout() {
   const isAdmin = useHasRole('admin')
+  const { reapply } = useTheme()
 
   useEffect(() => {
     const root = document.documentElement
     root.dataset.theme = 'joker'
     return () => {
+      // Al salir del blog vuelve el tema elegido por el visitante (claro u oscuro)
       delete root.dataset.theme
+      reapply()
     }
-  }, [])
+  }, [reapply])
 
   return (
     <div className="blog">

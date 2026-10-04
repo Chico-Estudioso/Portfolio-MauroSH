@@ -1,6 +1,6 @@
 # Checklist de seguridad
 
-Revisado en la fase 2+6. Marca lo que cambie en cada fase.
+Revisado en la fase 2.5. Marca lo que cambie en cada fase.
 
 ## Acceso y datos
 
@@ -19,8 +19,15 @@ Revisado en la fase 2+6. Marca lo que cambie en cada fase.
       `pending` solo si `settings/blog.membersCanPost`; comentarios: crear (member), borrar
       (autor o admin), nadie edita.
 - [x] **Moderación:** listar todos los comentarios (`collectionGroup`) solo admin.
-- [x] **Storage:** solo imágenes PNG/JPG/WebP/GIF/AVIF de menos de 5 MB (SVG no: puede llevar
-      scripts). Escritura solo admin.
+- [x] **Archivos (`media` en Firestore):** lectura pública, escritura solo admin con historial;
+      mime en lista blanca (PNG/JPG/WebP/GIF/AVIF y PDF; SVG no: puede llevar scripts),
+      ≤ 4,5 MB, ≤ 8 trozos de ≤ 800.000 caracteres. Se muestran como `blob:` desde el
+      navegador, nunca como HTML. Nada privado debe subirse aquí (es público).
+- [x] **Storage** (para cuando haya Blaze): mismas restricciones de tipo y tamaño. Escritura
+      solo admin.
+- [x] **Ajustes** (`settings/site`, `settings/texts`, `settings/seo`) y listas `socials` y
+      `customSections`: lectura pública, escritura solo admin, con tamaños limitados. Los
+      enlaces de redes pasan por `safeUrl` (solo http/https y `mailto:`).
 - [x] **Tests de reglas** con el emulador en la CI (`npm run test:rules`), con casos permitidos
       y denegados para anónimo, member, memberEsp, admin y rol inventado. Pruebas de mutación
       hechas a mano en las reglas críticas.
@@ -46,7 +53,7 @@ Revisado en la fase 2+6. Marca lo que cambie en cada fase.
 - [x] **CSP activa** para lo que no puede romper nada: `object-src 'none'`, `base-uri`,
       `form-action`, `frame-ancestors 'none'`.
 - [ ] **CSP completa en modo Report-Only.** Pendiente: abrir la web publicada, iniciar sesión
-      con Google y con email, entrar al blog, subir una imagen y exportar el CV mirando la
+      con Google y con email, entrar al blog, subir una imagen, descargar el CV mirando la
       consola (F12). Si no hay avisos `[Report Only]`, cambiar la cabecera a
       `Content-Security-Policy` en `firebase.json`.
 - [x] Sesión con `browserLocalPersistence`; las redirecciones tras el login solo aceptan rutas

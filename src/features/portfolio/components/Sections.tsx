@@ -8,6 +8,8 @@ import {
 } from '../types'
 import { formatRange, safeUrl } from '../utils/format'
 import { HiddenBadge, Section } from './Section'
+import { MediaImage } from '@/shared/media/MediaImage'
+import type { Texts } from '../texts'
 import { SocialLinks } from './SocialLinks'
 
 // react-markdown pesa: se carga aparte para no frenar la primera pintura de la home
@@ -17,34 +19,51 @@ const Markdown = lazy(async () => ({
 
 interface HeroProps {
   profile: Profile
+  socials: Item<'socials'>[]
+  t: Texts
   onDownloadCv: () => void
   cvBusy: boolean
 }
 
-export function Hero({ profile, onDownloadCv, cvBusy }: HeroProps) {
+export function Hero({ profile, socials, t, onDownloadCv, cvBusy }: HeroProps) {
   return (
     <header className="hero">
-      <p className="hero__kicker">Portfolio</p>
+      <MediaImage
+        className="hero__photo"
+        source={profile.photoUrl}
+        alt={`Foto de ${profile.name}`}
+        width={160}
+        height={160}
+      />
+      <p className="hero__kicker">{t('heroKicker')}</p>
       <h1 className="hero__title">{profile.name}</h1>
       {profile.headline && <p className="hero__headline">{profile.headline}</p>}
       {profile.location && <p className="hero__location">{profile.location}</p>}
       <div className="hero__actions">
         <a className="button button--primary" href="#contacto">
-          Contactar
+          {t('ctaContact')}
         </a>
         <button type="button" className="button" onClick={onDownloadCv} disabled={cvBusy}>
-          {cvBusy ? 'Generando CV…' : 'Descargar CV'}
+          {cvBusy ? 'Preparando CV…' : t('ctaCv')}
         </button>
       </div>
-      <SocialLinks profile={profile} className="hero__social" />
+      <SocialLinks profile={profile} socials={socials} className="hero__social" />
     </header>
   )
 }
 
-export function AboutSection({ profile, hidden }: { profile: Profile; hidden: boolean }) {
+export function AboutSection({
+  profile,
+  hidden,
+  title,
+}: {
+  profile: Profile
+  hidden: boolean
+  title: string
+}) {
   if (!profile.about.trim()) return null
   return (
-    <Section id="sobre-mi" title="Sobre mí" editTarget={{ kind: 'profile' }} hidden={hidden}>
+    <Section id="sobre-mi" title={title} editTarget={{ kind: 'profile' }} hidden={hidden}>
       <div className="about">
         <Suspense fallback={<p className="about__fallback">{profile.about}</p>}>
           <Markdown>{profile.about}</Markdown>
@@ -57,14 +76,16 @@ export function AboutSection({ profile, hidden }: { profile: Profile; hidden: bo
 export function ExperienceSection({
   items,
   hidden,
+  title,
 }: {
   items: Item<'experience'>[]
   hidden: boolean
+  title: string
 }) {
   return (
     <Section
       id="experiencia"
-      title="Experiencia"
+      title={title}
       editTarget={{ kind: 'list', name: 'experience' }}
       hidden={hidden}
     >
@@ -103,14 +124,16 @@ export function ExperienceSection({
 export function EducationSection({
   items,
   hidden,
+  title,
 }: {
   items: Item<'education'>[]
   hidden: boolean
+  title: string
 }) {
   return (
     <Section
       id="formacion"
-      title="Formación"
+      title={title}
       editTarget={{ kind: 'list', name: 'education' }}
       hidden={hidden}
     >
@@ -138,11 +161,19 @@ export function EducationSection({
   )
 }
 
-export function ProjectsSection({ items, hidden }: { items: Item<'projects'>[]; hidden: boolean }) {
+export function ProjectsSection({
+  items,
+  hidden,
+  title,
+}: {
+  items: Item<'projects'>[]
+  hidden: boolean
+  title: string
+}) {
   return (
     <Section
       id="proyectos"
-      title="Proyectos"
+      title={title}
       editTarget={{ kind: 'list', name: 'projects' }}
       hidden={hidden}
     >
@@ -150,7 +181,6 @@ export function ProjectsSection({ items, hidden }: { items: Item<'projects'>[]; 
         {items.map((item) => {
           const url = safeUrl(item.url)
           const repo = safeUrl(item.repoUrl)
-          const image = safeUrl(item.imageUrl)
           return (
             <li key={item.id}>
               <article
@@ -160,7 +190,7 @@ export function ProjectsSection({ items, hidden }: { items: Item<'projects'>[]; 
                   item.visible ? '' : 'is-hidden',
                 ].join(' ')}
               >
-                {image && <img className="project-card__image" src={image} alt="" loading="lazy" />}
+                <MediaImage className="project-card__image" source={item.imageUrl} loading="lazy" />
                 <div className="project-card__body">
                   <h3 className="project-card__title">
                     {item.title} <HiddenBadge visible={item.visible} />
@@ -200,11 +230,19 @@ export function ProjectsSection({ items, hidden }: { items: Item<'projects'>[]; 
   )
 }
 
-export function SkillsSection({ items, hidden }: { items: Item<'skills'>[]; hidden: boolean }) {
+export function SkillsSection({
+  items,
+  hidden,
+  title,
+}: {
+  items: Item<'skills'>[]
+  hidden: boolean
+  title: string
+}) {
   return (
     <Section
       id="skills"
-      title="Skills"
+      title={title}
       editTarget={{ kind: 'list', name: 'skills' }}
       hidden={hidden}
     >
@@ -242,14 +280,16 @@ export function SkillsSection({ items, hidden }: { items: Item<'skills'>[]; hidd
 export function LanguagesSection({
   items,
   hidden,
+  title,
 }: {
   items: Item<'languages'>[]
   hidden: boolean
+  title: string
 }) {
   return (
     <Section
       id="idiomas"
-      title="Idiomas"
+      title={title}
       editTarget={{ kind: 'list', name: 'languages' }}
       hidden={hidden}
     >
@@ -265,21 +305,70 @@ export function LanguagesSection({
   )
 }
 
-export function ContactSection({ profile, hidden }: { profile: Profile; hidden: boolean }) {
+export function ContactSection({
+  profile,
+  socials,
+  hidden,
+  title,
+  t,
+}: {
+  profile: Profile
+  socials: Item<'socials'>[]
+  hidden: boolean
+  title: string
+  t: Texts
+}) {
   const email = profile.email.trim()
   return (
-    <Section id="contacto" title="Contacto" editTarget={{ kind: 'profile' }} hidden={hidden}>
+    <Section id="contacto" title={title} editTarget={{ kind: 'profile' }} hidden={hidden}>
       <div className="contact card">
-        <p>¿Hablamos? Estoy abierto a nuevas oportunidades.</p>
+        {t('contactIntro') && <p>{t('contactIntro')}</p>}
         {email && (
           <p>
             <a className="button button--primary" href={`mailto:${email}`}>
-              Escríbeme: {email}
+              {t('contactEmail')}: {email}
             </a>
           </p>
         )}
-        <SocialLinks profile={profile} />
+        <SocialLinks profile={profile} socials={socials} />
       </div>
     </Section>
+  )
+}
+
+export function CustomSection({ item, hidden }: { item: Item<'customSections'>; hidden: boolean }) {
+  return (
+    <Section
+      id={`seccion-${item.id}`}
+      title={item.title}
+      editTarget={{ kind: 'list', name: 'customSections' }}
+      hidden={hidden || !item.visible}
+    >
+      {item.body.trim() && (
+        <div className="about">
+          <Suspense fallback={<p className="about__fallback">{item.body}</p>}>
+            <Markdown>{item.body}</Markdown>
+          </Suspense>
+        </div>
+      )}
+    </Section>
+  )
+}
+
+export function SiteFooter({
+  profile,
+  socials,
+  t,
+}: {
+  profile: Profile
+  socials: Item<'socials'>[]
+  t: Texts
+}) {
+  return (
+    <footer className="site-footer">
+      <SocialLinks profile={profile} socials={socials} />
+      {t('footer') && <p>{t('footer')}</p>}
+      <span className="site-footer__diamond" aria-hidden="true" />
+    </footer>
   )
 }

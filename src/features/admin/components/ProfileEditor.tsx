@@ -24,6 +24,7 @@ const EMPTY: ProfileFields = {
   linkedin: '',
   location: '',
   photoUrl: '',
+  cvFile: '',
 }
 
 export function ProfileEditor({
@@ -46,6 +47,7 @@ export function ProfileEditor({
           linkedin: profile.linkedin,
           location: profile.location,
           photoUrl: profile.photoUrl,
+          cvFile: profile.cvFile,
         }
       : EMPTY,
   )
