@@ -21,6 +21,7 @@ React + Vite + TypeScript, React Router, Firebase (Auth, Firestore, Hosting), Fi
 - npm run test -> tests unitarios (Vitest + Testing Library)
 - npm run test:rules -> tests de Firestore Security Rules con el emulador
 - npm run emulators -> Auth + Firestore + UI locales
+- npm run set-admin -- <email> [--revoke] [--emulator] -> rol admin vía Admin SDK (solo local)
 - npm run deploy -> build + firebase deploy --only hosting,firestore:rules
 
 ## Reglas de código
@@ -37,7 +38,7 @@ React + Vite + TypeScript, React Router, Firebase (Auth, Firestore, Hosting), Fi
 
 - El minijuego es solo una puerta de entrada visual, NO es seguridad.
 - La seguridad real son las Firestore Security Rules.
-- Roles por custom claims de Firebase Auth: `admin` (solo Mauro) y `member`.
+- Roles por custom claim `role` de Firebase Auth: `admin` (solo Mauro) y `member` (sin claim = member).
 - Solo `admin` puede crear/editar/borrar posts y contenido del portfolio.
 - Nunca subir claves de servicio ni .env al repositorio.
 
