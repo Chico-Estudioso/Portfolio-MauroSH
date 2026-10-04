@@ -1,4 +1,4 @@
-/* Blog secreto (tema joker). Solo tokens: nada de colores sueltos. */
+/* Blog secreto (tema joker): morado chillón y verde. Solo tokens: nada de colores sueltos. */
 
 /* Patrón de rombos de fondo (guiño Joker) */
 html[data-theme='joker'] body {
@@ -17,21 +17,93 @@ html[data-theme='joker'] body {
 }
 
 .blog {
+  position: relative;
   display: grid;
   gap: var(--space-8);
   padding-block: var(--space-4) var(--space-12);
 }
 
+/* ---------- Fondo vivo: remolino morado/verde + líneas de CRT ---------- */
+.blog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.blog-backdrop__swirl {
+  position: absolute;
+  inset: -50vmax;
+  background:
+    radial-gradient(circle at 30% 40%, var(--color-swirl-a), transparent 28%),
+    radial-gradient(circle at 70% 60%, var(--color-swirl-b), transparent 22%),
+    radial-gradient(circle at 55% 25%, var(--color-swirl-c), transparent 16%),
+    conic-gradient(
+      from 0deg,
+      var(--color-swirl-a),
+      var(--color-bg),
+      var(--color-swirl-b),
+      var(--color-bg),
+      var(--color-swirl-a)
+    );
+  opacity: 0.22;
+  filter: blur(48px);
+  animation: blog-swirl 40s linear infinite;
+}
+
+.blog-backdrop__scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, transparent 0 2px, var(--color-bg) 2px 3px);
+  opacity: 0.35;
+}
+
+@keyframes blog-swirl {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Cabecera del blog ---------- */
 .blog__banner {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-8);
+  border: 3px solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--color-surface-raised), var(--color-surface) 60%);
+  box-shadow: var(--shadow-glow);
+}
+
+.blog__banner-text {
   display: grid;
   justify-items: center;
   gap: var(--space-2);
-  padding: var(--space-6) var(--space-4);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-glow);
   text-align: center;
+}
+
+.blog__banner--unlock {
+  animation: blog-unlock 900ms var(--easing-standard) both;
+}
+
+@keyframes blog-unlock {
+  0% {
+    opacity: 0;
+    transform: perspective(800px) rotateY(-90deg) scale(0.9);
+  }
+
+  60% {
+    opacity: 1;
+    transform: perspective(800px) rotateY(12deg) scale(1.02);
+  }
+
+  100% {
+    transform: none;
+  }
 }
 
 .blog__kicker {
@@ -47,9 +119,10 @@ html[data-theme='joker'] body {
   margin: 0;
   color: var(--color-heading);
   font-family: var(--font-display);
-  font-size: var(--font-size-2xl);
+  font-size: var(--font-size-3xl);
   letter-spacing: var(--letter-spacing-display);
   line-height: var(--line-height-heading);
+  text-shadow: 3px 3px 0 var(--color-primary);
 }
 
 .blog__smile {
@@ -72,6 +145,173 @@ html[data-theme='joker'] body {
 .blog__nav a.active {
   text-decoration-color: var(--color-link-active-decoration);
   text-decoration-thickness: 3px;
+}
+
+/* ---------- Pixel art ---------- */
+.pixel-art {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.pixel--K {
+  fill: var(--color-primary);
+}
+
+.pixel--W {
+  fill: var(--color-joker-lav);
+}
+
+.pixel--P {
+  fill: var(--color-joker-purple);
+}
+
+.pixel--p {
+  fill: var(--color-joker-purple-light);
+}
+
+.pixel--G {
+  fill: var(--color-joker);
+}
+
+.pixel--N {
+  fill: var(--color-neon);
+}
+
+.pixel--S {
+  fill: var(--color-joker-skin);
+}
+
+.pixel--B {
+  fill: var(--color-joker-ink);
+}
+
+.pixel--R {
+  fill: var(--color-joker-pink);
+}
+
+.pixel--L {
+  fill: var(--color-joker-lav);
+}
+
+.pixel--Y {
+  fill: var(--color-joker-straw);
+}
+
+/* ---------- Carta Joker que gira ---------- */
+.joker-card {
+  width: 7.5rem;
+  perspective: 600px;
+}
+
+.joker-card__spin {
+  position: relative;
+  aspect-ratio: 18 / 26;
+  transform-style: preserve-3d;
+  animation: joker-spin 6s linear infinite;
+}
+
+.joker-card__face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  filter: drop-shadow(0 0 10px var(--color-joker-purple));
+}
+
+.joker-card__face--back {
+  transform: rotateY(180deg);
+}
+
+/* Brillo holográfico que barre la carta */
+.joker-card__shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, var(--color-joker-lav) 48%, transparent 60%);
+  background-size: 250% 100%;
+  opacity: 0.35;
+  mix-blend-mode: overlay;
+  backface-visibility: hidden;
+  animation: joker-shine 3s linear infinite;
+}
+
+@keyframes joker-spin {
+  0% {
+    transform: rotateY(0deg) rotateZ(-4deg);
+  }
+
+  50% {
+    transform: rotateY(180deg) rotateZ(4deg);
+  }
+
+  100% {
+    transform: rotateY(360deg) rotateZ(-4deg);
+  }
+}
+
+@keyframes joker-shine {
+  from {
+    background-position: 150% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* ---------- Guiños pixel flotando ---------- */
+.blog__sticker {
+  position: absolute;
+  height: auto;
+  opacity: 0.9;
+  animation: sticker-float 5s ease-in-out infinite;
+}
+
+.blog__sticker--pickaxe {
+  top: var(--space-4);
+  right: var(--space-8);
+  width: 2.5rem;
+  rotate: -30deg;
+}
+
+.blog__sticker--hat {
+  right: var(--space-16);
+  bottom: var(--space-4);
+  width: 3rem;
+  animation-delay: -1.5s;
+}
+
+.blog__sticker--bolt {
+  top: var(--space-6);
+  right: 30%;
+  width: 1.75rem;
+  animation-delay: -3s;
+}
+
+@keyframes sticker-float {
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+@media (width <= 40rem) {
+  .blog__banner {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .blog__brand {
+    font-size: var(--font-size-2xl);
+  }
+
+  .joker-card {
+    width: 5.5rem;
+  }
+
+  .blog__sticker--bolt {
+    display: none;
+  }
 }
 
 .blog__state {
@@ -120,12 +360,29 @@ html[data-theme='joker'] body {
   list-style: none;
 }
 
+/* Cartas un poco torcidas, como echadas sobre la mesa */
 .card-grid > li {
   display: flex;
+  transition: rotate var(--duration-base) var(--easing-standard);
+}
+
+.card-grid > li:nth-child(odd) {
+  rotate: -0.8deg;
+}
+
+.card-grid > li:nth-child(even) {
+  rotate: 0.8deg;
+}
+
+.card-grid > li:hover,
+.card-grid > li:focus-within {
+  rotate: 0deg;
 }
 
 /* ---------- Carta de baraja ---------- */
 .playing-card {
+  --suit-color: var(--color-joker-purple-light);
+
   position: relative;
   display: flex;
   flex-direction: column;
@@ -140,15 +397,27 @@ html[data-theme='joker'] body {
     box-shadow var(--duration-base) var(--easing-standard);
 }
 
+.playing-card[data-suit='black'] {
+  --suit-color: var(--color-suit-black);
+}
+
+.playing-card[data-suit='red'] {
+  --suit-color: var(--color-suit-red);
+}
+
 .playing-card:hover,
 .playing-card:focus-within {
-  transform: translateY(-4px) rotate(-0.6deg);
-  box-shadow: var(--shadow-glow);
+  border-color: var(--suit-color);
+  transform: translateY(-6px) scale(1.02);
+  box-shadow:
+    0 0 0 2px var(--suit-color),
+    0 0 24px var(--color-joker-purple);
 }
 
 .playing-card--joker {
   border-width: 3px;
   border-color: var(--color-accent);
+  background: linear-gradient(135deg, var(--color-surface-raised), var(--color-surface) 55%);
   box-shadow: var(--shadow-glow);
 }
 
@@ -161,7 +430,7 @@ html[data-theme='joker'] body {
   height: 2rem;
   border-radius: var(--radius-sm);
   background: var(--color-bg);
-  color: var(--color-accent);
+  color: var(--suit-color);
   font-size: var(--font-size-lg);
   line-height: 1;
 }
@@ -256,7 +525,12 @@ html[data-theme='joker'] body {
   list-style: none;
 }
 
+/* Tags como fichas de póker */
 .tag {
+  padding: var(--space-1) var(--space-3);
+  border: 2px dashed var(--color-primary);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
   color: var(--color-link);
   font-size: var(--font-size-sm);
   font-weight: 600;
@@ -534,5 +808,25 @@ html[data-theme='joker'] body {
 
   .playing-card__body {
     padding: var(--space-4) var(--space-4) var(--space-12);
+  }
+}
+
+/* Sin movimiento si el sistema lo pide: fondo y carta quietos */
+@media (prefers-reduced-motion: reduce) {
+  .blog-backdrop__swirl,
+  .joker-card__spin,
+  .joker-card__shine,
+  .blog__sticker,
+  .blog__banner--unlock {
+    animation: none;
+  }
+
+  .card-grid > li:nth-child(n) {
+    rotate: 0deg;
+  }
+
+  .playing-card:hover,
+  .playing-card:focus-within {
+    transform: none;
   }
 }
