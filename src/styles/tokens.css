@@ -20,7 +20,7 @@
   --color-night-900: #17112b; /* Fondo del tema oscuro */
   --color-night-800: #241b42; /* Superficie del tema oscuro */
   --color-night-700: #3d2e6b; /* Chips y rellenos del tema oscuro */
-  --color-night-500: #6e5ca8; /* Bordes del tema oscuro (3:1) */
+  --color-night-500: #7865b3; /* Bordes del tema oscuro (≥3:1 sobre fondo y superficie) */
   --color-neon: #39ff14; /* Verde neón: acento, CTAs, hover */
   --color-joker: #7cfc00; /* Verde Joker */
   --color-magenta: #d946ef; /* Magenta puntual */
