@@ -23,7 +23,8 @@ React + Vite + TypeScript, React Router, Firebase (Auth, Firestore, Hosting), Fi
 - npm run emulators -> Auth + Firestore + Storage + UI locales
 - npm run seed:blog -> datos de ejemplo del blog en el emulador
 - npm run set-admin -- <email> [--role admin|memberEsp|member] [--revoke] [--emulator] -> rol vía Admin SDK (solo local)
-- npm run deploy -> build + firebase deploy --only hosting,firestore:rules
+- npm run deploy -> build + firebase deploy --only hosting,firestore:rules (manual)
+- Deploy automático: cada push a `main` pasa la CI y despliega (.github/workflows/ci-deploy.yml)
 
 ## Reglas de código
 
