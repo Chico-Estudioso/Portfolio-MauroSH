@@ -18,16 +18,20 @@ Al cerrar cada fase se actualiza este archivo.
 
 ## Fase 2 — Portfolio (pendiente)
 
-- Colecciones de Firestore para perfil, educación, experiencia, skills y proyectos.
+- Colecciones de Firestore (ya con reglas): `profile`, `education`, `experience`, `skills`,
+  `projects`, `languages`.
 - Script de seed para el emulador a partir de docs/CONTENT.md.
 - Páginas públicas del portfolio leyendo de Firestore, con el diseño de docs/DESIGN.md.
 
-## Fase 3 — Auth (pendiente)
+## Fase 3 — Auth ✅ (`fase-3-auth`, adelantada antes del portfolio)
 
-- Firebase Auth (email/contraseña y Google), sesión persistente.
-- `AuthProvider` + `useAuth()`, roles por custom claims `admin` / `member`.
-- Script local `scripts/set-admin.ts` (Admin SDK).
-- Reglas: lectura pública del portfolio, escritura solo `admin`, con tests.
+- Firebase Auth con email/contraseña y Google (popup). Recuperación de contraseña.
+- Sesión persistente entre visitas (`browserLocalPersistence`).
+- `AuthProvider` + `useAuth()` / `useHasRole()`; guarda `RequireRole` (solo UX) en `/admin`.
+- Roles por custom claim `role`: `admin` | `memberEsp` | `member`. Sin claim = `member`.
+- `scripts/set-admin.ts` (Admin SDK, solo local, también contra el emulador).
+- Reglas: lectura pública de `profile`, `education`, `experience`, `skills`, `projects`,
+  `languages`; escritura solo `admin`; todo lo demás denegado. 85 tests con el emulador.
 
 ## Fase 4 — Blog (pendiente)
 
@@ -45,6 +49,7 @@ Al cerrar cada fase se actualiza este archivo.
 ## Fase 7 — Pulido (pendiente)
 
 - Accesibilidad (auditoría AA, teclado), rendimiento, SEO y meta tags, deploy a Hosting.
+- Partir el bundle de Firebase (ahora el chunk principal pasa de 500 kB).
 
 ## Decisiones
 
@@ -56,3 +61,12 @@ Al cerrar cada fase se actualiza este archivo.
   (`VITE_USE_EMULATORS=true`).
 - **Tests:** Vitest con dos proyectos: `unit` (jsdom) y `rules` (emulador de Firestore).
 - **Ramas:** `main` estable, una rama por fase.
+- **Roles:** un único claim `role` (`'admin' | 'memberEsp' | 'member'`) en vez de booleanos sueltos.
+  Jerarquía admin ⊇ memberEsp ⊇ member. Qué añade `memberEsp` está **por definir (Mauro)**. Solo se
+  asigna con el Admin SDK (`npm run set-admin`); el cliente no puede tocarlo.
+- **Member por defecto sin Cloud Functions:** un usuario recién registrado no tiene claim y
+  tanto las reglas como el cliente lo tratan como `member`. Así no hace falta el plan Blaze.
+  Un `role` desconocido no da ningún permiso. Si más adelante se quiere bloquear a alguien:
+  desactivar la cuenta en la consola, o añadir una Cloud Function (requiere Blaze).
+- **Google:** con `signInWithPopup`. Si un usuario ya tiene cuenta con email/contraseña con el
+  mismo email, se le pide que entre por ese método.

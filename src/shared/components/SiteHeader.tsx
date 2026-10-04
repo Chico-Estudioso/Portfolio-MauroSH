@@ -1,6 +1,10 @@
 import { NavLink } from 'react-router'
+import { useAuth, useHasRole } from '@/features/auth/useAuth'
 
 export function SiteHeader() {
+  const { user } = useAuth()
+  const isAdmin = useHasRole('admin')
+
   return (
     <header className="site-header">
       <NavLink to="/" className="site-header__brand">
@@ -13,8 +17,13 @@ export function SiteHeader() {
               Inicio
             </NavLink>
           </li>
+          {isAdmin && (
+            <li>
+              <NavLink to="/admin">Admin</NavLink>
+            </li>
+          )}
           <li>
-            <NavLink to="/login">Acceder</NavLink>
+            <NavLink to="/login">{user ? 'Mi cuenta' : 'Acceder'}</NavLink>
           </li>
         </ul>
       </nav>
