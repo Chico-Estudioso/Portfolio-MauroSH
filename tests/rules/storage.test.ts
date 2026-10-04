@@ -72,6 +72,13 @@ describe('Storage: portadas del blog', () => {
     await assertSucceeds(admin().ref('blog/covers/existente.png').delete())
   })
 
+  it('portfolio/: lectura pública, escritura solo admin', async () => {
+    await assertSucceeds(put(admin(), 'portfolio/foto.png', PNG))
+    await assertFails(put(member(), 'portfolio/foto.png', PNG))
+    await assertSucceeds(anon().ref('portfolio/foto.png').getDownloadURL())
+    await assertFails(put(admin(), 'portfolio/x.svg', PNG, 'image/svg+xml'))
+  })
+
   it('fuera de blog/covers todo está cerrado', async () => {
     await assertFails(put(admin(), 'otra/cosa.png', PNG))
   })
