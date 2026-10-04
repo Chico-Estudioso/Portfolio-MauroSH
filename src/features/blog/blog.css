@@ -316,49 +316,6 @@ html[data-theme='joker'] body {
   color: var(--color-text-muted);
 }
 
-.markdown {
-  overflow-wrap: anywhere;
-}
-
-.markdown h2,
-.markdown h3 {
-  margin-top: var(--space-8);
-}
-
-.markdown pre {
-  overflow-x: auto;
-  padding: var(--space-4);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-}
-
-.markdown code {
-  font-family: var(--font-mono);
-  font-size: 0.95em;
-}
-
-.markdown blockquote {
-  margin: 0;
-  padding-left: var(--space-4);
-  border-left: 4px solid var(--color-accent);
-  color: var(--color-text-muted);
-}
-
-.markdown table {
-  border-collapse: collapse;
-}
-
-.markdown th,
-.markdown td {
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
-}
-
-.markdown img {
-  border-radius: var(--radius-sm);
-}
-
 /* ---------- Comentarios ---------- */
 .comments {
   display: grid;

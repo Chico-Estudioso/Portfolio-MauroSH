@@ -9,6 +9,27 @@ import { routes } from './router'
 // Las rutas lazy del blog importan Firebase; en estos tests no debe inicializarse
 vi.mock('@/lib/firebase', () => ({ auth: {}, db: {}, storage: {}, useEmulators: true }))
 
+// La home lee de Firestore: aquí se simula un portfolio mínimo
+vi.mock('@/features/portfolio/hooks/usePortfolio', () => ({
+  usePortfolio: () => ({
+    status: 'ready',
+    profile: {
+      name: 'Mauro Serrano Hevia',
+      headline: 'Programador',
+      about: '',
+      email: '',
+      github: '',
+      linkedin: '',
+      location: '',
+      photoUrl: '',
+      updatedAt: null,
+      updatedBy: '',
+    },
+    lists: { experience: [], education: [], projects: [], skills: [], languages: [] },
+    settings: { hiddenSections: [], updatedAt: null, updatedBy: '' },
+  }),
+}))
+
 function renderAt(path: string, auth: AuthContextValue = fakeAuth()) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   return render(
@@ -21,7 +42,9 @@ function renderAt(path: string, auth: AuthContextValue = fakeAuth()) {
 describe('App', () => {
   it('renderiza la home', async () => {
     renderAt('/')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Portfolio' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Mauro Serrano Hevia' }),
+    ).toBeInTheDocument()
   })
 
   it('el primer Tab enfoca "Saltar al contenido"', async () => {
