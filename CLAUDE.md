@@ -1,6 +1,7 @@
 @AGENTS.md
 
 ## Específico de Claude Code
+
 - Usa modo plan antes de cambios grandes y espera mi aprobación.
 - Después de tocar reglas de Firestore, ejecuta los tests con el emulador.
 - Mantén docs/ROADMAP.md actualizado al acabar cada fase.
