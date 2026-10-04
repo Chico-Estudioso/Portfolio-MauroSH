@@ -7,18 +7,21 @@ Al cerrar cada fase se actualiza este archivo.
 
 Lo que necesita una acción tuya (se revisa en cada fase):
 
-- [ ] **Consola de Firebase** (ver docs/FIREBASE_SETUP.md): registrar la app web ✅ (config ya
-      recibida), activar Firestore en `europe-southwest1`, activar proveedores Email/contraseña
-      y Google.
-- [ ] **Darte admin en producción:** registrarte en la web y `npm run set-admin -- <tu email>`.
-- [ ] **Probar el login con Google en local** (no se pudo probar desde el entorno de desarrollo).
+- [x] Consola de Firebase: app web registrada, Firestore en `europe-southwest1`, proveedores
+      Email/contraseña y Google activos.
+- [x] Reglas de Firestore subidas a producción.
+- [x] Primer deploy en Hosting: https://portfolio-maurosh.web.app
+- [x] API key restringida a `localhost`, `127.0.0.1`, `portfolio-maurosh.web.app` y
+      `portfolio-maurosh.firebaseapp.com` (si añades un dominio propio, hay que añadirlo).
+- [ ] **Registrarte en la web de producción** y pedir el rol admin (o
+      `npm run set-admin -- <tu email>` con `gcloud auth application-default login`).
+- [ ] **Probar el login con Google** en la web publicada.
 - [ ] **Plan Blaze** si quieres subir portadas a Storage en producción (la opción de URL a mano
       funciona sin él). Luego: `npx firebase deploy --only storage`.
 - [ ] **Definir qué es `memberEsp`** (de momento tiene los mismos permisos que `member`).
-- [ ] **Crear las categorías reales del blog** en `/secreto/ajustes` (el seed solo trae ejemplos).
+- [ ] **Crear las categorías reales del blog** en `/secreto/ajustes`.
 - [ ] **CONTENT.md:** confirmar fechas de DAW y rellenar los TODO (enlaces y stack de proyectos,
       LinkedIn, ubicación).
-- [ ] **Revisar y mergear las PR** por orden: #1 → #2 → #3.
 
 ## Fase 0 — Base del repo ✅
 
