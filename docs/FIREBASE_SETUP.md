@@ -120,11 +120,21 @@ npx firebase deploy --only firestore:rules
 
 ## 10. Desplegar la web
 
-`npm run build` usa `.env.production`, que fuerza `VITE_USE_EMULATORS=false` aunque tu
-`.env.local` diga `true`. Así la web publicada siempre apunta al Firebase real.
+**Automático:** cada push a `main` (por ejemplo, al fusionar una PR) lanza
+`.github/workflows/ci-deploy.yml`, que pasa lint, typecheck, tests y tests de reglas y, si todo
+está en verde, despliega Hosting y las reglas de Firestore. Lo ves en GitHub → pestaña
+**Actions**. La web queda en https://portfolio-maurosh.web.app
+
+- GitHub se autentica en Google con **Workload Identity Federation** (sin claves guardadas):
+  pool `github`, proveedor `github-oidc`, solo para este repo y la rama `main`.
+- Cuenta de servicio `github-deployer` con permisos mínimos: Hosting, reglas, índices y
+  lectura de Firebase.
+
+**Manual** (si alguna vez hace falta):
 
 ```bash
 npm run deploy   # build + firebase deploy --only hosting,firestore:rules
 ```
 
-La web queda en https://portfolio-maurosh.web.app
+`npm run build` usa `.env.production`, que fuerza `VITE_USE_EMULATORS=false` aunque tu
+`.env.local` diga `true`.
