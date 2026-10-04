@@ -13,8 +13,8 @@ Lo que necesita una acción tuya (se revisa en cada fase):
 - [x] Primer deploy en Hosting: https://portfolio-maurosh.web.app
 - [x] API key restringida a `localhost`, `127.0.0.1`, `portfolio-maurosh.web.app` y
       `portfolio-maurosh.firebaseapp.com` (si añades un dominio propio, hay que añadirlo).
-- [ ] **Registrarte en la web de producción** y pedir el rol admin (o
-      `npm run set-admin -- <tu email>` con `gcloud auth application-default login`).
+- [x] Registrado en producción y con rol admin.
+- [x] Deploy automático en cada push a `main` (GitHub Actions + Workload Identity Federation).
 - [ ] **Probar el login con Google** en la web publicada.
 - [ ] **Plan Blaze** si quieres subir portadas a Storage en producción (la opción de URL a mano
       funciona sin él). Luego: `npx firebase deploy --only storage`.
@@ -113,3 +113,5 @@ Lo que necesita una acción tuya (se revisa en cada fase):
   tratan como edición).
 - **Storage:** solo `blog/covers/`, imágenes PNG/JPG/WebP/GIF/AVIF de menos de 5 MB (SVG no,
   por seguridad). Lectura con sesión; escritura solo admin.
+- **Deploy continuo:** GitHub Actions despliega en cada push a `main` tras pasar toda la CI.
+  Autenticación sin claves (Workload Identity Federation) restringida a este repo y a `main`.
