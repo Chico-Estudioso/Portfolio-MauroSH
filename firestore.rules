@@ -23,6 +23,19 @@ service cloud.firestore {
       return isSignedIn() && role() == 'admin';
     }
 
+    // Cualquier usuario con sesión y un rol válido (admin y memberEsp incluyen member)
+    function isMember() {
+      return isSignedIn() && role() in ['member', 'memberEsp', 'admin'];
+    }
+
+    function isOwner(data) {
+      return isSignedIn() && data.authorId == request.auth.uid;
+    }
+
+    function docPath(collection, id) {
+      return /databases/$(database)/documents/$(collection)/$(id);
+    }
+
     // Colecciones del portfolio público
     function isPortfolioCollection(collection) {
       return collection in ['profile', 'education', 'experience', 'skills', 'projects', 'languages'];
@@ -31,6 +44,107 @@ service cloud.firestore {
     match /{collection}/{docId} {
       allow read: if isPortfolioCollection(collection);
       allow create, update, delete: if isPortfolioCollection(collection) && isAdmin();
+    }
+
+    // ---------------------------------------------------------------- Blog secreto
+
+    // settings/blog.membersCanPost: si no existe el documento, cuenta como false
+    function membersCanPost() {
+      return exists(docPath('settings', 'blog'))
+        && get(docPath('settings', 'blog')).data.get('membersCanPost', false) == true;
+    }
+
+    function validPost(postId) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['title', 'slug', 'content', 'excerpt', 'categoryId', 'tags',
+                               'coverUrl', 'authorId', 'authorName', 'status',
+                               'createdAt', 'updatedAt', 'publishedAt'])
+        && d.keys().hasAll(['title', 'slug', 'content', 'excerpt', 'categoryId', 'tags',
+                            'coverUrl', 'authorId', 'authorName', 'status',
+                            'createdAt', 'updatedAt', 'publishedAt'])
+        && d.slug == postId
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 150
+        && d.content is string && d.content.size() <= 50000
+        && d.excerpt is string && d.excerpt.size() <= 300
+        && d.categoryId is string && exists(docPath('categories', d.categoryId))
+        && d.tags is list && d.tags.size() <= 10
+        && (d.coverUrl == null || (d.coverUrl is string && d.coverUrl.size() <= 2000))
+        && d.authorId is string
+        && d.authorName is string && d.authorName.size() <= 100
+        && d.status in ['draft', 'published', 'pending']
+        && d.createdAt is timestamp
+        && d.updatedAt == request.time
+        && (d.publishedAt == null || d.publishedAt is timestamp);
+    }
+
+    match /posts/{postId} {
+      // Los miembros solo ven lo publicado (las consultas deben filtrar por status);
+      // el autor ve además sus propuestas; el admin lo ve todo.
+      allow read: if isAdmin()
+        || (isMember() && (resource.data.status == 'published' || isOwner(resource.data)));
+
+      allow create: if validPost(postId)
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && (
+          isAdmin()
+          || (isMember() && membersCanPost()
+              && request.resource.data.status == 'pending'
+              && request.resource.data.publishedAt == null)
+        );
+
+      allow update: if isAdmin()
+        && validPost(postId)
+        && request.resource.data.authorId == resource.data.authorId
+        && request.resource.data.createdAt == resource.data.createdAt;
+
+      allow delete: if isAdmin();
+
+      match /comments/{commentId} {
+        function postIsPublished() {
+          return get(docPath('posts', postId)).data.status == 'published';
+        }
+
+        allow read: if isAdmin() || (isMember() && postIsPublished());
+
+        allow create: if isMember()
+          && postIsPublished()
+          && request.resource.data.keys().hasOnly(['authorId', 'authorName', 'content', 'createdAt'])
+          && request.resource.data.keys().hasAll(['authorId', 'authorName', 'content', 'createdAt'])
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.authorName is string
+          && request.resource.data.authorName.size() > 0
+          && request.resource.data.authorName.size() <= 100
+          && request.resource.data.content is string
+          && request.resource.data.content.size() > 0
+          && request.resource.data.content.size() <= 2000
+          && request.resource.data.createdAt == request.time;
+
+        // Los comentarios no se editan; los borra su autor o el admin
+        allow update: if false;
+        allow delete: if isAdmin() || isOwner(resource.data);
+      }
+    }
+
+    match /categories/{categoryId} {
+      allow read: if isMember();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['name', 'slug', 'suit', 'order'])
+        && request.resource.data.keys().hasAll(['name', 'slug', 'suit', 'order'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 50
+        && request.resource.data.slug == categoryId
+        && request.resource.data.suit in ['♠', '♥', '♦', '♣', '🃏']
+        && request.resource.data.order is int;
+      allow delete: if isAdmin();
+    }
+
+    match /settings/blog {
+      allow read: if isMember();
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['membersCanPost'])
+        && request.resource.data.membersCanPost is bool;
     }
 
     // Cualquier otra ruta (subcolecciones incluidas) queda denegada por defecto.
