@@ -120,13 +120,11 @@ npx firebase deploy --only firestore:rules
 
 ## 10. Desplegar la web
 
-El build de producción debe apuntar al Firebase real, no a los emuladores:
+`npm run build` usa `.env.production`, que fuerza `VITE_USE_EMULATORS=false` aunque tu
+`.env.local` diga `true`. Así la web publicada siempre apunta al Firebase real.
 
 ```bash
-# PowerShell (Windows)
-$env:VITE_USE_EMULATORS="false"; npm run build; npx firebase deploy --only hosting,firestore:rules
-# bash
-VITE_USE_EMULATORS=false npm run build && npx firebase deploy --only hosting,firestore:rules
+npm run deploy   # build + firebase deploy --only hosting,firestore:rules
 ```
 
 La web queda en https://portfolio-maurosh.web.app
