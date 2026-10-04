@@ -37,7 +37,11 @@ Proyecto: **portfolio-maurosh**. Esto solo hay que hacerlo una vez.
 ## 3. Activar Authentication
 
 1. Menú lateral > **Compilación > Authentication > Comenzar**.
-2. Los proveedores se activan en la fase de Auth (ver docs/ROADMAP.md).
+2. Pestaña **Método de acceso**:
+   - **Correo electrónico/contraseña** > Habilitar (deja "vínculo de correo" desactivado) > Guardar.
+   - **Google** > Habilitar > elige tu email como "correo de asistencia" > Guardar.
+3. Pestaña **Configuración > Dominios autorizados**: `localhost` ya viene. Cuando hagamos
+   deploy, añade también tu dominio si usas uno propio.
 
 ## 4. Firebase CLI
 
@@ -60,4 +64,46 @@ npm install
 cp .env.example .env.local   # si no lo hiciste ya
 npm run emulators            # terminal 1: Auth + Firestore + UI en http://127.0.0.1:4000
 npm run dev                  # terminal 2: la web en http://localhost:5173
+```
+
+## 7. Darte el rol admin (solo una vez)
+
+El rol se guarda como custom claim y solo se puede poner con el Admin SDK, desde tu ordenador.
+
+### En el emulador (para probar)
+
+```bash
+npm run emulators                                   # terminal 1
+npm run dev                                         # terminal 2: regístrate en /login
+npm run set-admin -- mserranohevia@gmail.com --emulator
+```
+
+### En producción
+
+1. Regístrate en la web (con email/contraseña o con Google) usando `mserranohevia@gmail.com`.
+2. Elige **una** forma de dar credenciales al script:
+   - **A (recomendada) — gcloud:** instala Google Cloud CLI y ejecuta
+     `gcloud auth application-default login`, y entra con la cuenta dueña del proyecto.
+   - **B — clave de servicio:** Consola de Firebase > ⚙️ Configuración del proyecto >
+     **Cuentas de servicio** > **Generar nueva clave privada**. Guarda el JSON **fuera del repo**
+     (por ejemplo `~/claves/portfolio-maurosh.json`) y:
+     ```bash
+     export GOOGLE_APPLICATION_CREDENTIALS=~/claves/portfolio-maurosh.json
+     ```
+     Nunca lo copies dentro del proyecto (aun así, `.gitignore` bloquea esos nombres).
+3. Ejecuta:
+   ```bash
+   npm run set-admin -- mserranohevia@gmail.com
+   ```
+4. En la web, ve a **Mi cuenta** y pulsa **Actualizar permisos** (o sal y vuelve a entrar).
+   Debería poner "Rol: Administrador".
+
+Para quitar el rol: `npm run set-admin -- <email> --revoke`.
+Para dar otro rol: `npm run set-admin -- <email> --role memberEsp` (roles: `admin`, `memberEsp`, `member`).
+
+## 8. Subir las reglas de Firestore
+
+```bash
+npm run test:rules                             # siempre antes de subir
+npx firebase deploy --only firestore:rules
 ```

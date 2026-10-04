@@ -1,5 +1,10 @@
 import { initializeApp, type FirebaseOptions } from 'firebase/app'
-import { connectAuthEmulator, getAuth } from 'firebase/auth'
+import {
+  browserLocalPersistence,
+  browserPopupRedirectResolver,
+  connectAuthEmulator,
+  initializeAuth,
+} from 'firebase/auth'
 import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore'
 
 const env = import.meta.env
@@ -24,7 +29,12 @@ const firebaseConfig: FirebaseOptions = {
 }
 
 export const firebaseApp = initializeApp(firebaseConfig)
-export const auth = getAuth(firebaseApp)
+// Sesión persistente entre visitas (localStorage)
+export const auth = initializeAuth(firebaseApp, {
+  persistence: browserLocalPersistence,
+  popupRedirectResolver: browserPopupRedirectResolver,
+})
+auth.languageCode = 'es'
 export const db = getFirestore(firebaseApp)
 
 if (useEmulators) {

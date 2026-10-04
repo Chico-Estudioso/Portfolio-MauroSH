@@ -186,3 +186,74 @@ main:focus {
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
 }
+
+/* ---------- Formularios ---------- */
+.field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.field input {
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-text);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-link);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.link-button:hover {
+  text-decoration-color: var(--color-link-active-decoration);
+  text-decoration-thickness: 3px;
+}
+
+/* ---------- Auth ---------- */
+.auth__card {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 28rem;
+}
+
+.auth__form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.auth__divider {
+  margin: 0;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.auth__actions,
+.auth__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: space-between;
+}
+
+.auth__error {
+  margin: 0;
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+.auth__info {
+  margin: 0;
+}
