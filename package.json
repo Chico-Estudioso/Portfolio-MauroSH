@@ -16,7 +16,8 @@
     "test": "vitest run --project unit",
     "test:watch": "vitest --project unit",
     "test:rules": "firebase emulators:exec --only firestore,storage --project portfolio-maurosh \"vitest run --project rules\"",
-    "set-admin": "tsx scripts/set-admin.ts"
+    "set-admin": "tsx scripts/set-admin.ts",
+    "seed:blog": "tsx scripts/seed-blog.ts"
   },
   "dependencies": {
     "firebase": "^12.19.0",
