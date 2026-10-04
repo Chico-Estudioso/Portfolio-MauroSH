@@ -36,14 +36,131 @@ service cloud.firestore {
       return /databases/$(database)/documents/$(collection)/$(id);
     }
 
-    // Colecciones del portfolio público
-    function isPortfolioCollection(collection) {
-      return collection in ['profile', 'education', 'experience', 'skills', 'projects', 'languages'];
+    // ---------------------------------------------------------------- Portfolio
+
+    function isStr(v, maxLen) {
+      return v is string && v.size() <= maxLen;
     }
 
-    match /{collection}/{docId} {
-      allow read: if isPortfolioCollection(collection);
-      allow create, update, delete: if isPortfolioCollection(collection) && isAdmin();
+    function isReqStr(v, maxLen) {
+      return isStr(v, maxLen) && v.size() > 0;
+    }
+
+    // Fecha "AAAA-MM" o vacía; `end` además puede ser null (= actualidad)
+    function isMonth(v) {
+      return v is string && (v.size() == 0 || v.matches('^[0-9]{4}-(0[1-9]|1[0-2])$'));
+    }
+
+    function isStrList(v, maxItems, maxLen) {
+      return v is list && v.size() <= maxItems
+        && (v.size() == 0 || (v[0] is string && v[0].size() <= maxLen));
+    }
+
+    // Historial simple: quién y cuándo, siempre puestos por el servidor/usuario real
+    function hasValidMeta(d) {
+      return d.updatedBy == request.auth.uid && d.updatedAt == request.time;
+    }
+
+    function isValidItem(d, fields) {
+      return d.keys().hasOnly(fields.concat(['order', 'visible', 'updatedAt', 'updatedBy']))
+        && d.keys().hasAll(fields.concat(['order', 'visible', 'updatedAt', 'updatedBy']))
+        && d.order is int && d.visible is bool
+        && hasValidMeta(d);
+    }
+
+    function isValidExperience(d) {
+      return isValidItem(d, ['role', 'company', 'location', 'start', 'end', 'kind', 'bullets'])
+        && isReqStr(d.role, 120) && isReqStr(d.company, 120) && isStr(d.location, 120)
+        && isMonth(d.start) && (d.end == null || isMonth(d.end))
+        && d.kind in ['empleo', 'practicas', 'freelance', 'proyecto']
+        && isStrList(d.bullets, 12, 400);
+    }
+
+    function isValidEducation(d) {
+      return isValidItem(d, ['title', 'center', 'location', 'start', 'end', 'thesis'])
+        && isReqStr(d.title, 150) && isStr(d.center, 150) && isStr(d.location, 120)
+        && isMonth(d.start) && (d.end == null || isMonth(d.end))
+        && isStr(d.thesis, 300);
+    }
+
+    function isValidProject(d) {
+      return isValidItem(d, ['title', 'description', 'stack', 'url', 'repoUrl', 'imageUrl', 'featured'])
+        && isReqStr(d.title, 120) && isStr(d.description, 2000)
+        && isStrList(d.stack, 20, 40)
+        && isStr(d.url, 500) && isStr(d.repoUrl, 500) && isStr(d.imageUrl, 2000)
+        && d.featured is bool;
+    }
+
+    function isValidSkill(d) {
+      return isValidItem(d, ['name', 'group', 'primary'])
+        && isReqStr(d.name, 60)
+        && d.group in ['lenguajes', 'frameworks', 'datos', 'herramientas']
+        && d.primary is bool;
+    }
+
+    function isValidLanguage(d) {
+      return isValidItem(d, ['name', 'level'])
+        && isReqStr(d.name, 40) && isStr(d.level, 60);
+    }
+
+    function isValidItemFor(collection, d) {
+      return (collection == 'experience' && isValidExperience(d))
+        || (collection == 'education' && isValidEducation(d))
+        || (collection == 'projects' && isValidProject(d))
+        || (collection == 'skills' && isValidSkill(d))
+        || (collection == 'languages' && isValidLanguage(d));
+    }
+
+    // Listas del portfolio: el público solo ve lo visible (las consultas deben filtrar por
+    // visible == true); el admin lo ve y lo edita todo.
+    match /{collection}/{itemId} {
+      allow read: if collection in ['experience', 'education', 'projects', 'skills', 'languages']
+        && (isAdmin() || resource.data.visible == true);
+      allow create, update: if isAdmin() && isValidItemFor(collection, request.resource.data);
+      allow delete: if isAdmin()
+        && collection in ['experience', 'education', 'projects', 'skills', 'languages'];
+    }
+
+    match /profile/main {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['name', 'headline', 'about', 'email', 'github',
+                                                 'linkedin', 'location', 'photoUrl',
+                                                 'updatedAt', 'updatedBy'])
+        && isReqStr(request.resource.data.name, 80)
+        && isStr(request.resource.data.headline, 160)
+        && isStr(request.resource.data.about, 5000)
+        && isStr(request.resource.data.email, 120)
+        && isStr(request.resource.data.github, 300)
+        && isStr(request.resource.data.linkedin, 300)
+        && isStr(request.resource.data.location, 120)
+        && isStr(request.resource.data.photoUrl, 2000)
+        && hasValidMeta(request.resource.data);
+    }
+
+    // Datos privados (teléfono, dirección...): SOLO el admin, ni lectura pública ni de miembros
+    match /private/profile {
+      allow read: if isAdmin();
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['phone', 'address', 'birthDate',
+                                                 'updatedAt', 'updatedBy'])
+        && isStr(request.resource.data.phone, 30)
+        && isStr(request.resource.data.address, 300)
+        && isStr(request.resource.data.birthDate, 10)
+        && hasValidMeta(request.resource.data);
+    }
+
+    match /settings/site {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['hiddenSections', 'updatedAt', 'updatedBy'])
+        && isStrList(request.resource.data.hiddenSections, 10, 30)
+        && hasValidMeta(request.resource.data);
+    }
+
+    // Moderación: el admin puede listar todos los comentarios del blog (collectionGroup)
+    match /{path=**}/comments/{commentId} {
+      allow read: if isAdmin();
     }
 
     // ---------------------------------------------------------------- Blog secreto
