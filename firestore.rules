@@ -1,10 +1,36 @@
 rules_version = '2';
 
+// La seguridad real vive aquí. El minijuego y las guardas de ruta del cliente son solo UX.
+//
+// Roles (custom claim `role` de Firebase Auth, solo se asigna con el Admin SDK):
+//   - 'admin'  -> Mauro. Único que puede escribir.
+//   - 'member' -> cualquier usuario registrado. Si no tiene claim, también cuenta como member.
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Base: todo denegado. Las reglas reales se añaden por fases.
-    match /{document=**} {
-      allow read, write: if false;
+
+    function isSignedIn() {
+      return request.auth != null;
     }
+
+    function role() {
+      return request.auth.token.get('role', 'member');
+    }
+
+    function isAdmin() {
+      return isSignedIn() && role() == 'admin';
+    }
+
+    // Colecciones del portfolio público
+    function isPortfolioCollection(collection) {
+      return collection in ['profile', 'education', 'experience', 'skills', 'projects', 'languages'];
+    }
+
+    match /{collection}/{docId} {
+      allow read: if isPortfolioCollection(collection);
+      allow create, update, delete: if isPortfolioCollection(collection) && isAdmin();
+    }
+
+    // Cualquier otra ruta (subcolecciones incluidas) queda denegada por defecto.
   }
 }
