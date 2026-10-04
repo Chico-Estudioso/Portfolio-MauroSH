@@ -1,6 +1,6 @@
 import { createBrowserRouter } from 'react-router'
 import { RootLayout } from './RootLayout'
-import { HomePage } from '@/features/portfolio/pages/HomePage'
+import { PortfolioPage } from '@/features/portfolio/pages/PortfolioPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { RequireRole } from '@/features/auth/components/RequireRole'
 
@@ -10,7 +10,7 @@ export const routes = [
     element: <RootLayout />,
     errorElement: <NotFoundPage />,
     children: [
-      { index: true, element: <HomePage /> },
+      { index: true, element: <PortfolioPage /> },
       {
         // Blog secreto: requiere sesión. La protección real está en firestore.rules.
         path: 'secreto',
