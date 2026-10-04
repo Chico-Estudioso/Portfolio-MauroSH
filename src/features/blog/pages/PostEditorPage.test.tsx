@@ -69,6 +69,8 @@ describe('PostEditorPage', () => {
       expect.objectContaining({ slug: 'mi-teoria', status: 'pending' }),
       { uid: 'm1', name: 'Ana' },
     )
+    // Un member no puede leer posts ajenos: no se comprueba antes, decide la regla
+    expect(api.postExists).not.toHaveBeenCalled()
   })
 
   it('el admin crea un post publicado, con slug automático y tags normalizados', async () => {

@@ -193,6 +193,10 @@ html[data-theme='joker'] body {
   padding: var(--space-6) var(--space-6) var(--space-12);
 }
 
+.playing-card:not(:has(.playing-card__cover)) .playing-card__body {
+  padding-top: var(--space-12);
+}
+
 .playing-card__label {
   margin: 0;
   color: var(--color-highlight);

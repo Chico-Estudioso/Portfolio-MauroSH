@@ -189,7 +189,9 @@ function PostForm({ existing, categories, isAdmin, author }: PostFormProps) {
       if (existing) {
         await updatePost(existing, input)
       } else {
-        if (await postExists(finalSlug)) {
+        // Solo el admin puede leer cualquier post para comprobarlo. Para un member, si el slug
+        // ya existe la escritura cuenta como "update" y las reglas la rechazan.
+        if (isAdmin && (await postExists(finalSlug))) {
           setError('Ya existe un post con ese slug. Cambia el título o el slug.')
           return
         }
@@ -197,7 +199,11 @@ function PostForm({ existing, categories, isAdmin, author }: PostFormProps) {
       }
       void navigate(`/secreto/${finalSlug}`)
     } catch {
-      setError('No se ha podido guardar el post. Revisa los campos e inténtalo de nuevo.')
+      setError(
+        isAdmin
+          ? 'No se ha podido guardar el post. Revisa los campos e inténtalo de nuevo.'
+          : 'No se ha podido enviar la propuesta. Puede que ya exista un post con ese título: prueba con otro.',
+      )
     } finally {
       setBusy(false)
     }
