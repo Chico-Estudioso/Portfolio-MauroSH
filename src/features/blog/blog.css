@@ -1,0 +1,577 @@
+/* Blog secreto (tema joker). Solo tokens: nada de colores sueltos. */
+
+/* Patrón de rombos de fondo (guiño Joker) */
+html[data-theme='joker'] body {
+  background-color: var(--color-bg);
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      var(--color-pattern) 0 1px,
+      transparent 1px var(--pattern-size)
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      var(--color-pattern) 0 1px,
+      transparent 1px var(--pattern-size)
+    );
+}
+
+.blog {
+  display: grid;
+  gap: var(--space-8);
+  padding-block: var(--space-4) var(--space-12);
+}
+
+.blog__banner {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-glow);
+  text-align: center;
+}
+
+.blog__kicker {
+  margin: 0;
+  color: var(--color-highlight);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.blog__brand {
+  margin: 0;
+  color: var(--color-heading);
+  font-family: var(--font-display);
+  font-size: var(--font-size-2xl);
+  letter-spacing: var(--letter-spacing-display);
+  line-height: var(--line-height-heading);
+}
+
+.blog__smile {
+  width: 7rem;
+  color: var(--color-accent);
+}
+
+.blog__nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+.blog__nav a {
+  font-weight: 600;
+  text-decoration-color: transparent;
+}
+
+.blog__nav a.active {
+  text-decoration-color: var(--color-link-active-decoration);
+  text-decoration-thickness: 3px;
+}
+
+.blog__state {
+  padding: var(--space-8) 0;
+  text-align: center;
+}
+
+/* ---------- Portada: la mesa de cartas ---------- */
+.blog-home {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.blog-home__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.blog-home__header h1 {
+  margin: 0;
+}
+
+.blog-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.blog-home__featured {
+  max-width: 48rem;
+  margin-inline: auto;
+  width: 100%;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card-grid > li {
+  display: flex;
+}
+
+/* ---------- Carta de baraja ---------- */
+.playing-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  transition:
+    transform var(--duration-base) var(--easing-standard),
+    box-shadow var(--duration-base) var(--easing-standard);
+}
+
+.playing-card:hover,
+.playing-card:focus-within {
+  transform: translateY(-4px) rotate(-0.6deg);
+  box-shadow: var(--shadow-glow);
+}
+
+.playing-card--joker {
+  border-width: 3px;
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-glow);
+}
+
+.playing-card__corner {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-accent);
+  font-size: var(--font-size-lg);
+  line-height: 1;
+}
+
+.playing-card__corner--top {
+  top: var(--space-2);
+  left: var(--space-2);
+}
+
+.playing-card__corner--bottom {
+  right: var(--space-2);
+  bottom: var(--space-2);
+  transform: rotate(180deg);
+}
+
+.playing-card__cover {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.playing-card--joker .playing-card__cover {
+  aspect-ratio: 21 / 9;
+}
+
+.playing-card__body {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-6) var(--space-12);
+}
+
+.playing-card__label {
+  margin: 0;
+  color: var(--color-highlight);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.playing-card__title {
+  margin: 0;
+  font-size: var(--font-size-xl);
+}
+
+.playing-card--joker .playing-card__title {
+  font-size: var(--font-size-2xl);
+}
+
+.playing-card__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Toda la carta es clicable sin anidar enlaces */
+.playing-card__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.playing-card__link:focus-visible {
+  outline: none;
+}
+
+.playing-card:has(.playing-card__link:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.playing-card__meta,
+.playing-card__excerpt {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.playing-card__meta {
+  font-size: var(--font-size-sm);
+}
+
+/* ---------- Tags y estados ---------- */
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  color: var(--color-link);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.status-badge {
+  justify-self: start;
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  color: var(--color-badge-text);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.status-badge--draft {
+  background: var(--color-badge-draft);
+}
+
+.status-badge--pending {
+  background: var(--color-badge-pending);
+}
+
+/* ---------- Post ---------- */
+.post {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 48rem;
+  margin-inline: auto;
+  width: 100%;
+}
+
+.post__back {
+  margin: 0;
+}
+
+.post__cover {
+  width: 100%;
+  max-height: 24rem;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+
+.post__header {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.post__header h1 {
+  margin: 0;
+}
+
+.post__meta {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.markdown {
+  overflow-wrap: anywhere;
+}
+
+.markdown h2,
+.markdown h3 {
+  margin-top: var(--space-8);
+}
+
+.markdown pre {
+  overflow-x: auto;
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.markdown code {
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+}
+
+.markdown blockquote {
+  margin: 0;
+  padding-left: var(--space-4);
+  border-left: 4px solid var(--color-accent);
+  color: var(--color-text-muted);
+}
+
+.markdown table {
+  border-collapse: collapse;
+}
+
+.markdown th,
+.markdown td {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+}
+
+.markdown img {
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- Comentarios ---------- */
+.comments {
+  display: grid;
+  gap: var(--space-4);
+  padding-top: var(--space-8);
+  border-top: var(--border-width) dashed var(--color-border);
+}
+
+.comments h2 {
+  margin: 0;
+}
+
+.comment-list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comment {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.comment p {
+  margin: 0;
+}
+
+.comment__meta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.comment__content {
+  white-space: pre-wrap;
+}
+
+.comment .link-button {
+  justify-self: start;
+  font-size: var(--font-size-sm);
+}
+
+.comment-form {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.comment-form label {
+  font-weight: 600;
+}
+
+.comment-form textarea {
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-text);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  resize: vertical;
+}
+
+.comment-form__counter {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-align: right;
+}
+
+.comment-form .button {
+  justify-self: start;
+}
+
+/* ---------- Editor y ajustes ---------- */
+.editor,
+.settings {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 52rem;
+  margin-inline: auto;
+  width: 100%;
+}
+
+.editor h1,
+.settings h1 {
+  margin: 0;
+}
+
+.editor__note {
+  margin: 0;
+}
+
+.editor__form {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.editor__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-4);
+}
+
+.editor__cover {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.editor__cover legend {
+  padding-inline: var(--space-2);
+  font-weight: 600;
+}
+
+.editor__cover input {
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-text);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.editor__cover-preview {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.editor__cover-preview img {
+  max-height: 10rem;
+  border-radius: var(--radius-sm);
+}
+
+.editor__content {
+  min-height: 20rem;
+  font-family: var(--font-mono);
+}
+
+.editor__preview {
+  min-height: 20rem;
+  padding: var(--space-4);
+  border: var(--border-width) dashed var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.editor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.settings__block {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.settings__block h2,
+.settings__block h3 {
+  margin: 0;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-weight: 600;
+}
+
+.switch input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--color-accent);
+}
+
+.category-list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category-row {
+  display: grid;
+  grid-template-columns: 5rem minmax(10rem, 1fr) 6rem auto;
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.category-row input {
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-text);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.category-row__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+@media (width <= 40rem) {
+  .category-row {
+    grid-template-columns: 1fr;
+  }
+
+  .playing-card__body {
+    padding: var(--space-4) var(--space-4) var(--space-12);
+  }
+}

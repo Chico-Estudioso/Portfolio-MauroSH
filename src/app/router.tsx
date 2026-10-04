@@ -12,10 +12,51 @@ export const routes = [
     children: [
       { index: true, element: <HomePage /> },
       {
-        path: 'blog',
-        lazy: async () => ({
-          Component: (await import('@/features/blog/pages/BlogPage')).BlogPage,
-        }),
+        // Blog secreto: requiere sesión. La protección real está en firestore.rules.
+        path: 'secreto',
+        lazy: async () => {
+          const { BlogLayout } = await import('@/features/blog/components/BlogLayout')
+          return {
+            Component: () => (
+              <RequireRole requires="member">
+                <BlogLayout />
+              </RequireRole>
+            ),
+          }
+        },
+        children: [
+          {
+            index: true,
+            lazy: async () => ({
+              Component: (await import('@/features/blog/pages/BlogHomePage')).BlogHomePage,
+            }),
+          },
+          {
+            path: 'editor/:slug?',
+            lazy: async () => ({
+              Component: (await import('@/features/blog/pages/PostEditorPage')).PostEditorPage,
+            }),
+          },
+          {
+            path: 'ajustes',
+            lazy: async () => {
+              const { BlogSettingsPage } = await import('@/features/blog/pages/BlogSettingsPage')
+              return {
+                Component: () => (
+                  <RequireRole requires="admin">
+                    <BlogSettingsPage />
+                  </RequireRole>
+                ),
+              }
+            },
+          },
+          {
+            path: ':slug',
+            lazy: async () => ({
+              Component: (await import('@/features/blog/pages/PostPage')).PostPage,
+            }),
+          },
+        ],
       },
       {
         path: 'login',

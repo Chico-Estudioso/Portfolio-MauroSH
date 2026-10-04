@@ -17,6 +17,13 @@ export function SiteHeader() {
               Inicio
             </NavLink>
           </li>
+          {user && (
+            <li>
+              <NavLink to="/secreto">
+                <span aria-hidden="true">🃏 </span>Secreto
+              </NavLink>
+            </li>
+          )}
           {isAdmin && (
             <li>
               <NavLink to="/admin">Admin</NavLink>
