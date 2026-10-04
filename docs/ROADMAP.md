@@ -3,6 +3,23 @@
 Una rama por fase (`fase-N-nombre`), commits pequeños y PR contra `main`.
 Al cerrar cada fase se actualiza este archivo.
 
+## Pendientes de Mauro 📌
+
+Lo que necesita una acción tuya (se revisa en cada fase):
+
+- [ ] **Consola de Firebase** (ver docs/FIREBASE_SETUP.md): registrar la app web ✅ (config ya
+      recibida), activar Firestore en `europe-southwest1`, activar proveedores Email/contraseña
+      y Google.
+- [ ] **Darte admin en producción:** registrarte en la web y `npm run set-admin -- <tu email>`.
+- [ ] **Probar el login con Google en local** (no se pudo probar desde el entorno de desarrollo).
+- [ ] **Plan Blaze** si quieres subir portadas a Storage en producción (la opción de URL a mano
+      funciona sin él). Luego: `npx firebase deploy --only storage`.
+- [ ] **Definir qué es `memberEsp`** (de momento tiene los mismos permisos que `member`).
+- [ ] **Crear las categorías reales del blog** en `/secreto/ajustes` (el seed solo trae ejemplos).
+- [ ] **CONTENT.md:** confirmar fechas de DAW y rellenar los TODO (enlaces y stack de proyectos,
+      LinkedIn, ubicación).
+- [ ] **Revisar y mergear las PR** por orden: #1 → #2 → #3.
+
 ## Fase 0 — Base del repo ✅
 
 - AGENTS.md, CLAUDE.md, docs (ROADMAP, CONTENT, DESIGN) y settings de Claude Code.
@@ -33,10 +50,22 @@ Al cerrar cada fase se actualiza este archivo.
 - Reglas: lectura pública de `profile`, `education`, `experience`, `skills`, `projects`,
   `languages`; escritura solo `admin`; todo lo demás denegado. 85 tests con el emulador.
 
-## Fase 4 — Blog (pendiente)
+## Fase 4 — Blog secreto ✅ (`fase-4-blog`)
 
-- Posts legibles solo por `member` / `admin`; crear, editar y borrar solo `admin`.
-- Tema oscuro `joker` con más verde neón.
+- Ruta `/secreto` protegida (requiere sesión; el minijuego solo llevará a login/registro).
+- Modelo: `posts/{slug}` (slug = id), `posts/{slug}/comments`, `categories`, `settings/blog`.
+- Portada "mesa de cartas": post más reciente como carta Joker + rejilla de cartas con el palo
+  de su categoría; filtros por categoría y tag en la URL (`?categoria=&tag=`); chips de
+  borradores/pendientes para el admin.
+- Post con markdown (react-markdown + GFM, sin HTML crudo) y comentarios en tiempo real.
+  Los miembros comentan y borran los suyos; el admin borra cualquiera; nadie edita.
+- Editor (`/secreto/editor[/:slug]`): slug automático, categoría, tags, extracto, vista previa y
+  portada por URL o subida a Storage (solo admin).
+- Ajustes (`/secreto/ajustes`, admin): categorías (palo ♠♥♦♣🃏, nombre, orden) y el interruptor
+  `settings/blog.membersCanPost` (false por defecto). Con él activo, los miembros proponen
+  posts que quedan `pending` hasta que el admin los publica.
+- Reglas Firestore + Storage con 141 tests en el emulador; `npm run seed:blog` para datos de
+  ejemplo en local.
 
 ## Fase 5 — Minijuego (pendiente)
 
@@ -59,7 +88,7 @@ Al cerrar cada fase se actualiza este archivo.
   texto `#2A1B4D` (11.4:1).
 - **Firebase:** proyecto `portfolio-maurosh`. En local se usa el Emulator Suite
   (`VITE_USE_EMULATORS=true`).
-- **Tests:** Vitest con dos proyectos: `unit` (jsdom) y `rules` (emulador de Firestore).
+- **Tests:** Vitest con dos proyectos: `unit` (jsdom) y `rules` (emuladores de Firestore y Storage).
 - **Ramas:** `main` estable, una rama por fase.
 - **Roles:** un único claim `role` (`'admin' | 'memberEsp' | 'member'`) en vez de booleanos sueltos.
   Jerarquía admin ⊇ memberEsp ⊇ member. Qué añade `memberEsp` está **por definir (Mauro)**. Solo se
@@ -70,3 +99,14 @@ Al cerrar cada fase se actualiza este archivo.
   desactivar la cuenta en la consola, o añadir una Cloud Function (requiere Blaze).
 - **Google:** con `signInWithPopup`. Si un usuario ya tiene cuenta con email/contraseña con el
   mismo email, se le pide que entre por ese método.
+- **Blog: slug como id del post.** Garantiza unicidad sin índices y URLs limpias. El slug no se
+  puede cambiar después de crear el post. `editor` y `ajustes` están reservados.
+- **Blog: sin índices compuestos.** Los miembros piden `status == published` (las reglas lo
+  exigen) y se ordena en el cliente; suficiente para el tamaño del blog.
+- **Blog: el nombre público** de autores y comentaristas es su `displayName` o «Miembro
+  anónimo»; nunca el email.
+- **Blog: propuestas de miembros.** No pueden editarlas ni borrarlas tras enviarlas; el admin
+  las publica, edita o borra. Un member no puede pisar un post existente (las reglas lo
+  tratan como edición).
+- **Storage:** solo `blog/covers/`, imágenes PNG/JPG/WebP/GIF/AVIF de menos de 5 MB (SVG no,
+  por seguridad). Lectura con sesión; escritura solo admin.
