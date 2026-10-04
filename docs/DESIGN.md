@@ -3,17 +3,19 @@
 Estilo: morado clarito dominante, con acentos verde neón y guiños tipo Joker.
 
 ## Paleta (ajustable)
-| Rol | Color |
-| --- | --- |
-| Fondo | `#F3EEFF` |
-| Superficie | `#E6DAFF` |
-| Morado principal | `#B79CFF` |
-| Morado oscuro (texto/títulos) | `#2A1B4D` |
+
+| Rol                              | Color     |
+| -------------------------------- | --------- |
+| Fondo                            | `#F3EEFF` |
+| Superficie                       | `#E6DAFF` |
+| Morado principal                 | `#B79CFF` |
+| Morado oscuro (texto/títulos)    | `#2A1B4D` |
 | Verde neón (acento, CTAs, hover) | `#39FF14` |
-| Verde Joker | `#7CFC00` |
-| Magenta puntual (opcional) | `#D946EF` |
+| Verde Joker                      | `#7CFC00` |
+| Magenta puntual (opcional)       | `#D946EF` |
 
 ## Reglas
+
 - El verde se usa poco (botones, enlaces activos, detalles del minijuego).
 - Tipografía: titulares con carácter (tipo cómic/display), cuerpo muy legible.
 - Detalles: cartas de baraja, sonrisas, patrones de rombos (guiño Joker) en el blog secreto.
