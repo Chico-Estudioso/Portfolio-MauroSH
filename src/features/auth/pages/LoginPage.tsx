@@ -10,7 +10,7 @@ const ROLE_LABEL = { admin: 'Administrador', member: 'Miembro' } as const
 function redirectTarget(state: unknown): string | null {
   if (typeof state === 'object' && state !== null && 'from' in state) {
     const from = state.from
-    if (typeof from === 'string' && from.startsWith('/')) return from
+    if (typeof from === 'string' && from.startsWith('/') && !from.startsWith('//')) return from
   }
   return null
 }
