@@ -5,7 +5,7 @@ import { useAsync } from '@/shared/hooks/useAsync'
 import { listCategories } from '../api/categories'
 import { getPost } from '../api/posts'
 import { CommentSection } from '../components/CommentSection'
-import { Markdown } from '../components/Markdown'
+import { Markdown } from '@/shared/components/Markdown'
 import { STATUS_LABEL } from '../types'
 import { formatDate } from '../utils/formatDate'
 

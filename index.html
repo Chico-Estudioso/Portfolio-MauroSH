@@ -8,16 +8,46 @@
       name="description"
       content="Portfolio de Mauro Serrano Hevia, programador IA, web y multiplataforma."
     />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;500;600;700&display=swap"
-    />
+    <style>
+      /* Esqueleto mientras carga el JS (primera pintura inmediata). Colores de tokens.css */
+      body {
+        margin: 0;
+        background: #f3eeff;
+      }
+      .boot {
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+      }
+      .boot__card {
+        width: 3rem;
+        height: 3rem;
+        border: 3px solid #2a1b4d;
+        background: #b79cff;
+        transform: rotate(45deg);
+        animation: boot 1.2s ease-in-out infinite;
+      }
+      @keyframes boot {
+        50% {
+          transform: rotate(225deg);
+          background: #39ff14;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot__card {
+          animation: none;
+        }
+      }
+    </style>
     <title>Mauro Serrano Hevia · Portfolio</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot" role="status">
+        <div class="boot__card"></div>
+        <p>Cargando…</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,0 +1,57 @@
+# Checklist de seguridad
+
+Revisado en la fase 2+6. Marca lo que cambie en cada fase.
+
+## Acceso y datos
+
+- [x] **La seguridad real son las reglas** (`firestore.rules`, `storage.rules`). Las guardas de
+      ruta del cliente y el minijuego son solo UX.
+- [x] **Roles por custom claim `role`** (`admin` | `memberEsp` | `member`), asignados solo con el
+      Admin SDK (`npm run set-admin`). El cliente no puede cambiarlos. Un rol desconocido no da
+      permisos.
+- [x] **Portfolio:** lectura pública solo de lo `visible == true`; los ocultos solo los ve el
+      admin. Escritura solo admin, con validación de campos, tipos y longitudes.
+- [x] **Historial:** toda escritura del portfolio exige `updatedBy == uid` y
+      `updatedAt == request.time`.
+- [x] **Datos privados** (`private/profile`: teléfono, dirección, nacimiento): solo los lee y
+      escribe el admin. Nunca van al repo, a la web pública ni al CV público (hay test).
+- [x] **Blog:** solo usuarios con sesión leen lo publicado; borradores solo admin; propuestas
+      `pending` solo si `settings/blog.membersCanPost`; comentarios: crear (member), borrar
+      (autor o admin), nadie edita.
+- [x] **Moderación:** listar todos los comentarios (`collectionGroup`) solo admin.
+- [x] **Storage:** solo imágenes PNG/JPG/WebP/GIF/AVIF de menos de 5 MB (SVG no: puede llevar
+      scripts). Escritura solo admin.
+- [x] **Tests de reglas** con el emulador en la CI (`npm run test:rules`), con casos permitidos
+      y denegados para anónimo, member, memberEsp, admin y rol inventado. Pruebas de mutación
+      hechas a mano en las reglas críticas.
+
+## Secretos y claves
+
+- [x] Sin claves de servicio en el repo (`.gitignore` bloquea `*service-account*.json`, etc.).
+- [x] `.env.local` fuera del repo. La config web de Firebase es pública por diseño.
+- [x] **API key restringida por dominio** (localhost, 127.0.0.1, `*.web.app`,
+      `*.firebaseapp.com`) en Google Cloud Console.
+- [x] **Deploy sin claves:** GitHub Actions usa Workload Identity Federation limitado a este
+      repo y a la rama `main`, con una cuenta de servicio de permisos mínimos.
+- [ ] La config web estuvo un momento en el historial de git (`.env.example`, commit `ff4f222`).
+      No es un secreto (va en el bundle) y la key está restringida; no hace falta reescribir el
+      historial.
+
+## Navegador
+
+- [x] **Markdown sin HTML crudo** (react-markdown); enlaces externos con
+      `rel="noopener noreferrer"`; URLs del usuario saneadas (`safeUrl`: solo http/https).
+- [x] **Cabeceras** en `firebase.json`: `X-Content-Type-Options`, `X-Frame-Options: DENY`,
+      `Referrer-Policy`, `Permissions-Policy`, HSTS, COOP compatible con el popup de Google.
+- [x] **CSP activa** para lo que no puede romper nada: `object-src 'none'`, `base-uri`,
+      `form-action`, `frame-ancestors 'none'`.
+- [ ] **CSP completa en modo Report-Only.** Pendiente: abrir la web publicada, iniciar sesión
+      con Google y con email, entrar al blog, subir una imagen y exportar el CV mirando la
+      consola (F12). Si no hay avisos `[Report Only]`, cambiar la cabecera a
+      `Content-Security-Policy` en `firebase.json`.
+- [x] Sesión con `browserLocalPersistence`; las redirecciones tras el login solo aceptan rutas
+      internas.
+
+## Costes
+
+- [ ] **Plan Blaze sin cobros:** presupuesto y alertas (pendiente del archivo de pasos de Mauro).
