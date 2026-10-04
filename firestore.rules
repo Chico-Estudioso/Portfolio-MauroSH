@@ -1,0 +1,10 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Base: todo denegado. Las reglas reales se añaden por fases.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
