@@ -241,7 +241,7 @@ describe('profile/main', () => {
       setDoc(doc(admin(), 'profile/main'), { ...profile, cvFile: 'media:abc', ...meta() }),
     )
     await assertFails(
-      setDoc(doc(admin(), 'profile/main'), { ...profile, cvFile: 'x'.repeat(201), ...meta() }),
+      setDoc(doc(admin(), 'profile/main'), { ...profile, cvFile: 'x'.repeat(2001), ...meta() }),
     )
   })
 

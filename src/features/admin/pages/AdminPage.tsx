@@ -4,7 +4,11 @@ import { useAuth } from '@/features/auth/useAuth'
 import { deleteComment } from '@/features/blog/api/comments'
 import { getBlogSettings, setMembersCanPost } from '@/features/blog/api/settings'
 import { formatDate } from '@/features/blog/utils/formatDate'
-import { getPrivateProfile, savePrivateProfile } from '@/features/portfolio/api/portfolio'
+import {
+  getPrivateProfile,
+  savePrivateProfile,
+  saveProfile,
+} from '@/features/portfolio/api/portfolio'
 import { usePortfolio, type Lists } from '@/features/portfolio/hooks/usePortfolio'
 import type { PrivateFields } from '@/features/portfolio/types'
 import { useAsync } from '@/shared/hooks/useAsync'
@@ -30,6 +34,7 @@ export function AdminPage() {
       <div className="admin__grid">
         <QuickLinks />
         <CvExport />
+        <CvUpload />
         <PrivateDataForm />
         <BlogSettingsBlock />
       </div>
@@ -123,6 +128,82 @@ function CvExport() {
           {error}
         </p>
       )}
+    </div>
+  )
+}
+
+function CvUpload() {
+  const { user } = useAuth()
+  const portfolio = usePortfolio(false)
+  const inputId = useId()
+  const [busy, setBusy] = useState(false)
+  const [status, setStatus] = useState<string | null>(null)
+  const profile = portfolio.profile
+  const current = profile?.cvFile ?? ''
+
+  async function setCv(file: File | null) {
+    if (!user || !profile) return
+    setBusy(true)
+    setStatus(null)
+    try {
+      const { uploadMedia, deleteMedia } = await import('@/shared/media/media')
+      const cvFile = file ? await uploadMedia(file, 'pdf', user.uid) : ''
+      const { updatedAt: _a, updatedBy: _b, ...fields } = profile
+      await saveProfile({ ...fields, cvFile }, user.uid)
+      if (current) await deleteMedia(current)
+      setStatus(file ? 'CV subido. Es el que se descarga desde la home.' : 'CV quitado.')
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : 'No se ha podido guardar el CV.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function preview() {
+    const { downloadMedia } = await import('@/shared/media/media')
+    await downloadMedia(current)
+  }
+
+  return (
+    <div className="card admin__block">
+      <h2>Mi CV en PDF</h2>
+      <p>
+        {current
+          ? 'Ahora mismo «Descargar CV» en la home da tu PDF subido.'
+          : 'No hay PDF subido: «Descargar CV» genera uno automáticamente con los datos de la web.'}
+      </p>
+      <label htmlFor={inputId}>{current ? 'Reemplazar PDF' : 'Subir PDF (máx. 4,5 MB)'}</label>
+      <input
+        id={inputId}
+        type="file"
+        accept="application/pdf"
+        disabled={busy || !profile}
+        onChange={(e) => {
+          const file = e.target.files?.[0]
+          if (file) void setCv(file)
+        }}
+      />
+      {current && (
+        <div className="admin__links">
+          <button type="button" className="button" onClick={() => void preview()}>
+            Descargar el subido
+          </button>
+          <button
+            type="button"
+            className="button button--danger"
+            disabled={busy}
+            onClick={() => {
+              if (window.confirm('¿Quitar tu PDF? Se volverá a generar el CV automático.')) {
+                void setCv(null)
+              }
+            }}
+          >
+            Quitar PDF
+          </button>
+        </div>
+      )}
+      {busy && <p role="status">Guardando…</p>}
+      {status && !busy && <p role="status">{status}</p>}
     </div>
   )
 }

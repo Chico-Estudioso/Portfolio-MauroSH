@@ -92,6 +92,7 @@ export function toProfile(data: DocumentData | undefined): Profile | null {
     linkedin: str(data.linkedin),
     location: str(data.location),
     photoUrl: str(data.photoUrl),
+    cvFile: str(data.cvFile),
     ...toMeta(data),
   }
 }

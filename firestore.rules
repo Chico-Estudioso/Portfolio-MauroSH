@@ -150,7 +150,7 @@ service cloud.firestore {
         && isStr(request.resource.data.linkedin, 300)
         && isStr(request.resource.data.location, 120)
         && isStr(request.resource.data.photoUrl, 2000)
-        && isStr(request.resource.data.get('cvFile', ''), 200)
+        && isStr(request.resource.data.get('cvFile', ''), 2000)
         && hasValidMeta(request.resource.data);
     }
 

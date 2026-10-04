@@ -8,6 +8,7 @@ import {
 } from '../types'
 import { formatRange, safeUrl } from '../utils/format'
 import { HiddenBadge, Section } from './Section'
+import { MediaImage } from '@/shared/media/MediaImage'
 import { SocialLinks } from './SocialLinks'
 
 // react-markdown pesa: se carga aparte para no frenar la primera pintura de la home
@@ -24,6 +25,13 @@ interface HeroProps {
 export function Hero({ profile, onDownloadCv, cvBusy }: HeroProps) {
   return (
     <header className="hero">
+      <MediaImage
+        className="hero__photo"
+        source={profile.photoUrl}
+        alt={`Foto de ${profile.name}`}
+        width={160}
+        height={160}
+      />
       <p className="hero__kicker">Portfolio</p>
       <h1 className="hero__title">{profile.name}</h1>
       {profile.headline && <p className="hero__headline">{profile.headline}</p>}
@@ -150,7 +158,6 @@ export function ProjectsSection({ items, hidden }: { items: Item<'projects'>[]; 
         {items.map((item) => {
           const url = safeUrl(item.url)
           const repo = safeUrl(item.repoUrl)
-          const image = safeUrl(item.imageUrl)
           return (
             <li key={item.id}>
               <article
@@ -160,7 +167,7 @@ export function ProjectsSection({ items, hidden }: { items: Item<'projects'>[]; 
                   item.visible ? '' : 'is-hidden',
                 ].join(' ')}
               >
-                {image && <img className="project-card__image" src={image} alt="" loading="lazy" />}
+                <MediaImage className="project-card__image" source={item.imageUrl} loading="lazy" />
                 <div className="project-card__body">
                   <h3 className="project-card__title">
                     {item.title} <HiddenBadge visible={item.visible} />

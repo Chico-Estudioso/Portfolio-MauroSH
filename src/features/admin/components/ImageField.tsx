@@ -1,22 +1,26 @@
 import { useId, useState } from 'react'
-import { uploadPortfolioImage, validateImage } from '../editor/upload'
+import { useAuth } from '@/features/auth/useAuth'
+import { isMediaRef, validateUpload } from '@/shared/media/encoding'
+import { MediaImage } from '@/shared/media/MediaImage'
 
 interface ImageFieldProps {
   label: string
   value: string
-  onChange: (url: string) => void
+  onChange: (value: string) => void
 }
 
-/** Imagen por URL o subida a Firebase Storage */
+/** Imagen subida desde el ordenador (se guarda comprimida en Firestore) o pegando una URL */
 export function ImageField({ label, value, onChange }: ImageFieldProps) {
+  const { user } = useAuth()
   const urlId = useId()
   const fileId = useId()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const uploaded = isMediaRef(value)
 
   async function handleFile(file: File | undefined) {
-    if (!file) return
-    const invalid = validateImage(file)
+    if (!file || !user) return
+    const invalid = validateUpload(file, 'image')
     if (invalid) {
       setError(invalid)
       return
@@ -24,11 +28,10 @@ export function ImageField({ label, value, onChange }: ImageFieldProps) {
     setBusy(true)
     setError(null)
     try {
-      onChange(await uploadPortfolioImage(file))
-    } catch {
-      setError(
-        'No se ha podido subir. Si es en producción, Storage necesita el plan Blaze: pega una URL.',
-      )
+      const { uploadMedia } = await import('@/shared/media/media')
+      onChange(await uploadMedia(file, 'image', user.uid))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se ha podido subir la imagen.')
     } finally {
       setBusy(false)
     }
@@ -37,18 +40,7 @@ export function ImageField({ label, value, onChange }: ImageFieldProps) {
   return (
     <fieldset className="field image-field">
       <legend>{label}</legend>
-      <label htmlFor={urlId}>URL de la imagen</label>
-      <input
-        id={urlId}
-        type="url"
-        inputMode="url"
-        placeholder="https://…"
-        value={value}
-        onChange={(e) => {
-          onChange(e.target.value)
-        }}
-      />
-      <label htmlFor={fileId}>o sube un archivo (PNG, JPG, WebP, GIF, AVIF; menos de 5 MB)</label>
+      <label htmlFor={fileId}>Sube una imagen desde tu ordenador (se optimiza sola)</label>
       <input
         id={fileId}
         type="file"
@@ -56,7 +48,20 @@ export function ImageField({ label, value, onChange }: ImageFieldProps) {
         disabled={busy}
         onChange={(e) => void handleFile(e.target.files?.[0])}
       />
-      {busy && <p role="status">Subiendo…</p>}
+      <label htmlFor={urlId}>o pega la URL de una imagen</label>
+      <input
+        id={urlId}
+        type="url"
+        inputMode="url"
+        placeholder="https://…"
+        value={uploaded ? '' : value}
+        disabled={uploaded}
+        onChange={(e) => {
+          onChange(e.target.value)
+        }}
+      />
+      {uploaded && <p className="field__help">Imagen subida a la web.</p>}
+      {busy && <p role="status">Optimizando y subiendo…</p>}
       {error && (
         <p role="alert" className="form-error">
           {error}
@@ -64,7 +69,7 @@ export function ImageField({ label, value, onChange }: ImageFieldProps) {
       )}
       {value && (
         <div className="image-field__preview">
-          <img src={value} alt={`Vista previa: ${label}`} />
+          <MediaImage source={value} alt={`Vista previa: ${label}`} />
           <button
             type="button"
             className="link-button"

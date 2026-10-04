@@ -94,6 +94,8 @@ export interface ProfileFields {
   linkedin: string
   location: string
   photoUrl: string
+  /** "media:<id>" del CV en PDF subido, o vacío (se genera automáticamente) */
+  cvFile: string
 }
 export type Profile = ProfileFields & EditMeta
 

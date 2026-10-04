@@ -8,6 +8,8 @@ import { uploadCover, validateCover } from '../api/covers'
 import { createPost, deletePost, getPost, postExists, updatePost } from '../api/posts'
 import { getBlogSettings } from '../api/settings'
 import { Markdown } from '@/shared/components/Markdown'
+import { isMediaRef } from '@/shared/media/encoding'
+import { MediaImage } from '@/shared/media/MediaImage'
 import { LIMITS, STATUS_LABEL, type Category, type Post, type PostStatus } from '../types'
 import { displayName } from '../utils/displayName'
 import { parseTags, slugify } from '../utils/slugify'
@@ -146,7 +148,7 @@ function PostForm({ existing, categories, isAdmin, author }: PostFormProps) {
     setBusy(true)
     setError(null)
     try {
-      setCoverUrl(await uploadCover(file))
+      setCoverUrl(await uploadCover(file, author.uid))
     } catch {
       setError('No se ha podido subir la imagen.')
     } finally {
@@ -168,7 +170,7 @@ function PostForm({ existing, categories, isAdmin, author }: PostFormProps) {
       return
     }
     const cover = coverUrl.trim()
-    if (cover && !/^https?:\/\//.test(cover)) {
+    if (cover && !/^https?:\/\//.test(cover) && !isMediaRef(cover)) {
       setError('La URL de la portada debe empezar por http:// o https://')
       return
     }
@@ -389,7 +391,7 @@ function PostForm({ existing, categories, isAdmin, author }: PostFormProps) {
           )}
           {coverUrl && (
             <div className="editor__cover-preview">
-              <img src={coverUrl} alt="Vista previa de la portada" />
+              <MediaImage source={coverUrl} alt="Vista previa de la portada" />
               <button
                 type="button"
                 className="link-button"

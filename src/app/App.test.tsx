@@ -22,6 +22,7 @@ vi.mock('@/features/portfolio/hooks/usePortfolio', () => ({
       linkedin: '',
       location: '',
       photoUrl: '',
+      cvFile: '',
       updatedAt: null,
       updatedBy: '',
     },

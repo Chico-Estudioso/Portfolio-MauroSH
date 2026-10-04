@@ -11,6 +11,7 @@ const profile = {
   linkedin: '',
   location: '',
   photoUrl: '',
+  cvFile: '',
   updatedAt: null,
   updatedBy: '',
 }

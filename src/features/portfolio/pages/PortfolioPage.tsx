@@ -54,6 +54,15 @@ export function PortfolioPage() {
     setCvBusy(true)
     setCvError(false)
     try {
+      if (data.profile.cvFile) {
+        // CV subido por Mauro (PDF guardado en Firestore)
+        const [{ downloadMedia }, { cvFileName }] = await Promise.all([
+          import('@/shared/media/media'),
+          import('../cv/cvData'),
+        ])
+        await downloadMedia(data.profile.cvFile, cvFileName(data.profile.name, false))
+        return
+      }
       const { downloadCv } = await import('../cv/downloadCv')
       await downloadCv({ profile: data.profile, lists: publicLists, privateData: null })
     } catch {
