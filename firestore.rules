@@ -3,8 +3,10 @@ rules_version = '2';
 // La seguridad real vive aquí. El minijuego y las guardas de ruta del cliente son solo UX.
 //
 // Roles (custom claim `role` de Firebase Auth, solo se asigna con el Admin SDK):
-//   - 'admin'  -> Mauro. Único que puede escribir.
-//   - 'member' -> cualquier usuario registrado. Si no tiene claim, también cuenta como member.
+//   - 'admin'     -> Mauro. Único que puede escribir el portfolio.
+//   - 'memberEsp' -> member especial (permisos extra por definir). Incluye todo lo de member.
+//   - 'member'    -> cualquier usuario registrado. Si no tiene claim, también cuenta como member.
+// Jerarquía: admin ⊇ memberEsp ⊇ member. Cualquier otro valor de `role` no da permisos.
 
 service cloud.firestore {
   match /databases/{database}/documents {

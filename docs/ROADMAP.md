@@ -28,10 +28,10 @@ Al cerrar cada fase se actualiza este archivo.
 - Firebase Auth con email/contraseña y Google (popup). Recuperación de contraseña.
 - Sesión persistente entre visitas (`browserLocalPersistence`).
 - `AuthProvider` + `useAuth()` / `useHasRole()`; guarda `RequireRole` (solo UX) en `/admin`.
-- Roles por custom claim `role`: `admin` | `member`. Sin claim = `member`.
+- Roles por custom claim `role`: `admin` | `memberEsp` | `member`. Sin claim = `member`.
 - `scripts/set-admin.ts` (Admin SDK, solo local, también contra el emulador).
 - Reglas: lectura pública de `profile`, `education`, `experience`, `skills`, `projects`,
-  `languages`; escritura solo `admin`; todo lo demás denegado. 73 tests con el emulador.
+  `languages`; escritura solo `admin`; todo lo demás denegado. 85 tests con el emulador.
 
 ## Fase 4 — Blog (pendiente)
 
@@ -61,7 +61,8 @@ Al cerrar cada fase se actualiza este archivo.
   (`VITE_USE_EMULATORS=true`).
 - **Tests:** Vitest con dos proyectos: `unit` (jsdom) y `rules` (emulador de Firestore).
 - **Ramas:** `main` estable, una rama por fase.
-- **Roles:** un único claim `role` (`'admin' | 'member'`) en vez de booleanos sueltos. Solo se
+- **Roles:** un único claim `role` (`'admin' | 'memberEsp' | 'member'`) en vez de booleanos sueltos.
+  Jerarquía admin ⊇ memberEsp ⊇ member. Qué añade `memberEsp` está **por definir (Mauro)**. Solo se
   asigna con el Admin SDK (`npm run set-admin`); el cliente no puede tocarlo.
 - **Member por defecto sin Cloud Functions:** un usuario recién registrado no tiene claim y
   tanto las reglas como el cliente lo tratan como `member`. Así no hace falta el plan Blaze.
