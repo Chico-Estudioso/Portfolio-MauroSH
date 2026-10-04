@@ -1,0 +1,24 @@
+rules_version = '2';
+
+// Portadas del blog secreto. Solo el admin sube; lo lee cualquiera con sesión.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.get('role', 'member') == 'admin';
+    }
+
+    match /blog/covers/{fileName} {
+      allow read: if isSignedIn();
+      allow create, update: if isAdmin()
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(png|jpeg|webp|gif|avif)');
+      allow delete: if isAdmin();
+    }
+
+    // Todo lo demás, cerrado
+  }
+}

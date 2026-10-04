@@ -1,10 +1,13 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { AuthContextValue } from '@/features/auth/AuthContext'
 import { AuthTestProvider, fakeAuth, fakeUser } from '@/test/authContext'
 import { routes } from './router'
+
+// Las rutas lazy del blog importan Firebase; en estos tests no debe inicializarse
+vi.mock('@/lib/firebase', () => ({ auth: {}, db: {}, storage: {}, useEmulators: true }))
 
 function renderAt(path: string, auth: AuthContextValue = fakeAuth()) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
@@ -49,5 +52,23 @@ describe('ruta /admin', () => {
     renderAt('/admin', fakeAuth({ user: fakeUser(), role: 'admin' }))
     expect(await screen.findByRole('heading', { name: 'Administración' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Admin' })).toBeInTheDocument()
+  })
+})
+
+describe('ruta /secreto', () => {
+  it('sin sesión redirige a /login', async () => {
+    renderAt('/secreto')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Acceder' })).toBeInTheDocument()
+  })
+
+  it('con sesión, la cabecera enlaza al blog secreto', async () => {
+    renderAt('/', fakeAuth({ user: fakeUser(), role: 'member' }))
+    expect(await screen.findByRole('link', { name: /Secreto/ })).toHaveAttribute('href', '/secreto')
+  })
+
+  it('sin sesión la cabecera no enseña el enlace', async () => {
+    renderAt('/')
+    await screen.findByRole('heading', { level: 1 })
+    expect(screen.queryByRole('link', { name: /Secreto/ })).toBeNull()
   })
 })

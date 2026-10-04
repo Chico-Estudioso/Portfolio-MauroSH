@@ -6,6 +6,7 @@ import {
   initializeAuth,
 } from 'firebase/auth'
 import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore'
+import { connectStorageEmulator, getStorage } from 'firebase/storage'
 
 const env = import.meta.env
 
@@ -36,8 +37,10 @@ export const auth = initializeAuth(firebaseApp, {
 })
 auth.languageCode = 'es'
 export const db = getFirestore(firebaseApp)
+export const storage = getStorage(firebaseApp)
 
 if (useEmulators) {
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
   connectFirestoreEmulator(db, '127.0.0.1', 8080)
+  connectStorageEmulator(storage, '127.0.0.1', 9199)
 }
