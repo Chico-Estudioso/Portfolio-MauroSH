@@ -246,9 +246,13 @@ function SortableRow({ id, label, visible, onEdit, onToggle, onDelete }: Sortabl
       </button>
       <span className="sortable-row__label">{label}</span>
       <label className="switch switch--small">
-        <input type="checkbox" checked={visible} onChange={onToggle} />
-        <span>Visible</span>
-        <span className="visually-hidden">: {label}</span>
+        <input
+          type="checkbox"
+          checked={visible}
+          onChange={onToggle}
+          aria-label={`Visible: ${label}`}
+        />
+        <span aria-hidden="true">Visible</span>
       </label>
       <button
         type="button"

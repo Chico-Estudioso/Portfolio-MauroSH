@@ -8,16 +8,25 @@ import { LastEdit } from './LastEdit'
 export function SiteEditor({ settings }: { settings: SiteSettings }) {
   const { user } = useAuth()
   const [error, setError] = useState<string | null>(null)
+  // Cambio optimista; se descarta cuando llega la versión nueva de Firestore
+  const [optimistic, setOptimistic] = useState<{
+    basis: SiteSettings
+    hidden: SectionId[]
+  } | null>(null)
+  const hiddenSections =
+    optimistic?.basis === settings ? optimistic.hidden : settings.hiddenSections
 
   async function toggle(id: SectionId, visible: boolean) {
     if (!user) return
-    const hidden = new Set(settings.hiddenSections)
+    const hidden = new Set(hiddenSections)
     if (visible) hidden.delete(id)
     else hidden.add(id)
+    setOptimistic({ basis: settings, hidden: [...hidden] })
     setError(null)
     try {
       await saveHiddenSections([...hidden], user.uid)
     } catch {
+      setOptimistic(null)
       setError('No se ha podido guardar.')
     }
   }
@@ -31,7 +40,7 @@ export function SiteEditor({ settings }: { settings: SiteSettings }) {
           <label key={s.id} className="switch">
             <input
               type="checkbox"
-              checked={!settings.hiddenSections.includes(s.id)}
+              checked={!hiddenSections.includes(s.id)}
               onChange={(e) => void toggle(s.id, e.target.checked)}
             />
             {s.label}

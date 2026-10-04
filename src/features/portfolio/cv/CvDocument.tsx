@@ -24,7 +24,7 @@ const s = StyleSheet.create({
   },
   bar: { width: 10, backgroundColor: PDF_COLORS.accent },
   body: { flex: 1, paddingVertical: 32, paddingHorizontal: 36 },
-  name: { fontFamily: 'Helvetica-Bold', fontSize: 22 },
+  name: { fontFamily: 'Helvetica-Bold', fontSize: 22, lineHeight: 1.15, marginBottom: 4 },
   headline: { fontSize: 11.5, color: PDF_COLORS.muted, marginTop: 2 },
   contact: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 8, color: PDF_COLORS.muted },
   contactItem: { marginRight: 12 },
