@@ -1,20 +1,15 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
   createUserWithEmailAndPassword,
-  GoogleAuthProvider,
   onIdTokenChanged,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
-  signInWithPopup,
   signOut as firebaseSignOut,
   updateProfile,
 } from 'firebase/auth'
 import { auth } from '@/lib/firebase'
 import { AuthContext, type AuthActions, type AuthState } from './AuthContext'
 import { roleFromClaims } from './roles'
-
-const googleProvider = new GoogleAuthProvider()
-googleProvider.setCustomParameters({ prompt: 'select_account' })
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ loading: true, user: null, role: null })
@@ -48,7 +43,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (displayName) await updateProfile(user, { displayName })
       },
       async signInWithGoogle() {
-        await signInWithPopup(auth, googleProvider)
+        // Se carga solo al pulsar «Continuar con Google»
+        const { GoogleAuthProvider, browserPopupRedirectResolver, signInWithPopup } =
+          await import('./googleSignIn')
+        const provider = new GoogleAuthProvider()
+        provider.setCustomParameters({ prompt: 'select_account' })
+        await signInWithPopup(auth, provider, browserPopupRedirectResolver)
       },
       async sendPasswordReset(email) {
         await sendPasswordResetEmail(auth, email)

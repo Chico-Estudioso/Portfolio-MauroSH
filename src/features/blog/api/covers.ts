@@ -1,5 +1,5 @@
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage'
-import { storage } from '@/lib/firebase'
+import { storage } from '@/lib/storage'
 import { LIMITS } from '../types'
 import { slugify } from '../utils/slugify'
 

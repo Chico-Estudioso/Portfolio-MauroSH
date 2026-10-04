@@ -12,7 +12,8 @@ const api = vi.hoisted(() => ({
   reorderItems: vi.fn(() => Promise.resolve()),
 }))
 
-vi.mock('@/lib/firebase', () => ({ auth: {}, db: {}, storage: {} }))
+vi.mock('@/lib/firebase', () => ({ auth: {}, db: {} }))
+vi.mock('@/lib/storage', () => ({ storage: {} }))
 vi.mock('@/features/portfolio/api/portfolio', () => api)
 
 const items = [skill('s1', 'Python', 0), skill('s2', 'Java', 1, false)]

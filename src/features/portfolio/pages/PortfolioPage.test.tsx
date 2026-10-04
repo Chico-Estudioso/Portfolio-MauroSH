@@ -9,7 +9,8 @@ import { PortfolioPage } from './PortfolioPage'
 
 const state = vi.hoisted(() => ({ includeHidden: [] as boolean[] }))
 
-vi.mock('@/lib/firebase', () => ({ auth: {}, db: {}, storage: {} }))
+vi.mock('@/lib/firebase', () => ({ auth: {}, db: {} }))
+vi.mock('@/lib/storage', () => ({ storage: {} }))
 vi.mock('../hooks/usePortfolio', async () => {
   const f = await import('../test/fixtures')
   return {
