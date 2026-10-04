@@ -46,7 +46,8 @@
   /* ---------- Tipografía ---------- */
   --font-display: 'Bangers', 'Impact', system-ui, sans-serif;
   --font-mono: ui-monospace, sfmono-regular, menlo, monospace;
-  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', 'Roboto', sans-serif;
+  --font-body:
+    'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', 'Roboto', sans-serif;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
   --font-size-md: 1rem;

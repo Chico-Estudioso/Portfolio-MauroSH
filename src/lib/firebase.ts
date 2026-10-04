@@ -1,12 +1,6 @@
 import { initializeApp, type FirebaseOptions } from 'firebase/app'
-import {
-  browserLocalPersistence,
-  browserPopupRedirectResolver,
-  connectAuthEmulator,
-  initializeAuth,
-} from 'firebase/auth'
+import { browserLocalPersistence, connectAuthEmulator, initializeAuth } from 'firebase/auth'
 import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore'
-import { connectStorageEmulator, getStorage } from 'firebase/storage'
 
 const env = import.meta.env
 
@@ -30,17 +24,15 @@ const firebaseConfig: FirebaseOptions = {
 }
 
 export const firebaseApp = initializeApp(firebaseConfig)
-// Sesión persistente entre visitas (localStorage)
+// Sesión persistente entre visitas (localStorage). El resolver del popup de Google se pasa
+// al iniciar sesión con Google, así su código no pesa en la carga inicial.
 export const auth = initializeAuth(firebaseApp, {
   persistence: browserLocalPersistence,
-  popupRedirectResolver: browserPopupRedirectResolver,
 })
 auth.languageCode = 'es'
 export const db = getFirestore(firebaseApp)
-export const storage = getStorage(firebaseApp)
 
 if (useEmulators) {
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
   connectFirestoreEmulator(db, '127.0.0.1', 8080)
-  connectStorageEmulator(storage, '127.0.0.1', 9199)
 }

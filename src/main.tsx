@@ -1,6 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from '@/app/App'
+// Fuentes servidas desde la propia web (sin peticiones a Google Fonts)
+import '@fontsource/bangers/latin-400.css'
+import '@fontsource-variable/inter/standard.css'
 import '@/styles/global.css'
 
 const rootElement = document.getElementById('root')

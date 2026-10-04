@@ -1,4 +1,4 @@
-import { Markdown } from '@/shared/components/Markdown'
+import { lazy, Suspense } from 'react'
 import {
   EXPERIENCE_KIND_LABEL,
   SKILL_GROUPS,
@@ -9,6 +9,11 @@ import {
 import { formatRange, safeUrl } from '../utils/format'
 import { HiddenBadge, Section } from './Section'
 import { SocialLinks } from './SocialLinks'
+
+// react-markdown pesa: se carga aparte para no frenar la primera pintura de la home
+const Markdown = lazy(async () => ({
+  default: (await import('@/shared/components/Markdown')).Markdown,
+}))
 
 interface HeroProps {
   profile: Profile
@@ -41,7 +46,9 @@ export function AboutSection({ profile, hidden }: { profile: Profile; hidden: bo
   return (
     <Section id="sobre-mi" title="Sobre mí" editTarget={{ kind: 'profile' }} hidden={hidden}>
       <div className="about">
-        <Markdown>{profile.about}</Markdown>
+        <Suspense fallback={<p className="about__fallback">{profile.about}</p>}>
+          <Markdown>{profile.about}</Markdown>
+        </Suspense>
       </div>
     </Section>
   )

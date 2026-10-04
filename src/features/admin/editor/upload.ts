@@ -1,7 +1,7 @@
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage'
 import { validateCover } from '@/features/blog/api/covers'
 import { slugify } from '@/features/blog/utils/slugify'
-import { storage } from '@/lib/firebase'
+import { storage } from '@/lib/storage'
 
 export { validateCover as validateImage }
 
