@@ -46,9 +46,9 @@ service cloud.firestore {
       return isStr(v, maxLen) && v.size() > 0;
     }
 
-    // Fecha "AAAA-MM" o vacía; `end` además puede ser null (= actualidad)
+    // Fecha "AAAA-MM", "AAAA" (solo año) o vacía; `end` además puede ser null (= actualidad)
     function isMonth(v) {
-      return v is string && (v.size() == 0 || v.matches('^[0-9]{4}-(0[1-9]|1[0-2])$'));
+      return v is string && (v.size() == 0 || v.matches('^[0-9]{4}(-(0[1-9]|1[0-2]))?$'));
     }
 
     function isStrList(v, maxItems, maxLen) {

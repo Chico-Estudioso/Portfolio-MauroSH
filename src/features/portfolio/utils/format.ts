@@ -1,7 +1,8 @@
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
 
-/** "2024-10" -> "oct 2024"; vacío -> "" */
+/** "2024-10" -> "oct 2024"; "2026" -> "2026"; vacío -> "" */
 export function formatMonth(value: string): string {
+  if (/^\d{4}$/.test(value)) return value
   const match = /^(\d{4})-(\d{2})$/.exec(value)
   if (!match) return ''
   const [, year, month] = match

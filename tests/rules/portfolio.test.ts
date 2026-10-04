@@ -209,8 +209,9 @@ describe('validaciones específicas', () => {
     await assertFails(write(name, data))
   })
 
-  it('acepta end = null (actualidad) y fechas vacías', async () => {
+  it('acepta end = null (actualidad), fechas vacías y solo año', async () => {
     await assertSucceeds(write('experience', { end: null, start: '' }))
+    await assertSucceeds(write('education', { start: '2025', end: '2026' }))
   })
 
   it('no se pueden escribir elementos de lista en colecciones desconocidas', async () => {
