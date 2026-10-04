@@ -74,6 +74,7 @@ El rol se guarda como custom claim y solo se puede poner con el Admin SDK, desde
 
 ```bash
 npm run emulators                                   # terminal 1
+npm run seed:blog                                   # (opcional) datos de ejemplo del blog
 npm run dev                                         # terminal 2: regístrate en /login
 npm run set-admin -- mserranohevia@gmail.com --emulator
 ```
@@ -101,7 +102,16 @@ npm run set-admin -- mserranohevia@gmail.com --emulator
 Para quitar el rol: `npm run set-admin -- <email> --revoke`.
 Para dar otro rol: `npm run set-admin -- <email> --role memberEsp` (roles: `admin`, `memberEsp`, `member`).
 
-## 8. Subir las reglas de Firestore
+## 8. Storage (opcional, para subir portadas del blog)
+
+Los buckets nuevos de Cloud Storage requieren el **plan Blaze** (pago por uso con capa gratuita).
+Sin él, el blog funciona igual pegando la URL de la imagen.
+
+1. Consola > **Compilación > Storage > Comenzar** (te pedirá pasar a Blaze).
+2. Ubicación: la misma región que Firestore si está disponible.
+3. Sube las reglas: `npx firebase deploy --only storage`.
+
+## 9. Subir las reglas de Firestore
 
 ```bash
 npm run test:rules                             # siempre antes de subir
