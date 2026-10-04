@@ -15,13 +15,17 @@ Lo que necesita una acción tuya (se revisa en cada fase):
       `portfolio-maurosh.firebaseapp.com` (si añades un dominio propio, hay que añadirlo).
 - [x] Registrado en producción y con rol admin.
 - [x] Deploy automático en cada push a `main` (GitHub Actions + Workload Identity Federation).
-- [ ] **Probar el login con Google** en la web publicada.
+- [x] Login con Google funcionando en la web publicada.
+- [x] Portfolio sembrado en producción con los datos de CONTENT.md (los TODO, vacíos).
+- [ ] **Plan Blaze sin cobros** (presupuesto y alertas): pendiente de tu archivo de pasos.
+- [ ] **CSP completa:** revisar la consola de la web publicada y activarla (ver docs/SECURITY.md).
+- [ ] **Completar el portfolio desde el modo edición:** LinkedIn, ubicación, foto, enlaces y stack
+      de proyectos, meses de STEMDO/DAM, datos privados en `/admin`.
 - [ ] **Plan Blaze** si quieres subir portadas a Storage en producción (la opción de URL a mano
       funciona sin él). Luego: `npx firebase deploy --only storage`.
 - [ ] **Definir qué es `memberEsp`** (de momento tiene los mismos permisos que `member`).
 - [ ] **Crear las categorías reales del blog** en `/secreto/ajustes`.
-- [ ] **CONTENT.md:** confirmar fechas de DAW y rellenar los TODO (enlaces y stack de proyectos,
-      LinkedIn, ubicación).
+- [ ] **Fechas de DAW** por confirmar (puestas sep 2022 – jun 2024).
 
 ## Fase 0 — Base del repo ✅
 
@@ -36,12 +40,16 @@ Lo que necesita una acción tuya (se revisa en cada fase):
 - Firebase (Auth, Firestore, Hosting) + Emulator Suite. Reglas base: todo denegado.
 - Vitest + Testing Library (unit) y `@firebase/rules-unit-testing` (reglas con emulador).
 
-## Fase 2 — Portfolio (pendiente)
+## Fase 2 — Portfolio ✅ (`fase-2-portfolio`, junto con la fase 6)
 
-- Colecciones de Firestore (ya con reglas): `profile`, `education`, `experience`, `skills`,
-  `projects`, `languages`.
-- Script de seed para el emulador a partir de docs/CONTENT.md.
-- Páginas públicas del portfolio leyendo de Firestore, con el diseño de docs/DESIGN.md.
+- Home de una página: hero, sobre mí (markdown), experiencia y formación en línea de tiempo con
+  rombos, proyectos, skills por grupos (principales y «también»), idiomas y contacto.
+- Menú de secciones fijo con la sección activa resaltada.
+- Todo desde Firestore **en tiempo real** (`onSnapshot`): los cambios se ven sin redeploy.
+- Elementos `visible`/ocultos, `order` y secciones ocultables (`settings/site`).
+- **CV en PDF** generado en el navegador (`@react-pdf/renderer`, cargado bajo demanda): público
+  desde la home; completo (con datos privados) desde `/admin`.
+- `npm run seed:portfolio` vuelca CONTENT.md a Firestore sin pisar ediciones.
 
 ## Fase 3 — Auth ✅ (`fase-3-auth`, adelantada antes del portfolio)
 
@@ -74,14 +82,26 @@ Lo que necesita una acción tuya (se revisa en cada fase):
 
 - Mecánica por decidir con Mauro. Es solo una puerta visual, no seguridad.
 
-## Fase 6 — Admin (pendiente)
+## Fase 6 — Admin ✅ (`fase-2-portfolio`)
 
-- Panel para editar el contenido del portfolio y los posts del blog.
+- **Modo edición** en la propia web (solo admin, cargado en lazy): interruptor flotante, lápiz
+  por sección y **panel lateral** con formularios, **drag & drop** accesible con teclado y táctil
+  (`@dnd-kit`), visible/oculto, añadir y borrar con confirmación, editor markdown con vista
+  previa, imágenes por URL o subida a Storage, «Última edición» (updatedAt/updatedBy).
+- **`/admin`:** exportar CV (público/completo), datos privados, moderación de comentarios de
+  todo el blog, `membersCanPost` y accesos al editor del blog.
+- Reglas con historial obligatorio, `private/profile` solo admin y `collectionGroup` de
+  comentarios solo admin. Tests de reglas, unitarios y E2E con emuladores.
+- Seguridad: checklist en docs/SECURITY.md, cabeceras HTTP y CSP (completa en Report-Only).
+- Rendimiento: fuentes propias, markdown/Storage/popup de Google en lazy, robots.txt, esqueleto
+  de carga. Lighthouse local (escritorio): 99 / 100 / 96 / 100. Lighthouse en la CI tras cada
+  deploy contra la web publicada.
 
 ## Fase 7 — Pulido (pendiente)
 
-- Accesibilidad (auditoría AA, teclado), rendimiento, SEO y meta tags, deploy a Hosting.
-- Partir el bundle de Firebase (ahora el chunk principal pasa de 500 kB).
+- Accesibilidad (auditoría AA, teclado), rendimiento móvil ≥ 90, SEO (Open Graph desde el
+  perfil), activar la CSP completa.
+- Tests E2E de Playwright dentro del repo y en la CI.
 
 ## Decisiones
 
@@ -115,3 +135,9 @@ Lo que necesita una acción tuya (se revisa en cada fase):
   por seguridad). Lectura con sesión; escritura solo admin.
 - **Deploy continuo:** GitHub Actions despliega en cada push a `main` tras pasar toda la CI.
   Autenticación sin claves (Workload Identity Federation) restringida a este repo y a `main`.
+- **Datos privados en Firestore** (`private/profile`), solo admin. Criterio general: guardar en
+  Firestore cuando sea mejor, siempre sin generar costes.
+- **Fechas** "AAAA-MM", "AAAA" (solo año) o vacío; `end: null` = actualidad.
+- **Sin índices compuestos** en el portfolio: el público filtra `visible == true` y se ordena
+  en cliente.
+- **Firebase Storage** en su propio módulo (`src/lib/storage.ts`) para no cargarlo en la home.
