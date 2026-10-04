@@ -15,10 +15,13 @@ React + Vite + TypeScript, React Router, Firebase (Auth, Firestore, Hosting), Fi
 
 - npm run dev -> desarrollo
 - npm run build -> build de producción
-- npm run lint -> ESLint
-- npm run test -> tests
-- firebase emulators:start -> Auth + Firestore locales
-- firebase deploy --only hosting,firestore:rules
+- npm run lint -> ESLint + Stylelint
+- npm run typecheck -> TypeScript
+- npm run format -> Prettier (format:check para comprobar)
+- npm run test -> tests unitarios (Vitest + Testing Library)
+- npm run test:rules -> tests de Firestore Security Rules con el emulador
+- npm run emulators -> Auth + Firestore + UI locales
+- npm run deploy -> build + firebase deploy --only hosting,firestore:rules
 
 ## Reglas de código
 
@@ -27,6 +30,8 @@ React + Vite + TypeScript, React Router, Firebase (Auth, Firestore, Hosting), Fi
 - Todo el contenido del portfolio vive en Firestore (colecciones editables), nunca hardcodeado.
 - Textos de la UI en español de España.
 - Accesibilidad: contraste AA, navegación por teclado, `prefers-reduced-motion`.
+- Colores y medidas solo con los tokens de `src/styles/tokens.css` (nunca hex sueltos).
+- Imports con alias `@/` (= `src/`).
 
 ## Seguridad (innegociable)
 
@@ -53,3 +58,4 @@ React + Vite + TypeScript, React Router, Firebase (Auth, Firestore, Hosting), Fi
 - docs/ROADMAP.md -> fases y decisiones
 - docs/CONTENT.md -> datos reales (CV, estudios...)
 - docs/DESIGN.md -> paleta y estilo
+- docs/FIREBASE_SETUP.md -> configuración de la consola de Firebase
