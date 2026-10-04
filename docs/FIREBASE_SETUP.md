@@ -99,6 +99,7 @@ npm run set-admin -- mserranohevia@gmail.com --emulator
    Debería poner "Rol: Administrador".
 
 Para quitar el rol: `npm run set-admin -- <email> --revoke`.
+Para dar otro rol: `npm run set-admin -- <email> --role memberEsp` (roles: `admin`, `memberEsp`, `member`).
 
 ## 8. Subir las reglas de Firestore
 

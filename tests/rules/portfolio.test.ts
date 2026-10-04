@@ -41,6 +41,7 @@ beforeEach(async () => {
 const anon = () => testEnv.unauthenticatedContext().firestore()
 const memberSinClaim = () => testEnv.authenticatedContext('member-sin-claim').firestore()
 const member = () => testEnv.authenticatedContext('member', { role: 'member' }).firestore()
+const memberEsp = () => testEnv.authenticatedContext('esp', { role: 'memberEsp' }).firestore()
 const admin = () => testEnv.authenticatedContext('mauro', { role: 'admin' }).firestore()
 
 describe.each(PORTFOLIO_COLLECTIONS)('colección %s', (name) => {
@@ -69,6 +70,14 @@ describe.each(PORTFOLIO_COLLECTIONS)('colección %s', (name) => {
 
     it('deniega crear a un member', async () => {
       await assertFails(setDoc(doc(member(), name, 'nuevo'), { titulo: 'x' }))
+    })
+
+    it('deniega crear a un memberEsp', async () => {
+      await assertFails(setDoc(doc(memberEsp(), name, 'nuevo'), { titulo: 'x' }))
+    })
+
+    it('deniega borrar a un memberEsp', async () => {
+      await assertFails(deleteDoc(doc(memberEsp(), name, 'existente')))
     })
 
     it('deniega actualizar a un member', async () => {

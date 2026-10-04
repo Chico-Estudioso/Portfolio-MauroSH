@@ -2,10 +2,9 @@ import { useId, useState, type SubmitEvent } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import { useAuth } from '../useAuth'
 import { authErrorMessage } from '../authErrors'
+import { ROLE_LABEL } from '../roles'
 
 type Mode = 'login' | 'register'
-
-const ROLE_LABEL = { admin: 'Administrador', member: 'Miembro' } as const
 
 function redirectTarget(state: unknown): string | null {
   if (typeof state === 'object' && state !== null && 'from' in state) {
