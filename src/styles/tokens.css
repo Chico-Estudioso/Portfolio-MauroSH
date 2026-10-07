@@ -28,6 +28,18 @@
   --color-danger-light: #ff9b8f; /* Derivado: errores en tema joker (AA sobre lila-900/950) */
   --color-magenta-light: #f0abfc; /* Derivado: magenta legible sobre oscuro */
 
+  /* Blog secreto: morado chillón + verde Joker (contraste AA comprobado) */
+  --color-joker-ink: #0e0220; /* Fondo */
+  --color-joker-plum: #1d0636; /* Superficie */
+  --color-joker-plum-2: #2c0a52; /* Superficie elevada */
+  --color-joker-purple: #a020f0; /* Morado chillón: rellenos y bordes (texto encima: joker-lav) */
+  --color-joker-purple-light: #d29bff; /* Morado legible sobre fondo oscuro */
+  --color-joker-lav: #f3e9ff; /* Texto */
+  --color-joker-lav-2: #d9c6f2; /* Texto secundario */
+  --color-joker-pink: #ff4fd8; /* Corazones y rombos */
+  --color-joker-straw: #ffd23f; /* Amarillo de los guiños pixel (paja, rayo) */
+  --color-joker-skin: #ffe3c8; /* Cara del Joker pixel */
+
   /* ---------- Semánticos: tema claro (por defecto) ---------- */
   --color-bg: var(--color-lila-75);
   --color-surface: var(--color-lila-150);
@@ -120,30 +132,36 @@
   --shadow-card: 4px 4px 0 var(--color-night-500);
 }
 
-/* Tema oscuro del blog secreto: más verde neón */
+/* Tema del blog secreto: morado chillón y verde Joker, mucho más vivo que la web */
 [data-theme='joker'] {
-  --color-bg: var(--color-lila-950);
-  --color-surface: var(--color-lila-900);
-  --color-primary: var(--color-lila-300);
-  --color-text: var(--color-lila-50);
-  --color-text-muted: var(--color-lila-100);
+  --color-bg: var(--color-joker-ink);
+  --color-surface: var(--color-joker-plum);
+  --color-surface-raised: var(--color-joker-plum-2);
+  --color-primary: var(--color-joker-purple);
+  --color-text: var(--color-joker-lav);
+  --color-text-muted: var(--color-joker-lav-2);
   --color-heading: var(--color-neon);
-  --color-border: var(--color-joker);
+  --color-border: var(--color-joker-purple);
   --color-link: var(--color-joker);
   --color-link-active: var(--color-neon);
-  --color-link-active-decoration: var(--color-neon);
+  --color-link-active-decoration: var(--color-joker-purple);
   --color-accent: var(--color-neon);
   --color-accent-hover: var(--color-joker);
-  --color-accent-contrast: var(--color-lila-950);
+  --color-accent-contrast: var(--color-joker-ink);
   --color-focus: var(--color-neon);
-  --color-highlight: var(--color-magenta-light);
+  --color-highlight: var(--color-joker-purple-light);
   --color-error: var(--color-danger-light);
-  --color-pattern: var(--color-lila-900);
-  --color-badge-draft: var(--color-lila-300);
+  --color-pattern: var(--color-joker-plum-2);
+  --color-badge-draft: var(--color-joker-purple-light);
   --color-badge-pending: var(--color-magenta-light);
-  --color-badge-text: var(--color-lila-950);
-  --shadow-card: 4px 4px 0 var(--color-neon);
-  --shadow-glow: 0 0 0 2px var(--color-neon), 0 0 24px var(--color-joker);
+  --color-badge-text: var(--color-joker-ink);
+  --color-suit-black: var(--color-neon);
+  --color-suit-red: var(--color-joker-pink);
+  --color-swirl-a: var(--color-joker-purple);
+  --color-swirl-b: var(--color-joker);
+  --color-swirl-c: var(--color-joker-pink);
+  --shadow-card: 5px 5px 0 var(--color-joker-purple);
+  --shadow-glow: 0 0 0 2px var(--color-neon), 0 0 28px var(--color-joker-purple);
 }
 
 @media (prefers-reduced-motion: reduce) {

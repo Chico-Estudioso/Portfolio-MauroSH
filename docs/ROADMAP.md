@@ -82,6 +82,14 @@ Lo que necesita una acción tuya (se revisa en cada fase):
 - Reglas Firestore + Storage con 141 tests en el emulador; `npm run seed:blog` para datos de
   ejemplo en local.
 
+## Fase 4.5 — Blog con más vida ✅ (`fase-4-5-blog-caos`)
+
+- Tema joker nuevo: morado chillón `#A020F0` + verde Joker, con contraste AA comprobado.
+- Fondo animado solo con CSS (remolino y CRT), carta Joker pixel art propia girando en 3D,
+  guiños pixel flotando, palos con color propio, tags como fichas de póker.
+- Animación de «acceso concedido» solo la primera vez de cada sesión.
+- Sin animaciones con `prefers-reduced-motion`; nada de esto se carga en la home.
+
 ## Fase 5 — Minijuego (pendiente)
 
 - Mecánica por decidir con Mauro. Es solo una puerta visual, no seguridad.
