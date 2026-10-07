@@ -88,6 +88,12 @@ describe('puzzle: fallos que reinician todo', () => {
     expect(state.unlocked).toBe(false)
   })
 
+  it('soltar Ctrl a mitad de un movimiento', () => {
+    const state = run([...UNLOCKED, { type: 'ctrlReleased' }])
+    expect(state.failed).toBe(true)
+    expect(state.unlocked).toBe(false)
+  })
+
   it('una pieza en el hueco equivocado', () => {
     const state = run([...UNLOCKED, { type: 'dropDigit', digit: 'S', slot: 0 }])
     expect(state.failed).toBe(true)
