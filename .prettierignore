@@ -2,3 +2,4 @@ dist
 coverage
 emulator-data
 package-lock.json
+functions/lib

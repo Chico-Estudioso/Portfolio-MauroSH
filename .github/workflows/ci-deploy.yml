@@ -44,6 +44,8 @@ jobs:
           key: firebase-emulators-${{ hashFiles('package-lock.json') }}
 
       - run: npm ci
+      - name: Freno de gasto (Cloud Function) compila
+        run: npm --prefix functions ci && npm --prefix functions run build
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck

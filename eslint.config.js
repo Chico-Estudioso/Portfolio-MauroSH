@@ -8,7 +8,7 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage', 'emulator-data']),
+  globalIgnores(['dist', 'coverage', 'emulator-data', 'functions/lib']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -40,7 +40,7 @@ export default defineConfig([
     rules: { 'react-refresh/only-export-components': 'off' },
   },
   {
-    files: ['scripts/**/*.ts', 'tests/**/*.ts', '*.config.ts'],
+    files: ['scripts/**/*.ts', 'tests/**/*.ts', 'functions/src/**/*.ts', '*.config.ts'],
     languageOptions: { globals: globals.node },
   },
   prettier,

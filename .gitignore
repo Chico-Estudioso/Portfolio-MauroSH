@@ -42,5 +42,8 @@ emulator-data/
 *serviceAccount*.json
 *-firebase-adminsdk-*.json
 
+# Cloud Functions compiladas
+functions/lib/
+
 # Tests
 coverage/
