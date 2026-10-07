@@ -9,6 +9,16 @@ import { routes } from './router'
 // Las rutas lazy del blog importan Firebase; en estos tests no debe inicializarse
 vi.mock('@/lib/firebase', () => ({ auth: {}, db: {}, storage: {}, useEmulators: true }))
 
+// Cuentas del blog: sin Firestore, el miembro de prueba está aprobado y no hay lista
+vi.mock('@/features/auth/api/members', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/features/auth/api/members')>()),
+  subscribeMembers: () => () => undefined,
+  subscribeMyMember: (uid: string, onData: (m: unknown) => void) => {
+    onData({ uid, displayName: '', email: '', status: 'active', vip: false, createdAt: null })
+    return () => undefined
+  },
+}))
+
 // La home lee de Firestore: aquí se simula un portfolio mínimo
 vi.mock('@/features/portfolio/hooks/usePortfolio', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/features/portfolio/hooks/usePortfolio')>()),
@@ -97,9 +107,26 @@ describe('ruta /admin', () => {
 })
 
 describe('ruta /secreto', () => {
-  it('sin sesión redirige a /login', async () => {
+  it('sin sesión, escribir /secreto lleva a la home sin pistas', async () => {
     renderAt('/secreto')
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Mauro Serrano Hevia' }),
+    ).toBeInTheDocument()
+  })
+
+  it('/secreto/entrar sin haber resuelto el puzzle también vuelve a la home', async () => {
+    renderAt('/secreto/entrar')
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Mauro Serrano Hevia' }),
+    ).toBeInTheDocument()
+  })
+
+  it('/secreto/entrar con el puzzle resuelto ofrece entrar o crear cuenta', async () => {
+    sessionStorage.setItem('msh-o8', '∞')
+    renderAt('/secreto/entrar')
     expect(await screen.findByRole('heading', { level: 1, name: 'Acceder' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Crea una/ })).toBeInTheDocument()
+    sessionStorage.clear()
   })
 
   it('con sesión, la cabecera enlaza al blog secreto', async () => {

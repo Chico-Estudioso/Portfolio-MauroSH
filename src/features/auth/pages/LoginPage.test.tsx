@@ -7,11 +7,11 @@ import type { AuthContextValue } from '../AuthContext'
 import { AuthTestProvider, fakeAuth, fakeUser } from '@/test/authContext'
 import { LoginPage } from './LoginPage'
 
-function renderLogin(auth: AuthContextValue) {
+function renderLogin(auth: AuthContextValue, allowRegister = false) {
   return render(
     <AuthTestProvider value={auth}>
       <MemoryRouter>
-        <LoginPage />
+        <LoginPage allowRegister={allowRegister} />
       </MemoryRouter>
     </AuthTestProvider>,
   )
@@ -27,9 +27,14 @@ describe('LoginPage', () => {
     expect(auth.signInWithEmail).toHaveBeenCalledWith('mauro@example.com', 'secreto123')
   })
 
+  it('en /login no se ofrece crear cuenta (solo tras la puerta secreta)', () => {
+    renderLogin(fakeAuth())
+    expect(screen.queryByRole('button', { name: /Crea una/ })).toBeNull()
+  })
+
   it('crea cuenta en modo registro', async () => {
     const auth = fakeAuth()
-    renderLogin(auth)
+    renderLogin(auth, true)
     await userEvent.click(screen.getByRole('button', { name: /Crea una/ }))
     await userEvent.type(screen.getByLabelText('Nombre (opcional)'), 'Nuevo')
     await userEvent.type(screen.getByLabelText('Email'), 'nuevo@example.com')

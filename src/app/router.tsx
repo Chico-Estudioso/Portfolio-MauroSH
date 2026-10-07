@@ -12,15 +12,25 @@ export const routes = [
     children: [
       { index: true, element: <PortfolioPage /> },
       {
-        // Blog secreto: requiere sesión. La protección real está en firestore.rules.
+        // A esta pantalla solo se llega resolviendo el puzzle (si no, vuelve a la home)
+        path: 'secreto/entrar',
+        lazy: async () => ({
+          Component: (await import('@/features/blog/pages/EnterPage')).EnterPage,
+        }),
+      },
+      {
+        // Blog secreto: requiere sesión y cuenta aprobada. La protección real está en firestore.rules.
         path: 'secreto',
         lazy: async () => {
-          const { BlogLayout } = await import('@/features/blog/components/BlogLayout')
+          const [{ BlogLayout }, { RequireMember }] = await Promise.all([
+            import('@/features/blog/components/BlogLayout'),
+            import('@/features/auth/components/RequireMember'),
+          ])
           return {
             Component: () => (
-              <RequireRole requires="member">
+              <RequireMember>
                 <BlogLayout />
-              </RequireRole>
+              </RequireMember>
             ),
           }
         },

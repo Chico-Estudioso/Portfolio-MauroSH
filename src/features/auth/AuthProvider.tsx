@@ -8,6 +8,7 @@ import {
   updateProfile,
 } from 'firebase/auth'
 import { auth } from '@/lib/firebase'
+import { ensureMember } from './api/members'
 import { AuthContext, type AuthActions, type AuthState } from './AuthContext'
 import { roleFromClaims } from './roles'
 
@@ -41,6 +42,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Rol por defecto: member (sin claim). Solo set-admin.ts puede dar admin.
         const { user } = await createUserWithEmailAndPassword(auth, email, password)
         if (displayName) await updateProfile(user, { displayName })
+        // Cuenta del blog: nace pendiente hasta que el admin la apruebe
+        await ensureMember(user)
       },
       async signInWithGoogle() {
         // Se carga solo al pulsar «Continuar con Google»
@@ -48,7 +51,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           await import('./googleSignIn')
         const provider = new GoogleAuthProvider()
         provider.setCustomParameters({ prompt: 'select_account' })
-        await signInWithPopup(auth, provider, browserPopupRedirectResolver)
+        const { user } = await signInWithPopup(auth, provider, browserPopupRedirectResolver)
+        await ensureMember(user)
       },
       async sendPasswordReset(email) {
         await sendPasswordResetEmail(auth, email)
