@@ -19,6 +19,11 @@ Revisado en la fase 2.5. Marca lo que cambie en cada fase.
       `pending` solo si `settings/blog.membersCanPost`; comentarios: crear (member), borrar
       (autor o admin), nadie edita.
 - [x] **Moderación:** listar todos los comentarios (`collectionGroup`) solo admin.
+- [x] **Cuentas con aprobación:** `members/{uid}` nace `pending` (lo crea el propio usuario, sin
+      poder elegir estado ni VIP); solo el admin aprueba, banea o da VIP. Las reglas del blog
+      exigen `status == 'active'`, así que saltarse el puzzle o teclear `/secreto` no da acceso.
+- [x] **El minijuego no protege nada:** su código llega al navegador como cualquier otro. Solo
+      decide cuándo se enseña la pantalla de registro.
 - [x] **Archivos (`media` en Firestore):** lectura pública, escritura solo admin con historial;
       mime en lista blanca (PNG/JPG/WebP/GIF/AVIF y PDF; SVG no: puede llevar scripts),
       ≤ 4,5 MB, ≤ 8 trozos de ≤ 800.000 caracteres. Se muestran como `blob:` desde el
