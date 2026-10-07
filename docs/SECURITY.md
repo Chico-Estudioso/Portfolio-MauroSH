@@ -61,4 +61,7 @@ Revisado en la fase 2.5. Marca lo que cambie en cada fase.
 
 ## Costes
 
-- [ ] **Plan Blaze sin cobros:** presupuesto y alertas (pendiente del archivo de pasos de Mauro).
+- [x] **Presupuesto de 5 €/mes** con avisos y **freno automático** que desvincula la
+      facturación al 90 % (docs/COSTES.md).
+- [ ] **Permisos del freno** (pasos 5 y 6 de docs/COSTES.md): los da Mauro; la función avisa en
+      cada aviso de presupuesto si faltan.

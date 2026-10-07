@@ -18,6 +18,14 @@ export default mergeConfig(
         {
           extends: true,
           test: {
+            name: 'functions',
+            environment: 'node',
+            include: ['tests/functions/**/*.test.ts'],
+          },
+        },
+        {
+          extends: true,
+          test: {
             name: 'rules',
             environment: 'node',
             include: ['tests/rules/**/*.test.ts'],
