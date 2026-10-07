@@ -17,16 +17,20 @@ Lo que necesita una acción tuya (se revisa en cada fase):
 - [x] Deploy automático en cada push a `main` (GitHub Actions + Workload Identity Federation).
 - [x] Login con Google funcionando en la web publicada.
 - [x] Portfolio sembrado en producción con los datos de CONTENT.md (los TODO, vacíos).
-- [ ] **Plan Blaze sin cobros** (presupuesto y alertas): pendiente de tu archivo de pasos.
+- [x] **Plan Blaze** activo, con presupuesto de 5 € y freno automático desplegado
+      (docs/COSTES.md).
+- [ ] **Dar los 2 permisos del freno** (pasos 5 y 6 de docs/COSTES.md): sin ellos avisa pero
+      no puede cortar.
+- [ ] **Rama por defecto = `main`** en GitHub (Settings → General → Default branch) y borrar
+      las ramas viejas ya fusionadas (Branches → papelera).
 - [ ] **CSP completa:** revisar la consola de la web publicada y activarla (ver docs/SECURITY.md).
 - [ ] **Completar el portfolio desde el modo edición:** LinkedIn, ubicación, foto, enlaces y stack
       de proyectos, meses de STEMDO/DAM, datos privados en `/admin`.
 - [ ] **Subir tu foto y tu CV en PDF** (modo edición → Perfil; `/admin` → «Mi CV en PDF»).
 - [ ] **Imagen para compartir (SEO):** pon una URL https (las subidas no sirven para redes).
 - [ ] **Contarme tu idea del minijuego** (flujo rápido de varios pasos encadenados).
-- [ ] **Cuando haya Blaze sin cobros:** pasar los archivos a Storage con
-      `npm run migrate:media -- --dry-run` (y luego sin `--dry-run`) y
-      `npx firebase deploy --only storage`.
+- [ ] **Storage (opcional, no hace falta):** los archivos siguen en Firestore a 0 €. Si algún
+      día se quiere, `npm run migrate:media` y `firebase deploy --only storage`.
 - [ ] **Definir qué es `memberEsp`** (de momento tiene los mismos permisos que `member`).
 - [ ] **Crear las categorías reales del blog** en `/secreto/ajustes`.
 - [ ] **Fechas de DAW** por confirmar (puestas sep 2022 – jun 2024).
@@ -89,6 +93,15 @@ Lo que necesita una acción tuya (se revisa en cada fase):
   guiños pixel flotando, palos con color propio, tags como fichas de póker.
 - Animación de «acceso concedido» solo la primera vez de cada sesión.
 - Sin animaciones con `prefers-reduced-motion`; nada de esto se carga en la home.
+
+## Costes y nombre corto ✅ (`fase-costes`)
+
+- **Freno de gasto** (docs/COSTES.md): presupuesto de 5 €/mes con avisos al 50/90/100 %, tema
+  Pub/Sub `avisos-de-presupuesto` y Cloud Function `freno` que desvincula la facturación al
+  90 % (4,50 €). Se comprueba a sí misma en frío en cada aviso y distingue «falta un permiso»
+  de «no he podido saberlo». Lógica pura con tests; la CI la compila.
+- **Nombre corto gratis:** segundo sitio de Hosting `maurosh.web.app` con la misma
+  configuración (test que lo vigila), autorizado en Auth y en la API key.
 
 ## Fase 5 — Minijuego (pendiente)
 
