@@ -302,3 +302,70 @@
   display: flex;
   gap: var(--space-4);
 }
+
+/* ---------- Miembros del blog ---------- */
+.members {
+  margin-top: var(--space-6);
+}
+
+.members h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.members__list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.members__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.members__item--pending {
+  border-color: var(--color-highlight);
+}
+
+.members__item--banned {
+  opacity: 0.75;
+}
+
+.members__name,
+.members__meta {
+  margin: 0;
+}
+
+.members__name {
+  font-weight: 700;
+}
+
+.members__status {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.members__meta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.members__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}

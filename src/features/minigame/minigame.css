@@ -1,0 +1,172 @@
+/* Puzzle de la puerta secreta. Solo se descarga al pulsar Ctrl. Solo tokens. */
+
+/* Letras «fuera de su sitio»: invisibles sin tocar el HTML */
+::highlight(msh-fuera) {
+  color: transparent;
+  text-shadow: none;
+}
+
+.puzzle-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.puzzle-piece,
+.puzzle-key,
+.puzzle-lock,
+.puzzle-slot,
+.puzzle-enter {
+  position: absolute;
+}
+
+.puzzle-piece {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  transition:
+    filter var(--duration-base) var(--easing-standard),
+    scale var(--duration-base) var(--easing-standard);
+  user-select: none;
+}
+
+.puzzle-piece.is-lifted,
+.puzzle-key.is-lifted {
+  z-index: 2;
+  filter: drop-shadow(0 0 6px var(--color-joker-purple)) drop-shadow(0 0 2px var(--color-neon));
+  scale: 1.08;
+  cursor: grabbing;
+}
+
+.puzzle-piece.is-placed {
+  filter: drop-shadow(0 0 4px var(--color-neon));
+}
+
+/* El 8 / ∞: dos letras apiladas que giran juntas */
+.puzzle-key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  transform-origin: center;
+  transition: transform 450ms var(--easing-standard);
+  user-select: none;
+}
+
+.puzzle-key__o {
+  position: absolute;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  line-height: 1;
+}
+
+/* Una arriba y otra abajo, solapadas para que se toquen y formen el 8 */
+.puzzle-key__o:first-child {
+  top: 0;
+}
+
+.puzzle-key__o:last-child {
+  bottom: 0;
+}
+
+.puzzle-key.is-infinite {
+  filter: drop-shadow(0 0 8px var(--color-neon)) drop-shadow(0 0 3px var(--color-joker-purple));
+  animation: puzzle-spark 900ms var(--easing-standard);
+}
+
+@keyframes puzzle-spark {
+  0% {
+    filter: drop-shadow(0 0 0 var(--color-neon));
+  }
+
+  40% {
+    filter: drop-shadow(0 0 22px var(--color-neon)) drop-shadow(0 0 10px var(--color-joker-purple));
+  }
+}
+
+/* Cerradura con forma de ∞ */
+.puzzle-lock {
+  overflow: visible;
+  stroke: var(--color-joker-purple);
+  animation: puzzle-appear 500ms var(--easing-standard);
+}
+
+.puzzle-lock.is-open {
+  stroke: var(--color-neon);
+}
+
+/* Huecos del código */
+.puzzle-slot {
+  border: var(--border-width) dashed var(--color-joker-purple);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  animation: puzzle-appear 500ms var(--easing-standard);
+}
+
+.puzzle-enter {
+  padding: var(--space-2) var(--space-6);
+  border: var(--border-width) solid var(--color-joker-ink);
+  border-radius: var(--radius-pill);
+  background: var(--color-neon);
+  box-shadow:
+    0 0 0 3px var(--color-joker-purple),
+    0 0 24px var(--color-joker-purple);
+  color: var(--color-joker-ink);
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  letter-spacing: var(--letter-spacing-display);
+  cursor: pointer;
+  pointer-events: auto;
+  animation: puzzle-appear 500ms var(--easing-standard);
+}
+
+.puzzle-enter:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+@keyframes puzzle-appear {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+/* Fallo: destello morado y todo vuelve a empezar */
+.puzzle-flash {
+  position: fixed;
+  inset: 0;
+  background: var(--color-joker-purple);
+  opacity: 0;
+  animation: puzzle-flash 600ms ease-out;
+}
+
+@keyframes puzzle-flash {
+  15% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .puzzle-key,
+  .puzzle-piece {
+    transition: none;
+  }
+
+  .puzzle-key.is-infinite,
+  .puzzle-lock,
+  .puzzle-slot,
+  .puzzle-enter,
+  .puzzle-flash {
+    animation: none;
+  }
+}

@@ -30,7 +30,7 @@ Lo que necesita una acción tuya (se revisa en cada fase):
 - [ ] **Contarme tu idea del minijuego** (flujo rápido de varios pasos encadenados).
 - [ ] **Storage (opcional, no hace falta):** los archivos siguen en Firestore a 0 €. Si algún
       día se quiere, `npm run migrate:media` y `firebase deploy --only storage`.
-- [ ] **Definir qué es `memberEsp`** (de momento tiene los mismos permisos que `member`).
+- [x] **`memberEsp` = VIP** (o `members/{uid}.vip`); sus permisos extra llegan con la fase 6.
 - [ ] **Crear las categorías reales del blog** en `/secreto/ajustes`.
 - [ ] **Fechas de DAW** por confirmar (puestas sep 2022 – jun 2024).
 
@@ -102,9 +102,31 @@ Lo que necesita una acción tuya (se revisa en cada fase):
 - **Nombre corto gratis:** segundo sitio de Hosting `maurosh.web.app` con la misma
   configuración (test que lo vigila), autorizado en Auth y en la API key.
 
-## Fase 5 — Minijuego (pendiente)
+## Fase 5 — Minijuego y acceso con aprobación ✅ (`fase-5-minijuego`)
 
-- Mecánica por decidir con Mauro. Es solo una puerta visual, no seguridad.
+- **Puerta secreta solo para PC** diseñada por Mauro, con Ctrl:
+  - la «o» de Mauro sobre la de Serrano forma un 8, que se vuelca a ∞ (la llave);
+  - «Contacto» descubre la cerradura y el código 3 · S · 4 abre la entrada.
+  - Ciertos fallos reinician todo.
+  - Solución completa en `src/features/minigame/README.md`.
+- **Invisible hasta pulsar Ctrl:** el HTML de la home no cambia (comprobado en E2E). El código
+  del puzzle se descarga al pulsar Ctrl y las letras se esconden con Custom Highlight, sin tocar
+  el DOM.
+- **Acceso real con aprobación:**
+  - `members/{uid}` con estado `pending` / `active` / `banned` y `vip`;
+  - las reglas exigen cuenta aprobada para todo el blog;
+  - crear cuenta solo es posible tras el puzzle (`/secreto/entrar`); `/login` ya no ofrece
+    registro;
+  - `/secreto` sin sesión lleva a la home;
+  - en `/admin` → **Miembros**: aprobar, banear y VIP en tiempo real.
+- `npm run migrate:members` para dar de alta como aprobadas cuentas antiguas (en producción no
+  hacía falta: solo existe la del admin).
+
+## Fase 6 — Foro friki (pendiente)
+
+- Estanterías (reseñas de juegos, opiniones…), más categorías, permisos por categoría para
+  VIP, panel admin del blog más completo y más estética «dopamina». Se diseña con Mauro antes
+  de empezar.
 
 ## Fase 6 — Admin ✅ (`fase-2-portfolio`)
 

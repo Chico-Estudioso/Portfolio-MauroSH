@@ -71,9 +71,25 @@ function comment(authorId: string, overrides: Record<string, unknown> = {}) {
   }
 }
 
+function activeMember(uid: string) {
+  return {
+    displayName: uid,
+    email: `${uid}@ejemplo.com`,
+    status: 'active',
+    vip: false,
+    createdAt: EPOCH,
+    updatedAt: EPOCH,
+    updatedBy: ADMIN,
+  }
+}
+
 async function seed(membersCanPost: boolean | null) {
   await testEnv.withSecurityRulesDisabled(async (context) => {
     const db = context.firestore()
+    // Cuentas aprobadas por el admin (las pendientes y baneadas se prueban en members.test.ts)
+    for (const uid of [MEMBER, OTHER, 'esp']) {
+      await setDoc(doc(db, `members/${uid}`), activeMember(uid))
+    }
     await setDoc(doc(db, 'categories/anime'), { name: 'Anime', slug: 'anime', suit: '♠', order: 1 })
     await setDoc(doc(db, 'posts/publicado'), storedPost('publicado', 'published'))
     await setDoc(doc(db, 'posts/borrador'), storedPost('borrador', 'draft'))

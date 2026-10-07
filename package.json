@@ -21,7 +21,8 @@
     "seed:portfolio": "tsx scripts/seed-portfolio.ts",
     "migrate:media": "tsx scripts/migrate-media-to-storage.ts",
     "deploy:freno": "npm --prefix functions ci && firebase deploy --only functions --project portfolio-maurosh --force",
-    "logs:freno": "firebase functions:log --only freno --project portfolio-maurosh"
+    "logs:freno": "firebase functions:log --only freno --project portfolio-maurosh",
+    "migrate:members": "tsx scripts/migrate-members.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

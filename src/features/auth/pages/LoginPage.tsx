@@ -14,7 +14,14 @@ function redirectTarget(state: unknown): string | null {
   return null
 }
 
-export function LoginPage() {
+interface LoginPageProps {
+  /** Solo se puede crear cuenta al llegar desde la puerta secreta */
+  allowRegister?: boolean
+  /** Adónde ir tras entrar (si no viene otro destino en la navegación) */
+  afterLogin?: string
+}
+
+export function LoginPage({ allowRegister = false, afterLogin }: LoginPageProps = {}) {
   const auth = useAuth()
   const location = useLocation()
   const [mode, setMode] = useState<Mode>('login')
@@ -26,7 +33,7 @@ export function LoginPage() {
   const [busy, setBusy] = useState(false)
   const ids = { email: useId(), password: useId(), name: useId() }
 
-  const from = redirectTarget(location.state)
+  const from = redirectTarget(location.state) ?? afterLogin ?? null
 
   async function run(action: () => Promise<void>) {
     setBusy(true)
@@ -186,17 +193,19 @@ export function LoginPage() {
               He olvidado mi contraseña
             </button>
           )}
-          <button
-            type="button"
-            className="link-button"
-            onClick={() => {
-              setMode(isLogin ? 'register' : 'login')
-              setError(null)
-              setInfo(null)
-            }}
-          >
-            {isLogin ? '¿No tienes cuenta? Crea una' : '¿Ya tienes cuenta? Entra'}
-          </button>
+          {allowRegister && (
+            <button
+              type="button"
+              className="link-button"
+              onClick={() => {
+                setMode(isLogin ? 'register' : 'login')
+                setError(null)
+                setInfo(null)
+              }}
+            >
+              {isLogin ? '¿No tienes cuenta? Crea una' : '¿Ya tienes cuenta? Entra'}
+            </button>
+          )}
         </div>
       </div>
     </section>
