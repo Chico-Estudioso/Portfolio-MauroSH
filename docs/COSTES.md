@@ -14,15 +14,15 @@ importe del presupuesto (sin tocar código). Lo normal en este portfolio es gast
 
 ## Qué hay montado
 
-| #   | Qué                                                                | Dónde                                                | Estado   |
-| --- | ------------------------------------------------------------------ | ---------------------------------------------------- | -------- |
-| 1   | Presupuesto «Firebase Project portfolio-maurosh», 5 €, 50/90/100 % | Facturación → Presupuestos y alertas                 | ✅       |
-| 2   | Tema Pub/Sub `avisos-de-presupuesto`, **conectado** al presupuesto | Dentro del presupuesto → Gestionar notificaciones    | ✅       |
-| 3   | APIs `cloudbilling` y `cloudresourcemanager` activadas             | Biblioteca de APIs del proyecto                      | ✅       |
-| 4   | Función `freno` (2.ª gen., `europe-southwest1`)                    | `npm run deploy:freno`                               | ✅       |
-| 5   | Rol `roles/billing.admin` para la cuenta de servicio               | **Cuenta de facturación** «Proyectos Base» → Gestión | ⏳ Mauro |
-| 6   | Rol `roles/billing.projectManager` para la cuenta de servicio      | **IAM del proyecto** `portfolio-maurosh`             | ⏳ Mauro |
-| —   | Limpieza automática de imágenes de la función (1 día)              | Artifact Registry                                    | ✅       |
+| #   | Qué                                                                | Dónde                                                | Estado |
+| --- | ------------------------------------------------------------------ | ---------------------------------------------------- | ------ |
+| 1   | Presupuesto «Firebase Project portfolio-maurosh», 5 €, 50/90/100 % | Facturación → Presupuestos y alertas                 | ✅     |
+| 2   | Tema Pub/Sub `avisos-de-presupuesto`, **conectado** al presupuesto | Dentro del presupuesto → Gestionar notificaciones    | ✅     |
+| 3   | APIs `cloudbilling` y `cloudresourcemanager` activadas             | Biblioteca de APIs del proyecto                      | ✅     |
+| 4   | Función `freno` (2.ª gen., `europe-southwest1`)                    | `npm run deploy:freno`                               | ✅     |
+| 5   | Rol `roles/billing.admin` para la cuenta de servicio               | **Cuenta de facturación** «Proyectos Base» → Gestión | ✅     |
+| 6   | Rol `roles/billing.projectManager` para la cuenta de servicio      | **IAM del proyecto** `portfolio-maurosh`             | ✅     |
+| —   | Limpieza automática de imágenes de la función (1 día)              | Artifact Registry                                    | ✅     |
 
 La cuenta de servicio con la que corre la función (2.ª generación = la de Compute Engine) es:
 
@@ -30,7 +30,10 @@ La cuenta de servicio con la que corre la función (2.ª generación = la de Com
 908606506769-compute@developer.gserviceaccount.com
 ```
 
-### Pasos 5 y 6: los permisos (solo los puede dar Mauro)
+### Pasos 5 y 6: los permisos
+
+Dados el 7 de octubre de 2026 y comprobados: el aviso de prueba devolvió
+`Freno comprobado: puede cortar`. Si alguna vez hay que repetirlos:
 
 Hacen falta **los dos**: desvincular la facturación pide permiso en la cuenta de facturación
 _y_ en el proyecto. Ser Editor del proyecto no basta (la propia función lo detectó).
