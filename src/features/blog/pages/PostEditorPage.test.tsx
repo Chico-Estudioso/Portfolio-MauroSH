@@ -4,19 +4,26 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AuthContextValue } from '@/features/auth/AuthContext'
 import { AuthTestProvider, fakeAuth, fakeUser } from '@/test/authContext'
-import { anime } from '../test/fixtures'
+import type { Category } from '../types'
+import { anime, makeCategory } from '../test/fixtures'
 import { PostEditorPage } from './PostEditorPage'
 
 const api = vi.hoisted(() => ({
-  membersCanPost: false,
+  categories: [] as Category[],
+  vip: false,
   createPost: vi.fn(() => Promise.resolve()),
   postExists: vi.fn(() => Promise.resolve(false)),
 }))
 
-vi.mock('../api/categories', () => ({ listCategories: () => Promise.resolve([anime]) }))
-vi.mock('../api/settings', () => ({
-  getBlogSettings: () => Promise.resolve({ membersCanPost: api.membersCanPost }),
+vi.mock('@/lib/firebase', () => ({ auth: {}, db: {} }))
+vi.mock('@/features/auth/api/members', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/features/auth/api/members')>()),
+  subscribeMyMember: (uid: string, onData: (m: unknown) => void) => {
+    onData({ uid, displayName: '', email: '', status: 'active', vip: api.vip, createdAt: null })
+    return () => undefined
+  },
 }))
+vi.mock('../api/categories', () => ({ listCategories: () => Promise.resolve(api.categories) }))
 vi.mock('../api/posts', () => ({
   getPost: () => Promise.resolve(null),
   createPost: api.createPost,
@@ -43,34 +50,82 @@ const admin = () =>
   fakeAuth({ user: fakeUser({ uid: 'mauro', displayName: 'Mauro' }), role: 'admin' })
 const member = () => fakeAuth({ user: fakeUser({ uid: 'm1', displayName: 'Ana' }), role: 'member' })
 
+const propuestas = makeCategory({
+  id: 'propuestas',
+  slug: 'propuestas',
+  name: 'Propuestas',
+  whoPosts: 'members',
+})
+const foro = makeCategory({
+  id: 'foro',
+  slug: 'foro',
+  name: 'Foro',
+  type: 'foro',
+  whoPosts: 'members',
+  review: false,
+})
+const vipSala = makeCategory({
+  id: 'sala',
+  slug: 'sala',
+  name: 'Sala VIP',
+  audience: 'vip',
+  whoPosts: 'vip',
+  review: false,
+})
+
 beforeEach(() => {
-  api.membersCanPost = false
+  api.categories = [anime]
+  api.vip = false
   api.createPost.mockClear()
   api.postExists.mockResolvedValue(false)
 })
 
 describe('PostEditorPage', () => {
-  it('un member sin membersCanPost no puede escribir', async () => {
+  it('un miembro sin ninguna categoría donde publicar no puede escribir', async () => {
     renderEditor(member())
     expect(await screen.findByRole('heading', { name: 'Sin acceso' })).toBeInTheDocument()
   })
 
-  it('con membersCanPost, el member propone un post pendiente y no puede publicar', async () => {
-    api.membersCanPost = true
+  it('en una categoría con revisión, el miembro envía a revisión (pendiente)', async () => {
+    api.categories = [anime, propuestas]
     renderEditor(member())
-    expect(await screen.findByRole('heading', { name: 'Proponer post' })).toBeInTheDocument()
-    expect(screen.queryByRole('option', { name: 'Publicado' })).toBeNull()
+    expect(await screen.findByRole('heading', { name: 'Publicar' })).toBeInTheDocument()
+    // Solo le salen las categorías donde puede publicar
+    expect(screen.queryByRole('option', { name: /Anime/ })).toBeNull()
     expect(screen.getByLabelText('Estado')).toBeDisabled()
     expect(screen.queryByRole('button', { name: 'Subir archivo' })).toBeNull()
 
     await userEvent.type(screen.getByLabelText('Título'), 'Mi teoría')
-    await userEvent.click(screen.getByRole('button', { name: 'Enviar propuesta' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar a revisión' }))
     expect(api.createPost).toHaveBeenCalledWith(
-      expect.objectContaining({ slug: 'mi-teoria', status: 'pending' }),
+      expect.objectContaining({ slug: 'mi-teoria', status: 'pending', categoryId: 'propuestas' }),
       { uid: 'm1', name: 'Ana' },
+      propuestas,
     )
     // Un member no puede leer posts ajenos: no se comprueba antes, decide la regla
     expect(api.postExists).not.toHaveBeenCalled()
+  })
+
+  it('en un foro sin revisión, el miembro publica directamente', async () => {
+    api.categories = [foro]
+    renderEditor(member())
+    await userEvent.type(await screen.findByLabelText('Título'), 'Hilo de Pokémon')
+    await userEvent.click(screen.getByRole('button', { name: 'Publicar' }))
+    expect(api.createPost).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 'published', categoryId: 'foro' }),
+      { uid: 'm1', name: 'Ana' },
+      foro,
+    )
+  })
+
+  it('un no VIP no puede publicar en una categoría VIP; un VIP sí', async () => {
+    api.categories = [vipSala]
+    const first = renderEditor(member())
+    expect(await screen.findByRole('heading', { name: 'Sin acceso' })).toBeInTheDocument()
+    first.unmount()
+    api.vip = true
+    renderEditor(member())
+    expect(await screen.findByRole('option', { name: /Sala VIP/ })).toBeInTheDocument()
   })
 
   it('el admin crea un post publicado, con slug automático y tags normalizados', async () => {
@@ -89,6 +144,7 @@ describe('PostEditorPage', () => {
         coverUrl: null,
       }),
       { uid: 'mauro', name: 'Mauro' },
+      anime,
     )
     expect(await screen.findByText('Post guardado')).toBeInTheDocument()
   })

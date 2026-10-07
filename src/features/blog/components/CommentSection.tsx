@@ -8,9 +8,13 @@ import { displayName } from '../utils/displayName'
 
 interface CommentSectionProps {
   slug: string
+  /** Según la categoría: todos, solo VIP o nadie (las reglas lo garantizan) */
+  canComment?: boolean
+  /** Por qué no se puede comentar, si no se puede */
+  closedReason?: string
 }
 
-export function CommentSection({ slug }: CommentSectionProps) {
+export function CommentSection({ slug, canComment = true, closedReason }: CommentSectionProps) {
   const { user, role } = useAuth()
   const isAdmin = hasRole(role, 'admin')
   const [comments, setComments] = useState<Comment[] | null>(null)
@@ -101,7 +105,9 @@ export function CommentSection({ slug }: CommentSectionProps) {
         </ol>
       )}
 
-      {user && (
+      {user && !canComment && closedReason && <p className="field__help">{closedReason}</p>}
+
+      {user && canComment && (
         <form className="comment-form" onSubmit={(e) => void handleSubmit(e)}>
           <label htmlFor={textareaId}>Tu comentario</label>
           <textarea

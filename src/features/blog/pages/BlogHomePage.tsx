@@ -1,12 +1,12 @@
 import { useCallback, useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useAuth } from '@/features/auth/useAuth'
-import { hasRole } from '@/features/auth/roles'
 import { useAsync } from '@/shared/hooks/useAsync'
 import { listCategories } from '../api/categories'
 import { listPosts } from '../api/posts'
-import { getBlogSettings } from '../api/settings'
 import { PostCard } from '../components/PostCard'
+import { useBlogAccess } from '../hooks/useBlogAccess'
+import { canPostIn } from '../permissions'
 import { POST_STATUSES, STATUS_LABEL, type PostStatus } from '../types'
 import { collectTags, filterPosts } from '../utils/filterPosts'
 
@@ -15,19 +15,20 @@ function isStatus(value: string | null): value is PostStatus {
 }
 
 export function BlogHomePage() {
-  const { user, role } = useAuth()
-  const isAdmin = hasRole(role, 'admin')
+  const { user } = useAuth()
+  const access = useBlogAccess()
+  const { isAdmin, isVip } = access
   const uid = user?.uid
   const [params, setParams] = useSearchParams()
 
   const load = useCallback(
     () =>
-      Promise.all([listPosts({ all: isAdmin, uid }), listCategories(), getBlogSettings()]).then(
-        ([posts, categories, settings]) => ({ posts, categories, settings }),
+      Promise.all([listPosts({ all: isAdmin, uid, vip: isVip }), listCategories(isVip)]).then(
+        ([posts, categories]) => ({ posts, categories }),
       ),
-    [isAdmin, uid],
+    [isAdmin, isVip, uid],
   )
-  const data = useAsync(load, `${String(isAdmin)}:${uid ?? ''}`)
+  const data = useAsync(load, `${String(isAdmin)}:${String(isVip)}:${uid ?? ''}`)
 
   const category = params.get('categoria')
   const tag = params.get('tag')
@@ -78,8 +79,9 @@ export function BlogHomePage() {
     )
   }
 
-  const { categories, settings } = data.data
-  const canPropose = !isAdmin && settings.membersCanPost
+  const { categories } = data.data
+  // El admin escribe desde «Nuevo post»; un miembro, si alguna categoría se lo permite
+  const canPropose = !isAdmin && categories.some((c) => canPostIn(c, access))
 
   return (
     <section className="blog-home" aria-labelledby="blog-title">
@@ -87,7 +89,7 @@ export function BlogHomePage() {
         <h1 id="blog-title">La mesa de cartas</h1>
         {canPropose && (
           <Link to="/secreto/editor" className="button button--primary">
-            Proponer post
+            Publicar
           </Link>
         )}
       </div>

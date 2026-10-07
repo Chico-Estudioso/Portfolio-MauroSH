@@ -1,28 +1,30 @@
 import { useCallback } from 'react'
 import { Link, useParams } from 'react-router'
-import { useHasRole } from '@/features/auth/useAuth'
 import { MediaImage } from '@/shared/media/MediaImage'
 import { useAsync } from '@/shared/hooks/useAsync'
 import { listCategories } from '../api/categories'
 import { getPost } from '../api/posts'
 import { CommentSection } from '../components/CommentSection'
+import { useBlogAccess } from '../hooks/useBlogAccess'
+import { canCommentIn } from '../permissions'
 import { Markdown } from '@/shared/components/Markdown'
 import { STATUS_LABEL } from '../types'
 import { formatDate } from '../utils/formatDate'
 
 export function PostPage() {
   const { slug = '' } = useParams()
-  const isAdmin = useHasRole('admin')
+  const access = useBlogAccess()
+  const { isAdmin, isVip } = access
 
   const load = useCallback(
     () =>
-      Promise.all([getPost(slug), listCategories()]).then(([post, categories]) => ({
+      Promise.all([getPost(slug), listCategories(isVip)]).then(([post, categories]) => ({
         post,
         category: categories.find((c) => c.id === post?.categoryId),
       })),
-    [slug],
+    [slug, isVip],
   )
-  const data = useAsync(load, slug)
+  const data = useAsync(load, `${slug}:${String(isVip)}`)
 
   if (data.status === 'loading') {
     return (
@@ -91,7 +93,17 @@ export function PostPage() {
 
       <Markdown>{post.content}</Markdown>
 
-      {post.status === 'published' && <CommentSection slug={post.slug} />}
+      {post.status === 'published' && (
+        <CommentSection
+          slug={post.slug}
+          canComment={canCommentIn(category, access)}
+          closedReason={
+            category?.whoComments === 'vip'
+              ? 'Aquí solo comentan los miembros VIP.'
+              : 'Los comentarios de esta categoría están cerrados.'
+          }
+        />
+      )}
     </article>
   )
 }
