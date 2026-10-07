@@ -19,8 +19,7 @@ Lo que necesita una acción tuya (se revisa en cada fase):
 - [x] Portfolio sembrado en producción con los datos de CONTENT.md (los TODO, vacíos).
 - [x] **Plan Blaze** activo, con presupuesto de 5 € y freno automático desplegado
       (docs/COSTES.md).
-- [ ] **Dar los 2 permisos del freno** (pasos 5 y 6 de docs/COSTES.md): sin ellos avisa pero
-      no puede cortar.
+- [x] **Permisos del freno** dados y comprobados («Freno comprobado: puede cortar»).
 - [ ] **Rama por defecto = `main`** en GitHub (Settings → General → Default branch) y borrar
       las ramas viejas ya fusionadas (Branches → papelera).
 - [ ] **CSP completa:** revisar la consola de la web publicada y activarla (ver docs/SECURITY.md).
