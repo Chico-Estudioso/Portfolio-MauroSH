@@ -14,6 +14,7 @@ import type { PrivateFields } from '@/features/portfolio/types'
 import { useAsync } from '@/shared/hooks/useAsync'
 import { listRecentComments } from '../api/moderation'
 import { LastEdit } from '../components/LastEdit'
+import { MembersBlock } from '../components/MembersBlock'
 import '../admin.css'
 
 /** Panel de administración (la ruta exige rol admin y las reglas lo garantizan) */
@@ -28,6 +29,7 @@ export function AdminPage() {
         <PrivateDataForm />
         <BlogSettingsBlock />
       </div>
+      <MembersBlock />
       <CommentModeration />
     </section>
   )
