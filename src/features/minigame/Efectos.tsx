@@ -190,6 +190,7 @@ export default function Efectos() {
       if (!d) return
       if (!e.ctrlKey) {
         setDrag(null)
+        dispatch({ type: 'ctrlReleased' })
         return
       }
       lastClient.current = { x: e.clientX, y: e.clientY }
@@ -253,7 +254,10 @@ export default function Efectos() {
     }
 
     function keyUp(e: KeyboardEvent) {
-      if (e.key === 'Control' && live.current.drag) setDrag(null)
+      if (e.key === 'Control' && live.current.drag) {
+        setDrag(null)
+        dispatch({ type: 'ctrlReleased' })
+      }
     }
 
     // Ctrl+clic en Mac abre el menú contextual: aquí no, si es sobre una pieza

@@ -25,9 +25,10 @@ Firestore no le dejan leer nada hasta que el admin la aprueba en `/admin` → Mi
 - Llevar la llave a la cerradura cuando aún es un **8**.
 - Levantar la foto con un número de clics distinto de **33** (solo cuentan los clics con Ctrl).
 - Poner una pieza en el hueco que no es.
+- **Soltar Ctrl a mitad de un movimiento** (con una pieza o la foto agarrada). Entre un paso y
+  otro sí se puede soltar.
 
-Soltar una pieza fuera de su sitio, no llegar a la S o soltar Ctrl a mitad de un arrastre
-**no penaliza**: la pieza vuelve y se puede reintentar. Recargar la página también reinicia.
+Soltar una pieza fuera de su sitio o no llegar a la S **no penaliza**: la pieza vuelve y se puede reintentar. Recargar la página también reinicia.
 
 ## Cómo se esconde
 

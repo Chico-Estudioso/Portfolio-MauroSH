@@ -3,7 +3,8 @@
  * La solución completa está en README.md de esta carpeta.
  *
  * Fallos que reinician TODO: llevar la llave a la cerradura cuando aún es un 8, levantar la
- * foto sin el número exacto de clics y poner una pieza en el hueco que no es.
+ * foto sin el número exacto de clics, poner una pieza en el hueco que no es y soltar Ctrl a
+ * mitad de un movimiento (entre un paso y otro sí se puede soltar).
  * Lo demás (soltar una pieza fuera de sitio) solo devuelve esa pieza, sin penalizar.
  */
 
@@ -36,6 +37,7 @@ export type PuzzleEvent =
   | { type: 'photoClick' }
   | { type: 'raisePhoto' }
   | { type: 'dropDigit'; digit: Digit; slot: number }
+  | { type: 'ctrlReleased' }
   | { type: 'reset' }
 
 export const initialState: PuzzleState = {
@@ -55,6 +57,10 @@ export function reduce(state: PuzzleState, event: PuzzleEvent): PuzzleState {
   if (state.failed) return state
 
   switch (event.type) {
+    // Soltar Ctrl con una pieza agarrada rompe el puzzle
+    case 'ctrlReleased':
+      return fail()
+
     case 'dropO':
       // Encajar la «o» cuesta: si no cae encima, simplemente vuelve
       return state.key === 'none' && event.onTarget ? { ...state, key: '8' } : state
