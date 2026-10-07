@@ -21,12 +21,60 @@ export const LIMITS = {
   coverBytes: 5 * 1024 * 1024,
 } as const
 
+/** Qué se publica en la categoría: posts del blog, fichas de reseña o hilos de foro */
+export const CATEGORY_TYPES = ['blog', 'estanteria', 'foro'] as const
+export type CategoryType = (typeof CATEGORY_TYPES)[number]
+export const CATEGORY_TYPE_LABEL: Record<CategoryType, string> = {
+  blog: 'Blog (posts)',
+  estanteria: 'Estantería (fichas de reseña)',
+  foro: 'Foro (hilos)',
+}
+
+/** Quién ve la categoría: 'vip' = no existe para los no VIP */
+export const AUDIENCES = ['members', 'vip'] as const
+export type Audience = (typeof AUDIENCES)[number]
+export const AUDIENCE_LABEL: Record<Audience, string> = {
+  members: 'Todos los miembros',
+  vip: 'Solo VIP (invisible para el resto)',
+}
+
+export const WHO_POSTS = ['admin', 'vip', 'members'] as const
+export type WhoPosts = (typeof WHO_POSTS)[number]
+export const WHO_POSTS_LABEL: Record<WhoPosts, string> = {
+  admin: 'Solo yo',
+  vip: 'VIP',
+  members: 'Todos los miembros',
+}
+
+export const WHO_COMMENTS = ['members', 'vip', 'nobody'] as const
+export type WhoComments = (typeof WHO_COMMENTS)[number]
+export const WHO_COMMENTS_LABEL: Record<WhoComments, string> = {
+  members: 'Todos los miembros',
+  vip: 'Solo VIP',
+  nobody: 'Nadie (cerrados)',
+}
+
+/** Clase de publicación según el tipo de categoría */
+export const POST_KINDS = ['post', 'review', 'thread'] as const
+export type PostKind = (typeof POST_KINDS)[number]
+export const KIND_FOR_TYPE: Record<CategoryType, PostKind> = {
+  blog: 'post',
+  estanteria: 'review',
+  foro: 'thread',
+}
+
 export interface Category {
   id: string
   name: string
   slug: string
   suit: Suit
   order: number
+  type: CategoryType
+  audience: Audience
+  whoPosts: WhoPosts
+  /** Lo que publican los miembros queda pendiente de revisión */
+  review: boolean
+  whoComments: WhoComments
 }
 
 export interface Post {
@@ -40,6 +88,9 @@ export interface Post {
   authorId: string
   authorName: string
   status: PostStatus
+  kind: PostKind
+  /** Copiado de la categoría: solo lo ven los VIP */
+  vipOnly: boolean
   createdAt: Date | null
   updatedAt: Date | null
   publishedAt: Date | null
@@ -57,8 +108,4 @@ export interface Comment {
   authorName: string
   content: string
   createdAt: Date | null
-}
-
-export interface BlogSettings {
-  membersCanPost: boolean
 }

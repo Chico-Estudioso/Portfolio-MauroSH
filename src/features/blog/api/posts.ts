@@ -12,7 +12,7 @@ import {
   writeBatch,
 } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
-import type { Post, PostInput } from '../types'
+import { KIND_FOR_TYPE, type Category, type Post, type PostInput } from '../types'
 import { postDate, toPost } from './converters'
 
 const postsCol = () => collection(db, 'posts')
@@ -26,19 +26,22 @@ interface ListOptions {
   all: boolean
   /** Para incluir las propuestas pendientes del propio usuario */
   uid?: string
+  /** Los no VIP deben filtrar por vipOnly == false (las reglas lo exigen) */
+  vip: boolean
 }
 
 /**
  * Los miembros solo pueden pedir posts publicados (las reglas lo exigen en la consulta),
  * más sus propias propuestas. Se ordena en cliente: el blog es pequeño y así no hay índices.
  */
-export async function listPosts({ all, uid }: ListOptions): Promise<Post[]> {
+export async function listPosts({ all, uid, vip }: ListOptions): Promise<Post[]> {
   if (all) {
     const snap = await getDocs(postsCol())
     return snap.docs.map((d) => toPost(d.id, d.data())).sort(byDateDesc)
   }
-  const queries = [getDocs(query(postsCol(), where('status', '==', 'published')))]
-  if (uid) queries.push(getDocs(query(postsCol(), where('authorId', '==', uid))))
+  const visible = vip ? [] : [where('vipOnly', '==', false)]
+  const queries = [getDocs(query(postsCol(), where('status', '==', 'published'), ...visible))]
+  if (uid) queries.push(getDocs(query(postsCol(), where('authorId', '==', uid), ...visible)))
   const snaps = await Promise.all(queries)
   const bySlug = new Map<string, Post>()
   for (const snap of snaps) {
@@ -62,9 +65,16 @@ interface Author {
   name: string
 }
 
-export async function createPost(input: PostInput, author: Author): Promise<void> {
+/** La clase (post, ficha, hilo) y la visibilidad VIP salen de la categoría */
+export async function createPost(
+  input: PostInput,
+  author: Author,
+  category: Category,
+): Promise<void> {
   await setDoc(doc(db, 'posts', input.slug), {
     ...input,
+    kind: KIND_FOR_TYPE[category.type],
+    vipOnly: category.audience === 'vip',
     authorId: author.uid,
     authorName: author.name,
     createdAt: serverTimestamp(),
@@ -74,11 +84,17 @@ export async function createPost(input: PostInput, author: Author): Promise<void
 }
 
 /** Solo admin. El slug, el autor y la fecha de creación no cambian. */
-export async function updatePost(existing: Post, input: PostInput): Promise<void> {
+export async function updatePost(
+  existing: Post,
+  input: PostInput,
+  category: Category,
+): Promise<void> {
   const { slug: _slug, ...fields } = input
   const becomesPublished = input.status === 'published' && existing.publishedAt === null
   await updateDoc(doc(db, 'posts', existing.slug), {
     ...fields,
+    kind: KIND_FOR_TYPE[category.type],
+    vipOnly: category.audience === 'vip',
     updatedAt: serverTimestamp(),
     ...(becomesPublished ? { publishedAt: serverTimestamp() } : {}),
   })
