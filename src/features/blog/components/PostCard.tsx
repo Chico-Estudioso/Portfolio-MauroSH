@@ -4,6 +4,15 @@ import type { Category, Post } from '../types'
 import { STATUS_LABEL } from '../types'
 import { formatDate } from '../utils/formatDate'
 
+/** Color del palo: picas y tréboles en verde, corazones y rombos en rosa, el Joker en morado */
+const SUIT_TONE: Record<string, string> = {
+  '♠': 'black',
+  '♣': 'black',
+  '♥': 'red',
+  '♦': 'red',
+  '🃏': 'joker',
+}
+
 interface PostCardProps {
   post: Post
   category: Category | undefined
@@ -17,7 +26,10 @@ export function PostCard({ post, category, featured = false }: PostCardProps) {
   const date = post.publishedAt ?? post.createdAt
 
   return (
-    <article className={featured ? 'playing-card playing-card--joker' : 'playing-card'}>
+    <article
+      className={featured ? 'playing-card playing-card--joker' : 'playing-card'}
+      data-suit={SUIT_TONE[suit] ?? 'joker'}
+    >
       <span className="playing-card__corner playing-card__corner--top" aria-hidden="true">
         {suit}
       </span>

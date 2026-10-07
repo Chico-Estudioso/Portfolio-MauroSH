@@ -33,7 +33,26 @@ Tema oscuro (interruptor de la cabecera):
 | Enlaces                     | `#C9B3FF` |
 | Verde neón (botones/activo) | `#39FF14` |
 
-El blog secreto usa su propio tema oscuro «joker» con mucho más verde neón.
+Blog secreto (tema «joker»): el contraste de «has desbloqueado algo». Morado chillón y verde
+Joker, los colores favoritos de Mauro.
+
+| Rol                               | Color                 |
+| --------------------------------- | --------------------- |
+| Fondo                             | `#0E0220`             |
+| Superficie / elevada              | `#1D0636` / `#2C0A52` |
+| Morado chillón (bordes, rellenos) | `#A020F0`             |
+| Morado claro (texto destacado)    | `#D29BFF`             |
+| Texto / secundario                | `#F3E9FF` / `#D9C6F2` |
+| Títulos y botones                 | `#39FF14`             |
+| Enlaces                           | `#7CFC00`             |
+| Corazones y rombos                | `#FF4FD8`             |
+| Amarillo de los guiños pixel      | `#FFD23F`             |
+
+Detalles del blog: fondo con remolino morado y verde que gira despacio y líneas de CRT, una carta
+Joker propia en pixel art que gira en 3D con brillo holográfico, guiños pixel (pico, sombrero de
+paja, rayo) y cartas un poco torcidas con el color de su palo. Todo es arte propio (nada del
+arte de Balatro, Pokémon, Minecraft ni One Piece) y se queda quieto con
+`prefers-reduced-motion`.
 
 ## Reglas
 
