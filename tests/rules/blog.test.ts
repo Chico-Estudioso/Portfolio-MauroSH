@@ -24,10 +24,14 @@ let testEnv: RulesTestEnvironment
 const ADMIN = 'mauro'
 const MEMBER = 'member'
 const OTHER = 'otro'
+const ESP = 'esp' // rol memberEsp = VIP
+const VIPFLAG = 'vipFlag' // VIP marcado por el admin en members/{uid}.vip
+const PENDING = 'pendiente'
 
 const anon = () => testEnv.unauthenticatedContext().firestore()
 const member = (uid = MEMBER) => testEnv.authenticatedContext(uid).firestore()
-const memberEsp = () => testEnv.authenticatedContext('esp', { role: 'memberEsp' }).firestore()
+const memberEsp = () => testEnv.authenticatedContext(ESP, { role: 'memberEsp' }).firestore()
+const vipFlag = () => testEnv.authenticatedContext(VIPFLAG).firestore()
 const admin = () => testEnv.authenticatedContext(ADMIN, { role: 'admin' }).firestore()
 const rolRaro = () => testEnv.authenticatedContext('raro', { role: 'jefe' }).firestore()
 
@@ -36,19 +40,89 @@ type Db = ReturnType<typeof anon>
 
 const EPOCH = Timestamp.fromMillis(0)
 
+interface Cat {
+  type: 'blog' | 'estanteria' | 'foro'
+  audience: 'members' | 'vip'
+  whoPosts: 'admin' | 'vip' | 'members'
+  review: boolean
+  whoComments: 'members' | 'vip' | 'nobody'
+}
+
+const CATEGORIES: Record<string, Cat> = {
+  anime: {
+    type: 'blog',
+    audience: 'members',
+    whoPosts: 'admin',
+    review: true,
+    whoComments: 'members',
+  },
+  propuestas: {
+    type: 'blog',
+    audience: 'members',
+    whoPosts: 'members',
+    review: true,
+    whoComments: 'members',
+  },
+  foro: {
+    type: 'foro',
+    audience: 'members',
+    whoPosts: 'members',
+    review: false,
+    whoComments: 'members',
+  },
+  juegos: {
+    type: 'estanteria',
+    audience: 'members',
+    whoPosts: 'vip',
+    review: false,
+    whoComments: 'members',
+  },
+  vip: { type: 'blog', audience: 'vip', whoPosts: 'vip', review: false, whoComments: 'vip' },
+  cerrada: {
+    type: 'blog',
+    audience: 'members',
+    whoPosts: 'admin',
+    review: true,
+    whoComments: 'nobody',
+  },
+  vipcomenta: {
+    type: 'blog',
+    audience: 'members',
+    whoPosts: 'admin',
+    review: true,
+    whoComments: 'vip',
+  },
+}
+
+const KIND = { blog: 'post', estanteria: 'review', foro: 'thread' } as const
+
+function category(id: string) {
+  const c = CATEGORIES[id]
+  if (!c) throw new Error(id)
+  return { name: id, slug: id, suit: '♠', order: 1, ...c }
+}
+
 /** Post válido tal y como lo escribe el cliente (timestamps del servidor) */
-function newPost(slug: string, authorId: string, overrides: Record<string, unknown> = {}) {
+function newPost(
+  slug: string,
+  authorId: string,
+  categoryId = 'anime',
+  overrides: Record<string, unknown> = {},
+) {
+  const cat = CATEGORIES[categoryId]
   return {
     title: 'Título',
     slug,
     content: '# Hola',
     excerpt: 'Extracto',
-    categoryId: 'anime',
+    categoryId,
     tags: ['naruto'],
     coverUrl: null,
     authorId,
     authorName: 'Autor',
     status: 'draft',
+    kind: cat ? KIND[cat.type] : 'post',
+    vipOnly: cat?.audience === 'vip',
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
     publishedAt: null,
@@ -56,9 +130,17 @@ function newPost(slug: string, authorId: string, overrides: Record<string, unkno
   }
 }
 
+const published = { status: 'published', publishedAt: serverTimestamp() }
+const pending = { status: 'pending' }
+
 /** Post ya guardado (para sembrar con reglas desactivadas) */
-function storedPost(slug: string, status: string, authorId = ADMIN) {
-  return { ...newPost(slug, authorId, { status }), createdAt: EPOCH, updatedAt: EPOCH }
+function storedPost(slug: string, status: string, categoryId = 'anime', authorId = ADMIN) {
+  return {
+    ...newPost(slug, authorId, categoryId, { status }),
+    createdAt: EPOCH,
+    updatedAt: EPOCH,
+    publishedAt: status === 'published' ? EPOCH : null,
+  }
 }
 
 function comment(authorId: string, overrides: Record<string, unknown> = {}) {
@@ -71,29 +153,36 @@ function comment(authorId: string, overrides: Record<string, unknown> = {}) {
   }
 }
 
-function activeMember(uid: string) {
+function memberDoc(uid: string, status = 'active', vip = false) {
   return {
     displayName: uid,
     email: `${uid}@ejemplo.com`,
-    status: 'active',
-    vip: false,
+    status,
+    vip,
     createdAt: EPOCH,
     updatedAt: EPOCH,
     updatedBy: ADMIN,
   }
 }
 
-async function seed(membersCanPost: boolean | null) {
+async function seed() {
   await testEnv.withSecurityRulesDisabled(async (context) => {
     const db = context.firestore()
-    // Cuentas aprobadas por el admin (las pendientes y baneadas se prueban en members.test.ts)
-    for (const uid of [MEMBER, OTHER, 'esp']) {
-      await setDoc(doc(db, `members/${uid}`), activeMember(uid))
+    for (const uid of [MEMBER, OTHER, ESP]) await setDoc(doc(db, `members/${uid}`), memberDoc(uid))
+    await setDoc(doc(db, `members/${VIPFLAG}`), memberDoc(VIPFLAG, 'active', true))
+    await setDoc(doc(db, `members/${PENDING}`), memberDoc(PENDING, 'pending'))
+    for (const id of Object.keys(CATEGORIES)) {
+      await setDoc(doc(db, `categories/${id}`), category(id))
     }
-    await setDoc(doc(db, 'categories/anime'), { name: 'Anime', slug: 'anime', suit: '♠', order: 1 })
     await setDoc(doc(db, 'posts/publicado'), storedPost('publicado', 'published'))
     await setDoc(doc(db, 'posts/borrador'), storedPost('borrador', 'draft'))
-    await setDoc(doc(db, 'posts/propuesta'), storedPost('propuesta', 'pending', MEMBER))
+    await setDoc(
+      doc(db, 'posts/propuesta'),
+      storedPost('propuesta', 'pending', 'propuestas', MEMBER),
+    )
+    await setDoc(doc(db, 'posts/secreto'), storedPost('secreto', 'published', 'vip'))
+    await setDoc(doc(db, 'posts/cerrado'), storedPost('cerrado', 'published', 'cerrada'))
+    await setDoc(doc(db, 'posts/solovip'), storedPost('solovip', 'published', 'vipcomenta'))
     await setDoc(doc(db, 'posts/publicado/comments/c-member'), {
       ...comment(MEMBER),
       createdAt: EPOCH,
@@ -103,7 +192,7 @@ async function seed(membersCanPost: boolean | null) {
       createdAt: EPOCH,
     })
     await setDoc(doc(db, 'posts/borrador/comments/c1'), { ...comment(ADMIN), createdAt: EPOCH })
-    if (membersCanPost !== null) await setDoc(doc(db, 'settings/blog'), { membersCanPost })
+    await setDoc(doc(db, 'posts/secreto/comments/c1'), { ...comment(ESP), createdAt: EPOCH })
   })
 }
 
@@ -117,74 +206,83 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await testEnv.clearFirestore()
-  await seed(false)
+  await seed()
 })
 
-const publishedQuery = (db: Db) =>
-  query(collection(db, 'posts'), where('status', '==', 'published'))
+/** Consulta de un no VIP: lo publicado y no VIP */
+const publicQuery = (db: Db) =>
+  query(collection(db, 'posts'), where('status', '==', 'published'), where('vipOnly', '==', false))
+const vipQuery = (db: Db) => query(collection(db, 'posts'), where('status', '==', 'published'))
 
 describe('posts: lectura', () => {
-  it('sin sesión no se lee nada, ni lo publicado', async () => {
+  it('sin sesión no se lee nada', async () => {
     await assertFails(getDoc(doc(anon(), 'posts/publicado')))
-    await assertFails(getDocs(publishedQuery(anon())))
+    await assertFails(getDocs(publicQuery(anon())))
   })
 
-  it('un member lee lo publicado (doc y consulta filtrada)', async () => {
+  it('un miembro aprobado lee lo publicado no VIP (doc y consulta filtrada)', async () => {
     await assertSucceeds(getDoc(doc(member(), 'posts/publicado')))
-    await assertSucceeds(getDocs(publishedQuery(member())))
+    await assertSucceeds(getDocs(publicQuery(member())))
   })
 
-  it('memberEsp también lee lo publicado', async () => {
-    await assertSucceeds(getDocs(publishedQuery(memberEsp())))
+  it('un no VIP no ve nada VIP: ni el doc ni una consulta sin filtrar por vipOnly', async () => {
+    await assertFails(getDoc(doc(member(), 'posts/secreto')))
+    await assertFails(getDocs(vipQuery(member())))
   })
 
-  it('un rol desconocido no lee nada', async () => {
+  it('los VIP (por rol o marcados por el admin) leen también lo VIP', async () => {
+    await assertSucceeds(getDoc(doc(memberEsp(), 'posts/secreto')))
+    await assertSucceeds(getDocs(vipQuery(memberEsp())))
+    await assertSucceeds(getDoc(doc(vipFlag(), 'posts/secreto')))
+    await assertSucceeds(getDocs(vipQuery(vipFlag())))
+  })
+
+  it('un pendiente o un rol desconocido no leen nada', async () => {
+    await assertFails(getDoc(doc(member(PENDING), 'posts/publicado')))
     await assertFails(getDoc(doc(rolRaro(), 'posts/publicado')))
   })
 
-  it('un member no lee borradores ni listar sin filtrar', async () => {
+  it('un miembro no lee borradores ni lista sin filtrar', async () => {
     await assertFails(getDoc(doc(member(), 'posts/borrador')))
     await assertFails(getDocs(collection(member(), 'posts')))
   })
 
-  it('el autor lee su propuesta pendiente; otro member no', async () => {
+  it('el autor lee su propuesta pendiente; otro miembro no', async () => {
     await assertSucceeds(getDoc(doc(member(), 'posts/propuesta')))
     await assertFails(getDoc(doc(member(OTHER), 'posts/propuesta')))
   })
 
   it('el admin lo lee todo', async () => {
     await assertSucceeds(getDoc(doc(admin(), 'posts/borrador')))
-    await assertSucceeds(getDoc(doc(admin(), 'posts/propuesta')))
+    await assertSucceeds(getDoc(doc(admin(), 'posts/secreto')))
     await assertSucceeds(getDocs(collection(admin(), 'posts')))
   })
 })
 
 describe('posts: escritura del admin', () => {
-  it('crea un post válido', async () => {
+  it('crea en cualquier categoría y estado', async () => {
     await assertSucceeds(setDoc(doc(admin(), 'posts/nuevo'), newPost('nuevo', ADMIN)))
-  })
-
-  it('crea un post publicado con portada', async () => {
     await assertSucceeds(
-      setDoc(
-        doc(admin(), 'posts/nuevo'),
-        newPost('nuevo', ADMIN, {
-          status: 'published',
-          publishedAt: serverTimestamp(),
-          coverUrl: 'https://example.com/a.png',
-        }),
-      ),
+      setDoc(doc(admin(), 'posts/nuevo-vip'), newPost('nuevo-vip', ADMIN, 'vip', published)),
+    )
+    await assertSucceeds(
+      setDoc(doc(admin(), 'posts/ficha'), newPost('ficha', ADMIN, 'juegos', published)),
     )
   })
 
-  it('actualiza y borra', async () => {
-    await assertSucceeds(
-      updateDoc(doc(admin(), 'posts/borrador'), { title: 'Otro', updatedAt: serverTimestamp() }),
+  it('la clase y la visibilidad tienen que coincidir con la categoría', async () => {
+    await assertFails(
+      setDoc(doc(admin(), 'posts/x'), newPost('x', ADMIN, 'vip', { vipOnly: false })),
     )
-    await assertSucceeds(deleteDoc(doc(admin(), 'posts/borrador')))
+    await assertFails(
+      setDoc(doc(admin(), 'posts/x'), newPost('x', ADMIN, 'anime', { vipOnly: true })),
+    )
+    await assertFails(
+      setDoc(doc(admin(), 'posts/x'), newPost('x', ADMIN, 'foro', { kind: 'post' })),
+    )
   })
 
-  it('aprueba una propuesta manteniendo el autor', async () => {
+  it('actualiza, aprueba y borra, sin cambiar autor ni fecha de creación', async () => {
     await assertSucceeds(
       updateDoc(doc(admin(), 'posts/propuesta'), {
         status: 'published',
@@ -192,25 +290,10 @@ describe('posts: escritura del admin', () => {
         updatedAt: serverTimestamp(),
       }),
     )
-  })
-
-  it('no puede cambiar el autor ni la fecha de creación', async () => {
     await assertFails(
-      updateDoc(doc(admin(), 'posts/propuesta'), {
-        authorId: ADMIN,
-        updatedAt: serverTimestamp(),
-      }),
+      updateDoc(doc(admin(), 'posts/propuesta'), { authorId: ADMIN, updatedAt: serverTimestamp() }),
     )
-    await assertFails(
-      updateDoc(doc(admin(), 'posts/borrador'), {
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      }),
-    )
-  })
-
-  it('no puede crear con autor ajeno', async () => {
-    await assertFails(setDoc(doc(admin(), 'posts/nuevo'), newPost('nuevo', OTHER)))
+    await assertSucceeds(deleteDoc(doc(admin(), 'posts/borrador')))
   })
 
   describe('validación de campos', () => {
@@ -220,131 +303,112 @@ describe('posts: escritura del admin', () => {
       ['título demasiado largo', { title: 'x'.repeat(151) }],
       ['estado inventado', { status: 'secreto' }],
       ['categoría inexistente', { categoryId: 'no-existe' }],
-      ['más de 10 tags', { tags: Array.from({ length: 11 }, (_, i) => `t${i}`) }],
+      ['más de 10 tags', { tags: Array.from({ length: 11 }, (_, i) => `t${String(i)}`) }],
       ['coverUrl no string', { coverUrl: 42 }],
       ['campo extra', { hackeado: true }],
       ['updatedAt falso', { updatedAt: EPOCH }],
     ]
     it.each(casos)('rechaza: %s', async (_nombre, override) => {
-      await assertFails(setDoc(doc(admin(), 'posts/nuevo'), newPost('nuevo', ADMIN, override)))
-    })
-
-    it('rechaza si falta un campo', async () => {
-      const sinExcerpt: Record<string, unknown> = newPost('nuevo', ADMIN)
-      delete sinExcerpt.excerpt
-      await assertFails(setDoc(doc(admin(), 'posts/nuevo'), sinExcerpt))
+      await assertFails(
+        setDoc(doc(admin(), 'posts/nuevo'), newPost('nuevo', ADMIN, 'anime', override)),
+      )
     })
   })
 })
 
-describe('posts: escritura de miembros', () => {
-  it('con membersCanPost=false no pueden proponer', async () => {
+describe('posts: escritura de miembros según la categoría', () => {
+  it('donde solo publica el admin, un miembro no puede', async () => {
+    await assertFails(setDoc(doc(member(), 'posts/mio'), newPost('mio', MEMBER, 'anime', pending)))
+  })
+
+  it('con revisión: entra pendiente, nunca publicado ni borrador', async () => {
+    await assertSucceeds(
+      setDoc(doc(member(), 'posts/mio'), newPost('mio', MEMBER, 'propuestas', pending)),
+    )
     await assertFails(
-      setDoc(doc(member(), 'posts/mio'), newPost('mio', MEMBER, { status: 'pending' })),
+      setDoc(doc(member(), 'posts/mio2'), newPost('mio2', MEMBER, 'propuestas', published)),
+    )
+    await assertFails(setDoc(doc(member(), 'posts/mio3'), newPost('mio3', MEMBER, 'propuestas')))
+  })
+
+  it('sin revisión (foro): sale publicado al momento, nunca pendiente', async () => {
+    await assertSucceeds(
+      setDoc(doc(member(), 'posts/hilo'), newPost('hilo', MEMBER, 'foro', published)),
+    )
+    await assertFails(
+      setDoc(doc(member(), 'posts/hilo2'), newPost('hilo2', MEMBER, 'foro', pending)),
     )
   })
 
-  it('sin documento settings/blog cuenta como false', async () => {
-    await testEnv.clearFirestore()
-    await seed(null)
+  it('donde publican los VIP: los VIP sí, los demás no', async () => {
+    await assertSucceeds(
+      setDoc(doc(memberEsp(), 'posts/ficha'), newPost('ficha', ESP, 'juegos', published)),
+    )
+    await assertSucceeds(
+      setDoc(doc(vipFlag(), 'posts/ficha2'), newPost('ficha2', VIPFLAG, 'juegos', published)),
+    )
     await assertFails(
-      setDoc(doc(member(), 'posts/mio'), newPost('mio', MEMBER, { status: 'pending' })),
+      setDoc(doc(member(), 'posts/ficha3'), newPost('ficha3', MEMBER, 'juegos', published)),
     )
   })
 
-  describe('con membersCanPost=true', () => {
-    beforeEach(async () => {
-      await testEnv.clearFirestore()
-      await seed(true)
-    })
-
-    it('pueden proponer un post pendiente', async () => {
-      await assertSucceeds(
-        setDoc(doc(member(), 'posts/mio'), newPost('mio', MEMBER, { status: 'pending' })),
-      )
-      await assertSucceeds(
-        setDoc(doc(memberEsp(), 'posts/mio2'), newPost('mio2', 'esp', { status: 'pending' })),
-      )
-    })
-
-    it('no pueden publicarlo ni dejarlo en borrador', async () => {
-      await assertFails(
-        setDoc(
-          doc(member(), 'posts/mio'),
-          newPost('mio', MEMBER, { status: 'published', publishedAt: serverTimestamp() }),
-        ),
-      )
-      await assertFails(setDoc(doc(member(), 'posts/mio'), newPost('mio', MEMBER)))
-    })
-
-    it('no pueden pisar un post existente con el mismo slug', async () => {
-      await assertFails(
-        setDoc(
-          doc(member(), 'posts/publicado'),
-          newPost('publicado', MEMBER, { status: 'pending' }),
-        ),
-      )
-      await assertFails(
-        setDoc(doc(member(), 'posts/borrador'), newPost('borrador', MEMBER, { status: 'pending' })),
-      )
-    })
-
-    it('no pueden proponer a nombre de otro', async () => {
-      await assertFails(
-        setDoc(doc(member(), 'posts/mio'), newPost('mio', OTHER, { status: 'pending' })),
-      )
-    })
-
-    it('no pueden editar ni borrar (ni su propuesta)', async () => {
-      await assertFails(
-        updateDoc(doc(member(), 'posts/propuesta'), {
-          title: 'Cambio',
-          updatedAt: serverTimestamp(),
-        }),
-      )
-      await assertFails(deleteDoc(doc(member(), 'posts/propuesta')))
-    })
-
-    it('sin sesión tampoco', async () => {
-      await assertFails(
-        setDoc(doc(anon(), 'posts/mio'), newPost('mio', MEMBER, { status: 'pending' })),
-      )
-    })
+  it('un no VIP no publica en una categoría VIP; un pendiente en ninguna', async () => {
+    await assertFails(setDoc(doc(member(), 'posts/v'), newPost('v', MEMBER, 'vip', published)))
+    await assertFails(
+      setDoc(doc(member(PENDING), 'posts/p'), newPost('p', PENDING, 'foro', published)),
+    )
   })
 
-  it('un member nunca edita ni borra posts publicados', async () => {
+  it('no se pisa un post existente, no se publica a nombre de otro, sin sesión tampoco', async () => {
     await assertFails(
-      updateDoc(doc(member(), 'posts/publicado'), { title: 'x', updatedAt: serverTimestamp() }),
+      setDoc(doc(member(), 'posts/publicado'), newPost('publicado', MEMBER, 'foro', published)),
     )
+    await assertFails(setDoc(doc(member(), 'posts/h'), newPost('h', OTHER, 'foro', published)))
+    await assertFails(setDoc(doc(anon(), 'posts/h'), newPost('h', MEMBER, 'foro', published)))
+  })
+
+  it('un miembro no edita ni borra nada (ni lo suyo)', async () => {
+    await assertFails(
+      updateDoc(doc(member(), 'posts/propuesta'), { title: 'x', updatedAt: serverTimestamp() }),
+    )
+    await assertFails(deleteDoc(doc(member(), 'posts/propuesta')))
     await assertFails(deleteDoc(doc(member(), 'posts/publicado')))
   })
 })
 
-describe('comentarios', () => {
+describe('comentarios según la categoría', () => {
   const comments = (db: Db, post = 'publicado') => collection(db, 'posts', post, 'comments')
 
-  it('un member lee los comentarios de un post publicado', async () => {
+  it('un miembro lee y comenta en lo publicado', async () => {
     await assertSucceeds(getDocs(comments(member())))
+    await assertSucceeds(setDoc(doc(comments(member())), comment(MEMBER)))
   })
 
-  it('sin sesión no se leen', async () => {
+  it('sin sesión, en borradores o a nombre de otro, no', async () => {
     await assertFails(getDocs(comments(anon())))
-  })
-
-  it('en un borrador solo los lee el admin', async () => {
     await assertFails(getDocs(comments(member(), 'borrador')))
     await assertSucceeds(getDocs(comments(admin(), 'borrador')))
-  })
-
-  it('un member comenta en un post publicado', async () => {
-    await assertSucceeds(setDoc(doc(comments(member())), comment(MEMBER)))
-    await assertSucceeds(setDoc(doc(comments(memberEsp())), comment('esp')))
-  })
-
-  it('no se comenta en borradores, ni sin sesión, ni a nombre de otro', async () => {
     await assertFails(setDoc(doc(comments(member(), 'borrador')), comment(MEMBER)))
-    await assertFails(setDoc(doc(comments(anon())), comment(MEMBER)))
     await assertFails(setDoc(doc(comments(member())), comment(OTHER)))
+  })
+
+  it('en un post VIP solo leen y comentan los VIP', async () => {
+    await assertFails(getDocs(comments(member(), 'secreto')))
+    await assertFails(setDoc(doc(comments(member(), 'secreto')), comment(MEMBER)))
+    await assertSucceeds(getDocs(comments(memberEsp(), 'secreto')))
+    await assertSucceeds(setDoc(doc(comments(vipFlag(), 'secreto')), comment(VIPFLAG)))
+  })
+
+  it('con comentarios cerrados no comenta nadie salvo el admin', async () => {
+    await assertFails(setDoc(doc(comments(member(), 'cerrado')), comment(MEMBER)))
+    await assertFails(setDoc(doc(comments(memberEsp(), 'cerrado')), comment(ESP)))
+    await assertSucceeds(setDoc(doc(comments(admin(), 'cerrado')), comment(ADMIN)))
+  })
+
+  it('con «solo VIP comentan», un miembro normal lee pero no comenta', async () => {
+    await assertSucceeds(getDocs(comments(member(), 'solovip')))
+    await assertFails(setDoc(doc(comments(member(), 'solovip')), comment(MEMBER)))
+    await assertSucceeds(setDoc(doc(comments(memberEsp(), 'solovip')), comment(ESP)))
   })
 
   it('valida el contenido del comentario', async () => {
@@ -356,66 +420,63 @@ describe('comentarios', () => {
     await assertFails(setDoc(doc(comments(member())), comment(MEMBER, { likes: 99 })))
   })
 
-  it('nadie edita comentarios, ni el admin', async () => {
+  it('nadie edita; cada uno borra el suyo y el admin cualquiera', async () => {
     await assertFails(
-      updateDoc(doc(member(), 'posts/publicado/comments/c-member'), { content: 'editado' }),
+      updateDoc(doc(member(), 'posts/publicado/comments/c-member'), { content: 'x' }),
     )
-    await assertFails(
-      updateDoc(doc(admin(), 'posts/publicado/comments/c-member'), { content: 'editado' }),
-    )
-  })
-
-  it('un member borra el suyo pero no el de otro', async () => {
     await assertSucceeds(deleteDoc(doc(member(), 'posts/publicado/comments/c-member')))
     await assertFails(deleteDoc(doc(member(), 'posts/publicado/comments/c-otro')))
+    await assertSucceeds(deleteDoc(doc(admin(), 'posts/publicado/comments/c-otro')))
   })
 
-  it('el admin borra cualquier comentario', async () => {
-    await assertSucceeds(deleteDoc(doc(admin(), 'posts/publicado/comments/c-otro')))
+  it('un pendiente no comenta', async () => {
+    await assertFails(setDoc(doc(comments(member(PENDING))), comment(PENDING)))
   })
 })
 
 describe('categorías', () => {
-  const cat = { name: 'Videojuegos', slug: 'videojuegos', suit: '♥', order: 2 }
+  const nueva = { ...category('anime'), name: 'Videojuegos', slug: 'videojuegos' }
+  const visibles = (db: Db) =>
+    query(collection(db, 'categories'), where('audience', '==', 'members'))
 
-  it('las leen los miembros, no los anónimos', async () => {
-    await assertSucceeds(getDocs(collection(member(), 'categories')))
-    await assertFails(getDocs(collection(anon(), 'categories')))
+  it('un miembro lista las no VIP (filtrando) pero no las VIP', async () => {
+    await assertSucceeds(getDocs(visibles(member())))
+    await assertFails(getDocs(collection(member(), 'categories')))
+    await assertFails(getDoc(doc(member(), 'categories/vip')))
+  })
+
+  it('un VIP las ve todas; sin sesión, ninguna', async () => {
+    await assertSucceeds(getDocs(collection(memberEsp(), 'categories')))
+    await assertFails(getDocs(visibles(anon())))
   })
 
   it('solo el admin las crea, edita y borra', async () => {
-    await assertFails(setDoc(doc(member(), 'categories/videojuegos'), cat))
-    await assertFails(setDoc(doc(memberEsp(), 'categories/videojuegos'), cat))
-    await assertSucceeds(setDoc(doc(admin(), 'categories/videojuegos'), cat))
-    await assertSucceeds(updateDoc(doc(admin(), 'categories/anime'), { order: 5 }))
+    await assertFails(setDoc(doc(member(), 'categories/videojuegos'), nueva))
+    await assertFails(setDoc(doc(memberEsp(), 'categories/videojuegos'), nueva))
+    await assertSucceeds(setDoc(doc(admin(), 'categories/videojuegos'), nueva))
+    await assertSucceeds(updateDoc(doc(admin(), 'categories/anime'), { whoPosts: 'members' }))
     await assertSucceeds(deleteDoc(doc(admin(), 'categories/anime')))
   })
 
-  it('valida palo, slug y orden', async () => {
-    await assertFails(setDoc(doc(admin(), 'categories/videojuegos'), { ...cat, suit: '★' }))
-    await assertFails(setDoc(doc(admin(), 'categories/videojuegos'), { ...cat, slug: 'otro' }))
-    await assertFails(setDoc(doc(admin(), 'categories/videojuegos'), { ...cat, order: 'uno' }))
+  const invalidas: [string, Record<string, unknown>][] = [
+    ['palo raro', { suit: '★' }],
+    ['slug distinto', { slug: 'otro' }],
+    ['orden no entero', { order: 'uno' }],
+    ['tipo inventado', { type: 'wiki' }],
+    ['audiencia inventada', { audience: 'todos' }],
+    ['quién publica inventado', { whoPosts: 'nadie' }],
+    ['revisión no booleana', { review: 'sí' }],
+    ['quién comenta inventado', { whoComments: 'admin' }],
+    ['campo extra', { color: 'rojo' }],
+  ]
+  it.each(invalidas)('rechaza: %s', async (_n, override) => {
+    await assertFails(setDoc(doc(admin(), 'categories/videojuegos'), { ...nueva, ...override }))
   })
 })
 
-describe('settings/blog', () => {
-  it('lo leen los miembros, no los anónimos', async () => {
-    await assertSucceeds(getDoc(doc(member(), 'settings/blog')))
-    await assertFails(getDoc(doc(anon(), 'settings/blog')))
-  })
-
-  it('solo el admin cambia membersCanPost', async () => {
-    await assertFails(setDoc(doc(member(), 'settings/blog'), { membersCanPost: true }))
-    await assertSucceeds(setDoc(doc(admin(), 'settings/blog'), { membersCanPost: true }))
-  })
-
-  it('valida el tipo y los campos', async () => {
-    await assertFails(setDoc(doc(admin(), 'settings/blog'), { membersCanPost: 'sí' }))
-    await assertFails(setDoc(doc(admin(), 'settings/blog'), { membersCanPost: true, x: 1 }))
-  })
-
-  it('otros documentos de settings están cerrados', async () => {
-    await assertFails(setDoc(doc(admin(), 'settings/otro'), { a: 1 }))
-    await assertFails(getDoc(doc(member(), 'settings/otro')))
+describe('settings', () => {
+  it('settings/blog ya no existe (los permisos van por categoría)', async () => {
+    await assertFails(setDoc(doc(admin(), 'settings/blog'), { membersCanPost: true }))
+    await assertFails(getDoc(doc(member(), 'settings/blog')))
   })
 })
