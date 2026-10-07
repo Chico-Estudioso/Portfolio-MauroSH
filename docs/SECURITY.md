@@ -22,6 +22,12 @@ Revisado en la fase 2.5. Marca lo que cambie en cada fase.
 - [x] **Cuentas con aprobación:** `members/{uid}` nace `pending` (lo crea el propio usuario, sin
       poder elegir estado ni VIP); solo el admin aprueba, banea o da VIP. Las reglas del blog
       exigen `status == 'active'`, así que saltarse el puzzle o teclear `/secreto` no da acceso.
+- [x] **Permisos por categoría** (`categories/{id}`):
+  - qué se publica, quién la ve, quién publica, revisión y quién comenta;
+  - las reglas los aplican al crear posts y comentarios;
+  - las categorías y posts VIP no se pueden leer ni listar sin ser VIP;
+  - un no VIP debe filtrar por `audience` / `vipOnly`, y hay tests que comprueban que una
+    consulta sin filtrar falla.
 - [x] **El minijuego no protege nada:** su código llega al navegador como cualquier otro. Solo
       decide cuándo se enseña la pantalla de registro.
 - [x] **Archivos (`media` en Firestore):** lectura pública, escritura solo admin con historial;

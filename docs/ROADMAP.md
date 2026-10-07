@@ -122,7 +122,21 @@ Lo que necesita una acción tuya (se revisa en cada fase):
 - `npm run migrate:members` para dar de alta como aprobadas cuentas antiguas (en producción no
   hacía falta: solo existe la del admin).
 
-## Fase 6 — Foro friki (pendiente)
+## Fase 6 — Foro friki (en curso)
+
+### 6a. Categorías con tipo y permisos ✅ (`fase-6a-categorias`)
+
+- Cada categoría decide en `/secreto/ajustes`:
+  - **qué se publica:** blog, estantería o foro;
+  - **quién la ve:** todos o solo VIP; una categoría VIP no existe para el resto, ni en la API;
+  - **quién publica:** solo Mauro, VIP o todos;
+  - si lo de los miembros **pasa por revisión**;
+  - **quién comenta:** todos, VIP o nadie.
+- Cada post copia `vipOnly` y `kind` de su categoría; las reglas lo comprueban.
+- Sustituye a `settings/blog.membersCanPost`. En producción no había categorías ni posts que
+  migrar.
+
+### Lo que falta de la fase 6
 
 - Estanterías (reseñas de juegos, opiniones…), más categorías, permisos por categoría para
   VIP, panel admin del blog más completo y más estética «dopamina». Se diseña con Mauro antes
