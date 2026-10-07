@@ -7,6 +7,10 @@ rules_version = '2';
 //   - 'memberEsp' -> member especial (permisos extra por definir). Incluye todo lo de member.
 //   - 'member'    -> cualquier usuario registrado. Si no tiene claim, también cuenta como member.
 // Jerarquía: admin ⊇ memberEsp ⊇ member. Cualquier otro valor de `role` no da permisos.
+//
+// Además, para el blog un member necesita estar APROBADO: members/{uid}.status == 'active'.
+// Las cuentas nuevas nacen 'pending'; el admin las aprueba o las banea ('banned').
+// VIP = rol memberEsp o members/{uid}.vip == true.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -23,9 +27,25 @@ service cloud.firestore {
       return isSignedIn() && role() == 'admin';
     }
 
-    // Cualquier usuario con sesión y un rol válido (admin y memberEsp incluyen member)
+    function memberDoc() {
+      return docPath('members', request.auth.uid);
+    }
+
+    // Estado de la cuenta en el blog: 'none' si aún no tiene documento
+    function memberStatus() {
+      return exists(memberDoc()) ? get(memberDoc()).data.status : 'none';
+    }
+
+    // Con sesión, rol válido y cuenta aprobada (el admin siempre pasa)
     function isMember() {
-      return isSignedIn() && role() in ['member', 'memberEsp', 'admin'];
+      return isAdmin()
+        || (isSignedIn() && role() in ['member', 'memberEsp'] && memberStatus() == 'active');
+    }
+
+    // Miembro VIP: rol memberEsp o marcado como VIP por el admin
+    function isVip() {
+      return isAdmin()
+        || (isMember() && (role() == 'memberEsp' || get(memberDoc()).data.get('vip', false) == true));
     }
 
     function isOwner(data) {
@@ -333,6 +353,39 @@ service cloud.firestore {
       allow write: if isAdmin()
         && request.resource.data.keys().hasOnly(['membersCanPost'])
         && request.resource.data.membersCanPost is bool;
+    }
+
+    // ---------------------------------------------------------------- Miembros
+
+    // Cada usuario crea SU documento al registrarse, siempre pendiente y sin VIP.
+    // Solo el admin lista, aprueba, banea o da VIP. Nadie puede aprobarse a sí mismo.
+    match /members/{uid} {
+      allow get: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['displayName', 'email', 'status', 'vip',
+                                                 'createdAt', 'updatedAt', 'updatedBy'])
+        && request.resource.data.keys().hasAll(['displayName', 'email', 'status', 'vip',
+                                                'createdAt', 'updatedAt', 'updatedBy'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.vip == false
+        && isStr(request.resource.data.displayName, 100)
+        && isStr(request.resource.data.email, 200)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == uid;
+
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'vip', 'updatedAt', 'updatedBy'])
+        && request.resource.data.status in ['pending', 'active', 'banned']
+        && request.resource.data.vip is bool
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid;
+
+      allow delete: if isAdmin();
     }
 
     // Cualquier otra ruta (subcolecciones incluidas) queda denegada por defecto.
