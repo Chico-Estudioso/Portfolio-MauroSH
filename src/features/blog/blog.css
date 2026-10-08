@@ -515,6 +515,196 @@ html[data-theme='joker'] body {
   font-size: var(--font-size-sm);
 }
 
+/* ---------- Ficha de póker con la nota ---------- */
+.rating-chip {
+  --chip-color: var(--color-joker-purple);
+
+  display: inline-grid;
+  justify-self: start;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 3px dashed var(--color-joker-lav);
+  border-radius: 50%;
+  background: var(--chip-color);
+  box-shadow: 0 0 0 3px var(--chip-color);
+  color: var(--color-joker-lav);
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  line-height: 1;
+}
+
+.rating-chip[data-tier='top'] {
+  --chip-color: var(--color-neon);
+
+  color: var(--color-joker-ink);
+  border-color: var(--color-joker-ink);
+}
+
+.rating-chip[data-tier='low'] {
+  --chip-color: var(--color-joker-plum-2);
+}
+
+.rating-chip--large {
+  width: 4rem;
+  height: 4rem;
+  font-size: var(--font-size-2xl);
+}
+
+/* ---------- Estantería: cartas sobre baldas ---------- */
+.shelf {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.shelf__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: var(--space-8) var(--space-6);
+  margin: 0;
+  padding: 0 0 var(--space-4);
+  list-style: none;
+
+  /* Baldas: una línea morada bajo cada fila de cartas */
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(19rem - 6px),
+    var(--color-joker-purple) calc(19rem - 6px) 19rem,
+    transparent 19rem calc(19rem + var(--space-8))
+  );
+}
+
+.shelf-card {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  height: 17rem;
+  padding: var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  transition: transform var(--duration-base) var(--easing-standard);
+}
+
+.shelf-card:hover,
+.shelf-card:focus-within {
+  transform: translateY(-6px) rotate(-1deg);
+}
+
+.shelf-card__cover {
+  width: 100%;
+  height: 9rem;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.shelf-card__cover--empty {
+  display: grid;
+  place-items: center;
+  background: var(--color-surface-raised);
+  color: var(--color-highlight);
+  font-size: var(--font-size-3xl);
+}
+
+.shelf-card .rating-chip {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+}
+
+.shelf-card__title {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--font-size-md);
+  line-height: 1.2;
+}
+
+.shelf-card__meta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+/* ---------- Foro ---------- */
+.forum__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.forum-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.forum-row.is-pinned {
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-glow);
+}
+
+.forum-row__icon {
+  font-size: var(--font-size-xl);
+}
+
+.forum-row__body {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.forum-row__title {
+  font-weight: 700;
+}
+
+.forum-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* ---------- Ficha y controles en la página del post ---------- */
+.post__review {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.post__review p,
+.post__flags {
+  margin: 0;
+}
+
+.post__admin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.editor__review {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+  border: var(--border-width) dashed var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.editor__review legend {
+  padding-inline: var(--space-2);
+  font-weight: 700;
+}
+
 /* ---------- Tags y estados ---------- */
 .tag-list {
   display: flex;
@@ -865,6 +1055,11 @@ html[data-theme='joker'] body {
 
   .card-grid > li:nth-child(n) {
     rotate: 0deg;
+  }
+
+  .shelf-card:hover,
+  .shelf-card:focus-within {
+    transform: none;
   }
 
   .playing-card:hover,

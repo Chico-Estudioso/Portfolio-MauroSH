@@ -23,11 +23,28 @@ const categories = [
   { slug: 'ejemplo-videojuegos', name: 'Videojuegos (ejemplo)', suit: '♥', order: 2 },
   { slug: 'ejemplo-codigo', name: 'Código (ejemplo)', suit: '♦', order: 3 },
   { slug: 'ejemplo-random', name: 'Random (ejemplo)', suit: '♣', order: 4 },
+  { slug: 'ejemplo-juegos', name: 'Estantería de juegos (ejemplo)', suit: '🃏', order: 5 },
 ]
 
 const day = (n: number) => Timestamp.fromDate(new Date(Date.UTC(2026, 0, n, 10)))
 
-const posts = [
+interface Ficha {
+  rating: number
+  progress: string
+  platform: string
+}
+
+const posts: {
+  slug: string
+  title: string
+  categoryId: string
+  tags: string[]
+  status: string
+  date: ReturnType<typeof day>
+  content: string
+  review?: Ficha
+  pinned?: boolean
+}[] = [
   {
     slug: 'post-de-ejemplo-1',
     title: 'Post de ejemplo: bienvenida a la mesa',
@@ -47,6 +64,30 @@ const posts = [
     date: day(2),
     content: 'Otro post de ejemplo para ver la rejilla de cartas y los filtros por tag.',
   },
+  {
+    slug: 'hilo-fijado-de-ejemplo',
+    title: 'Hilo fijado de ejemplo: normas del foro',
+    categoryId: 'ejemplo-random',
+    tags: ['ejemplo'],
+    status: 'published',
+    date: day(4),
+    content: 'Un hilo fijado arriba del foro.',
+    pinned: true,
+  },
+  ...[
+    ['ficha-ejemplo-1', 'Juego de ejemplo A', 9, 'terminado', 'Switch'],
+    ['ficha-ejemplo-2', 'Juego de ejemplo B', 6, 'jugando', 'PC'],
+    ['ficha-ejemplo-3', 'Juego de ejemplo C', 3, 'abandonado', 'PS5'],
+  ].map(([slug, title, rating, progress, platform], i) => ({
+    slug: String(slug),
+    title: String(title),
+    categoryId: 'ejemplo-juegos',
+    tags: ['ejemplo'],
+    status: 'published',
+    date: day(5 + i),
+    content: 'Reseña de ejemplo para ver la estantería.',
+    review: { rating: Number(rating), progress: String(progress), platform: String(platform) },
+  })),
   {
     slug: 'borrador-de-ejemplo',
     title: 'Borrador de ejemplo',
@@ -68,6 +109,7 @@ const PERMISOS = {
 }
 const PERMISOS_POR_CATEGORIA: Record<string, Partial<typeof PERMISOS>> = {
   'ejemplo-random': { type: 'foro', whoPosts: 'members', review: false },
+  'ejemplo-juegos': { type: 'estanteria' },
 }
 const kindOf = (categoryId: string) => {
   const type = PERMISOS_POR_CATEGORIA[categoryId]?.type ?? 'blog'
@@ -96,6 +138,9 @@ for (const p of posts) {
     status: p.status,
     kind: kindOf(p.categoryId),
     vipOnly: false,
+    review: p.review ? { ...p.review, relatedSlug: null } : null,
+    pinned: p.pinned ?? false,
+    closed: false,
     createdAt: p.date,
     updatedAt: p.date,
     publishedAt: p.status === 'published' ? p.date : null,

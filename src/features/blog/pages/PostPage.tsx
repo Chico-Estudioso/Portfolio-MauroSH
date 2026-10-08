@@ -1,14 +1,15 @@
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { MediaImage } from '@/shared/media/MediaImage'
 import { useAsync } from '@/shared/hooks/useAsync'
 import { listCategories } from '../api/categories'
-import { getPost } from '../api/posts'
+import { getPost, setThreadFlags } from '../api/posts'
 import { CommentSection } from '../components/CommentSection'
+import { RatingChip } from '../components/RatingChip'
 import { useBlogAccess } from '../hooks/useBlogAccess'
 import { canCommentIn } from '../permissions'
 import { Markdown } from '@/shared/components/Markdown'
-import { STATUS_LABEL } from '../types'
+import { PROGRESS_LABEL, STATUS_LABEL } from '../types'
 import { formatDate } from '../utils/formatDate'
 
 export function PostPage() {
@@ -82,11 +83,40 @@ export function PostPage() {
             ))}
           </ul>
         )}
+        {post.review && (
+          <div className="post__review">
+            <RatingChip rating={post.review.rating} large />
+            <p>
+              <strong>{PROGRESS_LABEL[post.review.progress]}</strong>
+              {post.review.platform && ` · ${post.review.platform}`}
+              {post.review.relatedSlug && (
+                <>
+                  {' · '}
+                  <Link to={`/secreto/${post.review.relatedSlug}`}>Leer la opinión completa</Link>
+                </>
+              )}
+            </p>
+          </div>
+        )}
+        {post.kind === 'thread' && (post.pinned || post.closed) && (
+          <p className="post__flags">
+            {post.pinned && <span className="pill">📌 Fijado</span>}
+            {post.closed && <span className="pill">🔒 Cerrado</span>}
+          </p>
+        )}
         {isAdmin && (
-          <p>
+          <p className="post__admin">
             <Link className="button" to={`/secreto/editor/${post.slug}`}>
-              Editar post
+              Editar
             </Link>
+            {post.kind === 'thread' && (
+              <ThreadControls
+                slug={post.slug}
+                pinned={post.pinned}
+                closed={post.closed}
+                onChange={data.reload}
+              />
+            )}
           </p>
         )}
       </header>
@@ -96,14 +126,61 @@ export function PostPage() {
       {post.status === 'published' && (
         <CommentSection
           slug={post.slug}
-          canComment={canCommentIn(category, access)}
+          canComment={(!post.closed || isAdmin) && canCommentIn(category, access)}
           closedReason={
-            category?.whoComments === 'vip'
-              ? 'Aquí solo comentan los miembros VIP.'
-              : 'Los comentarios de esta categoría están cerrados.'
+            post.closed
+              ? 'Este hilo está cerrado: ya no admite respuestas.'
+              : category?.whoComments === 'vip'
+                ? 'Aquí solo comentan los miembros VIP.'
+                : 'Los comentarios de esta categoría están cerrados.'
           }
+          title={post.kind === 'thread' ? 'Respuestas' : 'Comentarios'}
         />
       )}
     </article>
+  )
+}
+
+/** Solo admin: fijar o cerrar un hilo */
+function ThreadControls({
+  slug,
+  pinned,
+  closed,
+  onChange,
+}: {
+  slug: string
+  pinned: boolean
+  closed: boolean
+  onChange: () => void
+}) {
+  const [busy, setBusy] = useState(false)
+  async function toggle(flags: { pinned?: boolean; closed?: boolean }) {
+    setBusy(true)
+    try {
+      await setThreadFlags(slug, flags)
+      onChange()
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <>
+      <button
+        type="button"
+        className="button"
+        disabled={busy}
+        onClick={() => void toggle({ pinned: !pinned })}
+      >
+        {pinned ? 'Desfijar' : 'Fijar arriba'}
+      </button>
+      <button
+        type="button"
+        className="button"
+        disabled={busy}
+        onClick={() => void toggle({ closed: !closed })}
+      >
+        {closed ? 'Reabrir hilo' : 'Cerrar hilo'}
+      </button>
+    </>
   )
 }
