@@ -28,7 +28,7 @@ const FIELD_FOR_KIND: Record<string, StatField> = {
 
 /** Lo que aporta un post a su autor: solo cuenta si está publicado */
 function contribution(post: Record<string, unknown> | undefined): Delta | null {
-  if (!post || post.status !== 'published' || typeof post.authorId !== 'string') return null
+  if (post?.status !== 'published' || typeof post.authorId !== 'string') return null
   const field = typeof post.kind === 'string' ? FIELD_FOR_KIND[post.kind] : 'posts'
   if (!field) return null
   return { uid: post.authorId, field, by: 1 }

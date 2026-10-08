@@ -651,9 +651,7 @@ describe('perfiles y cuentas', () => {
 
   it('nadie se pone stats, VIP, nombre ni medallas', async () => {
     await assertFails(setDoc(doc(member(), `profiles/${MEMBER}`), edit({ stats: { posts: 999 } })))
-    await assertFails(
-      updateDoc(doc(member(OTHER), `profiles/${OTHER}`), { 'stats.comments': 999 }),
-    )
+    await assertFails(updateDoc(doc(member(OTHER), `profiles/${OTHER}`), { 'stats.comments': 999 }))
     await assertFails(updateDoc(doc(member(OTHER), `profiles/${OTHER}`), { vip: true }))
     await assertFails(
       updateDoc(doc(member(OTHER), `profiles/${OTHER}`), edit({ displayName: 'Mauro' })),

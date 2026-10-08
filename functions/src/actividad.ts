@@ -31,8 +31,9 @@ async function seedProfile(uid: string): Promise<void> {
   let joinedAt = new Date()
   try {
     const user = await getAuth().getUser(uid)
-    displayName = user.displayName?.trim() || displayName
-    const role = user.customClaims?.role
+    const name = user.displayName?.trim() ?? ''
+    if (name) displayName = name
+    const role: unknown = user.customClaims?.role
     vip = role === 'admin' || role === 'memberEsp'
     joinedAt = new Date(user.metadata.creationTime)
   } catch (err) {
@@ -96,7 +97,10 @@ export const contarComentario = onDocumentWritten(
       const statsSnap = await tx.get(statsRef)
       const author = typeof post?.authorId === 'string' ? post.authorId : null
       const fromOther = author !== null && author !== commenter
-      const others = Math.max(0, Number(statsSnap.get('repliesFromOthers') ?? 0) + (fromOther ? by : 0))
+      const others = Math.max(
+        0,
+        Number(statsSnap.get('repliesFromOthers') ?? 0) + (fromOther ? by : 0),
+      )
 
       // Medalla de hilo con muchas respuestas: se guarda el mejor hilo del autor
       let authorProfile = null
@@ -104,7 +108,11 @@ export const contarComentario = onDocumentWritten(
         authorProfile = await tx.get(profileRef(author))
       }
 
-      tx.set(profileRef(commenter), { stats: { comments: FieldValue.increment(by) } }, { merge: true })
+      tx.set(
+        profileRef(commenter),
+        { stats: { comments: FieldValue.increment(by) } },
+        { merge: true },
+      )
       if (postSnap.exists) {
         tx.set(
           statsRef,
@@ -139,7 +147,9 @@ export const contarReaccion = onDocumentWritten(
 
     const postRef = db.collection('posts').doc(event.params.postId)
     const targetSnap =
-      target === 'post' ? await postRef.get() : await postRef.collection('comments').doc(target).get()
+      target === 'post'
+        ? await postRef.get()
+        : await postRef.collection('comments').doc(target).get()
     const receiver = targetSnap.get('authorId') as unknown
     await apply(reactionDeltas(change, giver, typeof receiver === 'string' ? receiver : null))
 
@@ -156,14 +166,14 @@ export const contarReaccion = onDocumentWritten(
 export const reflejarMiembro = onDocumentWritten(
   { ...OPCIONES, document: 'members/{uid}' },
   async (event) => {
-    const after = event.data?.after.data()
+    const after: Record<string, unknown> | undefined = event.data?.after.data()
     if (!after) return
     const uid = event.params.uid
     await seedProfile(uid)
     let vip = after.vip === true
     if (!vip) {
       try {
-        const role = (await getAuth().getUser(uid)).customClaims?.role
+        const role: unknown = (await getAuth().getUser(uid)).customClaims?.role
         vip = role === 'admin' || role === 'memberEsp'
       } catch {
         // Cuenta borrada: se queda con lo que diga members
