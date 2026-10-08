@@ -264,6 +264,17 @@ Fin). La pestaña va en la URL (`?pestana=`).
 - El **palo** admite cualquier emoji o símbolo (como mucho dos), por ejemplo 🎮, ⚔️ o 🏴‍☠️.
   Tiene atajos para los más comunes. Las reglas aceptan cualquier texto de 1 a 16 caracteres.
 
+## Búsqueda en el blog ✅ (`fase-11-busqueda`)
+
+- Barra de búsqueda en la portada del blog.
+  - Busca en título, extracto, tags, autor, plataforma y texto.
+  - No distingue mayúsculas ni tildes («pokemon» encuentra «Pokémon»).
+  - Con varias palabras, tienen que aparecer todas.
+- Se combina con los filtros de categoría, tag y estado, y funciona también en las estanterías
+  y en los foros.
+- Se guarda en la URL (`?q=`), así que se puede recargar o compartir. Todo se hace en el
+  navegador, sin consultas extra a Firestore.
+
 ## Fase 6 — Admin ✅ (`fase-2-portfolio`)
 
 - **Modo edición** en la propia web (solo admin, cargado en lazy): interruptor flotante, lápiz

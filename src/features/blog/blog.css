@@ -1837,3 +1837,24 @@ html[data-theme='joker'] body {
   outline: 3px solid var(--color-accent);
   outline-offset: 1px;
 }
+
+/* ---------- Barra de búsqueda del blog ---------- */
+.blog-search {
+  margin-block-end: var(--space-4);
+}
+
+.blog-search input[type='search'] {
+  inline-size: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-joker-purple-light);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.blog-search input[type='search']:focus-visible {
+  border-color: var(--color-neon);
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}

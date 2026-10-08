@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { makePost } from '../test/fixtures'
-import { collectTags, filterPosts } from './filterPosts'
+import { collectTags, filterPosts, matchesQuery } from './filterPosts'
 
 const posts = [
   makePost({ slug: 'a', categoryId: 'anime', tags: ['naruto', 'shonen'] }),
@@ -30,5 +30,31 @@ describe('filterPosts', () => {
 describe('collectTags', () => {
   it('ordena por uso y luego alfabéticamente', () => {
     expect(collectTags(posts)).toEqual(['shonen', 'naruto', 'zelda'])
+  })
+})
+
+describe('búsqueda', () => {
+  const post = makePost({
+    title: 'Mi Pokémon favorito',
+    excerpt: 'Charmander de toda la vida',
+    tags: ['nintendo'],
+    authorName: 'Lucía',
+    content: 'Hablemos de **Kanto**.',
+  })
+
+  it('busca en título, extracto, tags, autor y texto, sin mayúsculas ni tildes', () => {
+    for (const q of ['pokemon', 'CHARMANDER', 'nintendo', 'lucia', 'kanto', '  ']) {
+      expect(matchesQuery(post, q)).toBe(true)
+    }
+  })
+
+  it('con varias palabras tienen que aparecer todas', () => {
+    expect(matchesQuery(post, 'pokemon kanto')).toBe(true)
+    expect(matchesQuery(post, 'pokemon digimon')).toBe(false)
+  })
+
+  it('se combina con el resto de filtros', () => {
+    expect(filterPosts([post], { ...none, query: 'kanto' })).toHaveLength(1)
+    expect(filterPosts([post], { ...none, query: 'zelda' })).toHaveLength(0)
   })
 })
