@@ -122,3 +122,12 @@ export async function setThreadFlags(
 ): Promise<void> {
   await updateDoc(doc(db, 'posts', slug), { ...flags, updatedAt: serverTimestamp() })
 }
+
+/** Solo admin: aprueba una propuesta pendiente (sale publicada con fecha de ahora) */
+export async function approvePost(slug: string): Promise<void> {
+  await updateDoc(doc(db, 'posts', slug), {
+    status: 'published',
+    publishedAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  })
+}

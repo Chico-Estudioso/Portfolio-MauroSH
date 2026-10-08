@@ -15,7 +15,7 @@ import { AVATAR_IDS, LIMITS, type AvatarId, type Post, type Profile } from '../t
 import { celebrate } from '../utils/celebrate'
 import { displayName } from '../utils/displayName'
 import { formatDate } from '../utils/formatDate'
-import { levelFor, MEDALS, xpOf } from '../utils/levels'
+import { levelFor, medalsToShow, xpOf } from '../utils/levels'
 
 const EMPTY_STATS: Profile['stats'] = {
   posts: 0,
@@ -63,6 +63,7 @@ export function MemberPage() {
     joinedAt: null,
     bestThread: 0,
     stats: EMPTY_STATS,
+    medals: [],
   }
   const level = levelFor(xpOf(profile.stats))
   const { stats } = profile
@@ -102,7 +103,7 @@ export function MemberPage() {
 
       <h2>Medallas</h2>
       <ul className="medals">
-        {MEDALS.map((m) => (
+        {medalsToShow(profile).map((m) => (
           <MedalCard key={m.id} medal={m} earned={m.earned(profile)} />
         ))}
       </ul>

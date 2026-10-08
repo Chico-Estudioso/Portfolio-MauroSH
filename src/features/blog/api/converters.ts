@@ -140,6 +140,9 @@ export function toProfile(uid: string, data: DocumentData | undefined): Profile 
     joinedAt: date(d.joinedAt),
     bestThread: count(d.bestThread),
     stats: toStats(d.stats),
+    medals: Array.isArray(d.medals)
+      ? (d.medals as unknown[]).filter((m): m is string => typeof m === 'string')
+      : [],
   }
 }
 

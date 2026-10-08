@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { Profile, Stats } from '../types'
-import { earnedMedals, LEVELS, levelFor, MEDALS, xpOf } from './levels'
+import {
+  earnedMedals,
+  LEVELS,
+  levelFor,
+  MEDALS,
+  medalsToShow,
+  SPECIAL_MEDALS,
+  xpOf,
+} from './levels'
 
 const NO_STATS: Stats = {
   posts: 0,
@@ -20,6 +28,7 @@ const profile = (overrides: Partial<Profile> = {}, stats: Partial<Stats> = {}): 
   joinedAt: new Date('2027-03-01'),
   bestThread: 0,
   stats: { ...NO_STATS, ...stats },
+  medals: [],
   ...overrides,
 })
 
@@ -64,7 +73,16 @@ describe('medallas', () => {
     expect(ids).toEqual(MEDALS.map((m) => m.id))
   })
 
-  it('ids únicos', () => {
-    expect(new Set(MEDALS.map((m) => m.id)).size).toBe(MEDALS.length)
+  it('ids únicos (también con las especiales)', () => {
+    const ids = [...MEDALS, ...SPECIAL_MEDALS].map((m) => m.id)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('las especiales solo cuentan si el admin las ha dado, y solo entonces se ven', () => {
+    const plain = profile()
+    expect(medalsToShow(plain).some((m) => m.special)).toBe(false)
+    const crowned = profile({ medals: ['leyenda', 'no-existe'] })
+    expect(earnedMedals(crowned).map((m) => m.id)).toEqual(['leyenda'])
+    expect(medalsToShow(crowned)[0]?.id).toBe('leyenda')
   })
 })

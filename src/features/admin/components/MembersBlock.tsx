@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import {
   MEMBER_STATUS_LABEL,
   sortMembers,
@@ -10,7 +10,12 @@ import { useAuth } from '@/features/auth/useAuth'
 import { formatDate } from '@/features/blog/utils/formatDate'
 
 /** Cuentas del blog secreto: aprobar, banear y marcar VIP */
-export function MembersBlock() {
+export function MembersBlock({
+  renderExtra,
+}: {
+  /** Algo más por miembro (en el panel del blog: su nivel y actividad) */
+  renderExtra?: (member: Member) => ReactNode
+} = {}) {
   const { user } = useAuth()
   const [members, setMembers] = useState<Member[] | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -69,6 +74,7 @@ export function MembersBlock() {
                   <p className="members__meta">
                     {m.email} · alta {formatDate(m.createdAt)}
                   </p>
+                  {renderExtra?.(m)}
                 </div>
                 <div className="members__actions">
                   {m.status !== 'active' && (

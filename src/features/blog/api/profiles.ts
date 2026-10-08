@@ -30,6 +30,25 @@ export function subscribeProfile(
   )
 }
 
+/** Solo admin: todos los perfiles (para el panel) */
+export function subscribeProfiles(
+  onData: (profiles: Map<string, Profile>) => void,
+  onError: (error: Error) => void,
+): () => void {
+  return onSnapshot(
+    collection(db, 'profiles'),
+    (snap) => {
+      onData(new Map(snap.docs.map((d) => [d.id, toProfile(d.id, d.data())])))
+    },
+    onError,
+  )
+}
+
+/** Solo admin: las medallas especiales de un miembro (las reglas no dejan tocar nada más) */
+export async function setSpecialMedals(uid: string, medals: string[]): Promise<void> {
+  await setDoc(doc(db, 'profiles', uid), { medals }, { merge: true })
+}
+
 /** Lo único que cada uno edita de su perfil (lo demás lo pone el servidor) */
 export async function saveMyProfile(
   uid: string,
