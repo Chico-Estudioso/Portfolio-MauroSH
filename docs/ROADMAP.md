@@ -245,6 +245,16 @@ Fin). La pestaña va en la URL (`?pestana=`).
 - Arreglos: tu cuenta de admin ya no sale «Pendiente» en Miembros (sale «Tú · Admin», sin
   botones). Sin categorías, la portada y el editor avisan de que hay que crear la primera.
 
+## Sin rastro de cuentas ✅ (`fase-9-sin-acceso`)
+
+- Sin sesión, la web es un portfolio normal:
+  - la cabecera ya no tiene «Acceder»;
+  - escribir `/login` o `/admin` a mano lleva a la portada.
+- La única forma de entrar o crear cuenta es resolver el minijuego, que lleva a
+  `/secreto/entrar`. Mauro también entra así; la sesión se queda guardada en el navegador.
+- Con sesión aparece «Mi cuenta», que lleva a `/login`.
+- Es solo UX: la seguridad sigue en `firestore.rules`.
+
 ## Fase 6 — Admin ✅ (`fase-2-portfolio`)
 
 - **Modo edición** en la propia web (solo admin, cargado en lazy): interruptor flotante, lápiz

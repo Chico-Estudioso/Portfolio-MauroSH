@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Navigate, useLocation } from 'react-router'
+import { Navigate } from 'react-router'
 import { useAuth } from '../useAuth'
 import { hasRole, type Role } from '../roles'
 
@@ -13,7 +13,6 @@ interface RequireRoleProps {
  */
 export function RequireRole({ requires, children }: RequireRoleProps) {
   const { loading, user, role } = useAuth()
-  const location = useLocation()
 
   if (loading) {
     return (
@@ -23,9 +22,8 @@ export function RequireRole({ requires, children }: RequireRoleProps) {
     )
   }
 
-  if (!user) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />
-  }
+  // Sin sesión, a la portada y sin pistas: no hay pantalla de login a la vista
+  if (!user) return <Navigate to="/" replace />
 
   if (!hasRole(role, requires)) {
     return (
