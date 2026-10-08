@@ -16,6 +16,8 @@ import {
   type TipoFallo,
 } from './freno.js'
 
+export { contarComentario, contarPublicacion, contarReaccion, reflejarMiembro } from './actividad.js'
+
 const TEMA = 'avisos-de-presupuesto'
 const BILLING = 'https://cloudbilling.googleapis.com/v1'
 const RESOURCE_MANAGER = 'https://cloudresourcemanager.googleapis.com/v1'
