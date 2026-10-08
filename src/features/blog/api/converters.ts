@@ -4,6 +4,7 @@ import {
   CATEGORY_TYPES,
   POST_KINDS,
   POST_STATUSES,
+  PROGRESS,
   SUITS,
   WHO_COMMENTS,
   WHO_POSTS,
@@ -11,6 +12,7 @@ import {
   type Comment,
   type Post,
   type PostStatus,
+  type ReviewInfo,
   type Suit,
 } from '../types'
 
@@ -32,6 +34,18 @@ function oneOf<T extends string>(list: readonly T[], value: unknown, fallback: T
     : fallback
 }
 
+function toReview(value: unknown): ReviewInfo | null {
+  if (typeof value !== 'object' || value === null) return null
+  const r = value as Record<string, unknown>
+  const rating = typeof r.rating === 'number' ? Math.min(10, Math.max(1, Math.round(r.rating))) : 5
+  return {
+    rating,
+    progress: oneOf(PROGRESS, r.progress, 'pendiente'),
+    platform: str(r.platform),
+    relatedSlug: typeof r.relatedSlug === 'string' && r.relatedSlug ? r.relatedSlug : null,
+  }
+}
+
 export function toPost(slug: string, data: DocumentData): Post {
   const tags: unknown = data.tags
   return {
@@ -47,6 +61,9 @@ export function toPost(slug: string, data: DocumentData): Post {
     status: isStatus(data.status) ? data.status : 'draft',
     kind: oneOf(POST_KINDS, data.kind, 'post'),
     vipOnly: data.vipOnly === true,
+    review: toReview(data.review),
+    pinned: data.pinned === true,
+    closed: data.closed === true,
     createdAt: date(data.createdAt),
     updatedAt: date(data.updatedAt),
     publishedAt: date(data.publishedAt),

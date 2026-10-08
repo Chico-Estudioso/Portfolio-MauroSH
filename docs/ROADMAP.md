@@ -136,6 +136,17 @@ Lo que necesita una acción tuya (se revisa en cada fase):
 - Sustituye a `settings/blog.membersCanPost`. En producción no había categorías ni posts que
   migrar.
 
+### 6b. Estanterías e hilos de foro ✅ (`fase-6b-estanterias`)
+
+- **Fichas** en las categorías de tipo estantería:
+  - nota del 1 al 10, como ficha de póker (verde de 9 a 10, morada de 6 a 8 y oscura de 1 a 5);
+  - progreso, plataforma o temporada, y enlace opcional a un post largo;
+  - en la vista estantería se filtran por progreso y se ordenan por fecha o por nota.
+- **Hilos** en las categorías de foro:
+  - aparecen como lista, con los fijados arriba;
+  - el admin puede fijarlos y cerrarlos, y en un hilo cerrado solo responde el admin;
+  - las reglas impiden a un miembro abrir un hilo ya fijado o cerrado.
+
 ### Lo que falta de la fase 6
 
 - Estanterías (reseñas de juegos, opiniones…), más categorías, permisos por categoría para

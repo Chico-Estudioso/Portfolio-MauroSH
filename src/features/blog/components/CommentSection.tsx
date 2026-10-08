@@ -12,9 +12,16 @@ interface CommentSectionProps {
   canComment?: boolean
   /** Por qué no se puede comentar, si no se puede */
   closedReason?: string
+  /** «Comentarios» o, en un hilo, «Respuestas» */
+  title?: string
 }
 
-export function CommentSection({ slug, canComment = true, closedReason }: CommentSectionProps) {
+export function CommentSection({
+  slug,
+  canComment = true,
+  closedReason,
+  title = 'Comentarios',
+}: CommentSectionProps) {
   const { user, role } = useAuth()
   const isAdmin = hasRole(role, 'admin')
   const [comments, setComments] = useState<Comment[] | null>(null)
@@ -69,7 +76,8 @@ export function CommentSection({ slug, canComment = true, closedReason }: Commen
   return (
     <section className="comments" aria-labelledby="comments-title">
       <h2 id="comments-title">
-        Comentarios{comments && comments.length > 0 ? ` (${String(comments.length)})` : ''}
+        {title}
+        {comments && comments.length > 0 ? ` (${String(comments.length)})` : ''}
       </h2>
 
       {loadError && <p role="alert">No se han podido cargar los comentarios.</p>}

@@ -5,12 +5,20 @@ import { useAsync } from '@/shared/hooks/useAsync'
 import { listCategories } from '../api/categories'
 import { uploadCover, validateCover } from '../api/covers'
 import { createPost, deletePost, getPost, postExists, updatePost } from '../api/posts'
+import { ReviewFields } from '../components/ReviewFields'
 import { useBlogAccess } from '../hooks/useBlogAccess'
 import { canPostIn, memberStatusFor } from '../permissions'
 import { Markdown } from '@/shared/components/Markdown'
 import { isMediaRef } from '@/shared/media/encoding'
 import { MediaImage } from '@/shared/media/MediaImage'
-import { LIMITS, STATUS_LABEL, type Category, type Post, type PostStatus } from '../types'
+import {
+  LIMITS,
+  STATUS_LABEL,
+  type Category,
+  type Post,
+  type PostStatus,
+  type ReviewInfo,
+} from '../types'
 import { displayName } from '../utils/displayName'
 import { parseTags, slugify } from '../utils/slugify'
 
@@ -126,6 +134,10 @@ function PostForm({ existing, categories, isAdmin, author }: PostFormProps) {
   const [slugTouched, setSlugTouched] = useState(existing !== null)
   const [categoryId, setCategoryId] = useState(existing?.categoryId ?? categories[0]?.id ?? '')
   const category = categories.find((c) => c.id === categoryId)
+  const [review, setReview] = useState<ReviewInfo>(
+    existing?.review ?? { rating: 7, progress: 'terminado', platform: '', relatedSlug: null },
+  )
+  const isShelf = category?.type === 'estanteria'
   const [tagsRaw, setTagsRaw] = useState(existing?.tags.join(', ') ?? '')
   const [excerpt, setExcerpt] = useState(existing?.excerpt ?? '')
   const [content, setContent] = useState(existing?.content ?? '')
@@ -187,6 +199,13 @@ function PostForm({ existing, categories, isAdmin, author }: PostFormProps) {
       tags: parseTags(tagsRaw, LIMITS.tags),
       coverUrl: cover || null,
       status: isAdmin || !category ? status : memberStatusFor(category),
+      review: isShelf
+        ? {
+            ...review,
+            platform: review.platform.trim(),
+            relatedSlug: review.relatedSlug ? slugify(review.relatedSlug) || null : null,
+          }
+        : null,
     }
     if (!category) {
       setError('Elige una categoría.')
@@ -317,6 +336,8 @@ function PostForm({ existing, categories, isAdmin, author }: PostFormProps) {
             </select>
           </div>
         </div>
+
+        {isShelf && <ReviewFields value={review} onChange={setReview} />}
 
         <div className="field">
           <label htmlFor={ids.tags}>Tags (separados por comas, máximo {LIMITS.tags})</label>

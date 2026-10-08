@@ -3,6 +3,7 @@ import { MediaImage } from '@/shared/media/MediaImage'
 import type { Category, Post } from '../types'
 import { STATUS_LABEL } from '../types'
 import { formatDate } from '../utils/formatDate'
+import { RatingChip } from './RatingChip'
 
 /** Color del palo: picas y tréboles en verde, corazones y rombos en rosa, el Joker en morado */
 const SUIT_TONE: Record<string, string> = {
@@ -43,6 +44,8 @@ export function PostCard({ post, category, featured = false }: PostCardProps) {
 
       <div className="playing-card__body">
         {featured && <p className="playing-card__label">La carta más reciente</p>}
+        {post.review && <RatingChip rating={post.review.rating} />}
+        {post.kind === 'thread' && <p className="playing-card__label">Hilo del foro</p>}
         {post.status !== 'published' && (
           <p className={`status-badge status-badge--${post.status}`}>{STATUS_LABEL[post.status]}</p>
         )}

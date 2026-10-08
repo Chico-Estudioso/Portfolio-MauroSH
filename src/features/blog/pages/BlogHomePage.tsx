@@ -4,7 +4,9 @@ import { useAuth } from '@/features/auth/useAuth'
 import { useAsync } from '@/shared/hooks/useAsync'
 import { listCategories } from '../api/categories'
 import { listPosts } from '../api/posts'
+import { ForumView } from '../components/ForumView'
 import { PostCard } from '../components/PostCard'
+import { ShelfView } from '../components/ShelfView'
 import { useBlogAccess } from '../hooks/useBlogAccess'
 import { canPostIn } from '../permissions'
 import { POST_STATUSES, STATUS_LABEL, type PostStatus } from '../types'
@@ -80,6 +82,8 @@ export function BlogHomePage() {
   }
 
   const { categories } = data.data
+  // Una categoría de tipo estantería o foro tiene su propia vista
+  const selected = category ? view.categoriesById.get(category) : undefined
   // El admin escribe desde «Nuevo post»; un miembro, si alguna categoría se lo permite
   const canPropose = !isAdmin && categories.some((c) => canPostIn(c, access))
 
@@ -160,7 +164,11 @@ export function BlogHomePage() {
         )}
       </div>
 
-      {view.total === 0 ? (
+      {selected?.type === 'estanteria' ? (
+        <ShelfView posts={view.rest} category={selected} />
+      ) : selected?.type === 'foro' ? (
+        <ForumView posts={view.rest} category={selected} />
+      ) : view.total === 0 ? (
         <p className="blog__state">No hay cartas en esta mano. Prueba con otro filtro.</p>
       ) : (
         <>

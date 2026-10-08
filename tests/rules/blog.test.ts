@@ -123,12 +123,17 @@ function newPost(
     status: 'draft',
     kind: cat ? KIND[cat.type] : 'post',
     vipOnly: cat?.audience === 'vip',
+    review: cat?.type === 'estanteria' ? FICHA : null,
+    pinned: false,
+    closed: false,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
     publishedAt: null,
     ...overrides,
   }
 }
+
+const FICHA = { rating: 9, progress: 'terminado', platform: 'Switch', relatedSlug: null }
 
 const published = { status: 'published', publishedAt: serverTimestamp() }
 const pending = { status: 'pending' }
@@ -183,6 +188,10 @@ async function seed() {
     await setDoc(doc(db, 'posts/secreto'), storedPost('secreto', 'published', 'vip'))
     await setDoc(doc(db, 'posts/cerrado'), storedPost('cerrado', 'published', 'cerrada'))
     await setDoc(doc(db, 'posts/solovip'), storedPost('solovip', 'published', 'vipcomenta'))
+    await setDoc(doc(db, 'posts/hilo-cerrado'), {
+      ...storedPost('hilo-cerrado', 'published', 'foro', MEMBER),
+      closed: true,
+    })
     await setDoc(doc(db, 'posts/publicado/comments/c-member'), {
       ...comment(MEMBER),
       createdAt: EPOCH,
@@ -431,6 +440,78 @@ describe('comentarios según la categoría', () => {
 
   it('un pendiente no comenta', async () => {
     await assertFails(setDoc(doc(comments(member(PENDING))), comment(PENDING)))
+  })
+})
+
+describe('fichas de estantería e hilos de foro', () => {
+  const ficha = (overrides: Record<string, unknown>) =>
+    newPost('ficha', ESP, 'juegos', { ...published, review: { ...FICHA, ...overrides } })
+
+  it('una ficha válida se publica; con datos raros, no', async () => {
+    await assertSucceeds(setDoc(doc(memberEsp(), 'posts/ficha'), ficha({})))
+    await assertSucceeds(
+      setDoc(doc(memberEsp(), 'posts/ficha2'), {
+        ...ficha({ rating: 1, relatedSlug: 'mi-post' }),
+        slug: 'ficha2',
+      }),
+    )
+    await assertFails(setDoc(doc(memberEsp(), 'posts/ficha'), ficha({ rating: 11 })))
+    await assertFails(setDoc(doc(memberEsp(), 'posts/ficha'), ficha({ rating: 0 })))
+    await assertFails(setDoc(doc(memberEsp(), 'posts/ficha'), ficha({ rating: 7.5 })))
+    await assertFails(setDoc(doc(memberEsp(), 'posts/ficha'), ficha({ progress: 'viendo' })))
+    await assertFails(setDoc(doc(memberEsp(), 'posts/ficha'), ficha({ platform: 'x'.repeat(61) })))
+    await assertFails(setDoc(doc(memberEsp(), 'posts/ficha'), ficha({ extra: true })))
+  })
+
+  it('una ficha necesita sus datos; un post normal no lleva ficha', async () => {
+    await assertFails(
+      setDoc(
+        doc(memberEsp(), 'posts/ficha'),
+        newPost('ficha', ESP, 'juegos', { ...published, review: null }),
+      ),
+    )
+    await assertFails(
+      setDoc(doc(admin(), 'posts/x'), newPost('x', ADMIN, 'anime', { review: FICHA })),
+    )
+  })
+
+  it('un miembro no puede abrir un hilo ya fijado o cerrado', async () => {
+    await assertFails(
+      setDoc(
+        doc(member(), 'posts/h'),
+        newPost('h', MEMBER, 'foro', { ...published, pinned: true }),
+      ),
+    )
+    await assertFails(
+      setDoc(
+        doc(member(), 'posts/h'),
+        newPost('h', MEMBER, 'foro', { ...published, closed: true }),
+      ),
+    )
+  })
+
+  it('solo el admin fija o cierra hilos', async () => {
+    await assertSucceeds(
+      updateDoc(doc(admin(), 'posts/hilo-cerrado'), {
+        pinned: true,
+        closed: false,
+        updatedAt: serverTimestamp(),
+      }),
+    )
+    await assertFails(
+      updateDoc(doc(member(), 'posts/hilo-cerrado'), {
+        closed: false,
+        updatedAt: serverTimestamp(),
+      }),
+    )
+  })
+
+  it('en un hilo cerrado no responde nadie salvo el admin', async () => {
+    const respuestas = (db: Db) => collection(db, 'posts', 'hilo-cerrado', 'comments')
+    await assertSucceeds(getDocs(respuestas(member())))
+    await assertFails(setDoc(doc(respuestas(member())), comment(MEMBER)))
+    await assertFails(setDoc(doc(respuestas(memberEsp())), comment(ESP)))
+    await assertSucceeds(setDoc(doc(respuestas(admin())), comment(ADMIN)))
   })
 })
 
