@@ -2,13 +2,14 @@ import { createBrowserRouter } from 'react-router'
 import { RootLayout } from './RootLayout'
 import { PortfolioPage } from '@/features/portfolio/pages/PortfolioPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import { RouteErrorPage } from '@/pages/RouteErrorPage'
 import { RequireRole } from '@/features/auth/components/RequireRole'
 
 export const routes = [
   {
     path: '/',
     element: <RootLayout />,
-    errorElement: <NotFoundPage />,
+    errorElement: <RouteErrorPage />,
     children: [
       { index: true, element: <PortfolioPage /> },
       {
