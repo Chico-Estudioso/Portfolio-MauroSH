@@ -18,6 +18,7 @@ export const LIMITS = {
   tags: 10,
   comment: 2000,
   categoryName: 50,
+  platform: 60,
   coverBytes: 5 * 1024 * 1024,
 } as const
 
@@ -63,6 +64,26 @@ export const KIND_FOR_TYPE: Record<CategoryType, PostKind> = {
   foro: 'thread',
 }
 
+/** Ficha de reseña (estanterías) */
+export const PROGRESS = ['jugando', 'terminado', 'pendiente', 'abandonado'] as const
+export type Progress = (typeof PROGRESS)[number]
+export const PROGRESS_LABEL: Record<Progress, string> = {
+  jugando: 'En marcha',
+  terminado: 'Terminado',
+  pendiente: 'Pendiente',
+  abandonado: 'Abandonado',
+}
+
+export interface ReviewInfo {
+  /** Nota de 1 a 10 */
+  rating: number
+  progress: Progress
+  /** Plataforma, temporada… */
+  platform: string
+  /** Post largo relacionado (opinión), si lo hay */
+  relatedSlug: string | null
+}
+
 export interface Category {
   id: string
   name: string
@@ -91,6 +112,11 @@ export interface Post {
   kind: PostKind
   /** Copiado de la categoría: solo lo ven los VIP */
   vipOnly: boolean
+  /** Solo en fichas de estantería */
+  review: ReviewInfo | null
+  /** Hilos: fijado arriba / cerrado a respuestas (solo el admin los cambia) */
+  pinned: boolean
+  closed: boolean
   createdAt: Date | null
   updatedAt: Date | null
   publishedAt: Date | null
@@ -99,7 +125,15 @@ export interface Post {
 /** Lo que se edita en el formulario (el resto lo pone la capa de datos) */
 export type PostInput = Pick<
   Post,
-  'title' | 'slug' | 'content' | 'excerpt' | 'categoryId' | 'tags' | 'coverUrl' | 'status'
+  | 'title'
+  | 'slug'
+  | 'content'
+  | 'excerpt'
+  | 'categoryId'
+  | 'tags'
+  | 'coverUrl'
+  | 'status'
+  | 'review'
 >
 
 export interface Comment {

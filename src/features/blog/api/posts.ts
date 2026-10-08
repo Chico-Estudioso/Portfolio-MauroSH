@@ -75,6 +75,9 @@ export async function createPost(
     ...input,
     kind: KIND_FOR_TYPE[category.type],
     vipOnly: category.audience === 'vip',
+    review: category.type === 'estanteria' ? input.review : null,
+    pinned: false,
+    closed: false,
     authorId: author.uid,
     authorName: author.name,
     createdAt: serverTimestamp(),
@@ -95,6 +98,7 @@ export async function updatePost(
     ...fields,
     kind: KIND_FOR_TYPE[category.type],
     vipOnly: category.audience === 'vip',
+    review: category.type === 'estanteria' ? input.review : null,
     updatedAt: serverTimestamp(),
     ...(becomesPublished ? { publishedAt: serverTimestamp() } : {}),
   })
@@ -109,4 +113,12 @@ export async function deletePost(slug: string): Promise<void> {
   })
   await batch.commit()
   await deleteDoc(doc(db, 'posts', slug))
+}
+
+/** Solo admin: fijar un hilo arriba o cerrarlo a nuevas respuestas */
+export async function setThreadFlags(
+  slug: string,
+  flags: Partial<Pick<Post, 'pinned' | 'closed'>>,
+): Promise<void> {
+  await updateDoc(doc(db, 'posts', slug), { ...flags, updatedAt: serverTimestamp() })
 }
