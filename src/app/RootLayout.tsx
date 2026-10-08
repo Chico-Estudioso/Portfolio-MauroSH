@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router'
 import { useAuth } from '@/features/auth/useAuth'
 import { useCtrlWatcher } from '@/features/minigame/useCtrlWatcher'
 import { SiteHeader } from '@/shared/components/SiteHeader'
+import { QuietBoundary } from '@/shared/errors/QuietBoundary'
 
 // Nombre neutro a propósito: es lo único que se ve del puzzle en el bundle principal
 const Efectos = lazy(() => import('@/features/minigame/Efectos'))
@@ -22,9 +23,12 @@ export function RootLayout() {
         <Outlet />
       </main>
       {puzzle && (
-        <Suspense fallback={null}>
-          <Efectos />
-        </Suspense>
+        // Si el puzzle no carga o falla en este navegador, se apaga sin romper la página
+        <QuietBoundary>
+          <Suspense fallback={null}>
+            <Efectos />
+          </Suspense>
+        </QuietBoundary>
       )}
     </>
   )

@@ -5,6 +5,9 @@ import { App } from '@/app/App'
 import '@fontsource/bangers/latin-400.css'
 import '@fontsource-variable/inter/standard.css'
 import '@/styles/global.css'
+import { reloadOnStaleChunk } from '@/shared/errors/reloadOnStaleChunk'
+
+reloadOnStaleChunk()
 
 const rootElement = document.getElementById('root')
 if (!rootElement) throw new Error('No se encontró el elemento #root')
