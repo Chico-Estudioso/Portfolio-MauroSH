@@ -5,6 +5,7 @@ import {
 } from '@firebase/rules-unit-testing'
 import {
   collection,
+  collectionGroup,
   deleteDoc,
   doc,
   getDoc,
@@ -674,5 +675,35 @@ describe('perfiles y cuentas', () => {
     await assertSucceeds(getDocs(collection(vipFlag(), 'postStats')))
     await assertFails(setDoc(doc(admin(), 'postStats/publicado'), { comments: 100 }))
     await assertFails(setDoc(doc(member(), 'postStats/publicado'), { comments: 100 }))
+  })
+})
+
+describe('panel del blog (6d)', () => {
+  beforeEach(async () => {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore()
+      await setDoc(doc(db, `profiles/${OTHER}`), { displayName: 'Otro', avatar: 'joker', bio: '' })
+      await setDoc(doc(db, `posts/publicado/reactions/${OTHER}`), {
+        uid: OTHER,
+        target: 'post',
+        chip: '🔥',
+        createdAt: EPOCH,
+      })
+    })
+  })
+
+  it('solo el admin da medallas especiales, y solo toca ese campo', async () => {
+    await assertSucceeds(updateDoc(doc(admin(), `profiles/${OTHER}`), { medals: ['leyenda'] }))
+    await assertSucceeds(setDoc(doc(admin(), `profiles/${MEMBER}`), { medals: ['cazabugs'] }))
+    await assertFails(updateDoc(doc(admin(), `profiles/${OTHER}`), { medals: 'leyenda' }))
+    await assertFails(
+      updateDoc(doc(admin(), `profiles/${OTHER}`), { medals: [], displayName: 'X' }),
+    )
+    await assertFails(updateDoc(doc(member(OTHER), `profiles/${OTHER}`), { medals: ['leyenda'] }))
+  })
+
+  it('el admin lista todas las reacciones; un miembro no', async () => {
+    await assertSucceeds(getDocs(collectionGroup(admin(), 'reactions')))
+    await assertFails(getDocs(collectionGroup(member(), 'reactions')))
   })
 })

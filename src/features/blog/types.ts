@@ -196,6 +196,8 @@ export interface Profile {
   /** Respuestas de otros en su hilo más animado */
   bestThread: number
   stats: Stats
+  /** Medallas especiales dadas a mano por el admin (ids) */
+  medals: string[]
 }
 
 /** Cuentas de un post (comentarios, fichas al post, último movimiento) */

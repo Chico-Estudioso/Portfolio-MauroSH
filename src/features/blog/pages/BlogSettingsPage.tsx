@@ -1,4 +1,5 @@
 import { useCallback, useId, useState, type SubmitEvent } from 'react'
+import { useSearchParams } from 'react-router'
 import { useAsync } from '@/shared/hooks/useAsync'
 import { deleteCategory, listCategories, saveCategory } from '../api/categories'
 import {
@@ -15,6 +16,11 @@ import {
   type Category,
 } from '../types'
 import { slugify } from '../utils/slugify'
+import { MedalsTab } from '../components/panel/MedalsTab'
+import { MembersTab } from '../components/panel/MembersTab'
+import { ModerationTab } from '../components/panel/ModerationTab'
+import { PendingTab } from '../components/panel/PendingTab'
+import { Tabs } from '../components/panel/Tabs'
 
 type CategoryFields = Omit<Category, 'id'>
 
@@ -33,8 +39,45 @@ function withoutId({ id: _id, ...fields }: Category): CategoryFields {
   return fields
 }
 
-/** Solo admin (la ruta está protegida y las reglas lo exigen) */
+const TABS = [
+  { id: 'categorias', label: 'Categorías' },
+  { id: 'pendientes', label: 'Pendientes' },
+  { id: 'miembros', label: 'Miembros' },
+  { id: 'moderacion', label: 'Moderación' },
+  { id: 'medallas', label: 'Medallas' },
+] as const
+type TabId = (typeof TABS)[number]['id']
+
+const isTab = (value: string | null): value is TabId => TABS.some((t) => t.id === value)
+
+/** Panel del blog. Solo admin (la ruta está protegida y las reglas lo exigen). */
 export function BlogSettingsPage() {
+  const [params, setParams] = useSearchParams()
+  const param = params.get('pestana')
+  const tab: TabId = isTab(param) ? param : 'categorias'
+
+  return (
+    <section className="settings" aria-labelledby="settings-title">
+      <h1 id="settings-title">Panel del blog</h1>
+      <Tabs
+        label="Secciones del panel"
+        tabs={TABS}
+        selected={tab}
+        onSelect={(id) => {
+          setParams(id === 'categorias' ? {} : { pestana: id }, { replace: true })
+        }}
+      >
+        {tab === 'categorias' && <CategoriesTab />}
+        {tab === 'pendientes' && <PendingTab />}
+        {tab === 'miembros' && <MembersTab />}
+        {tab === 'moderacion' && <ModerationTab />}
+        {tab === 'medallas' && <MedalsTab />}
+      </Tabs>
+    </section>
+  )
+}
+
+function CategoriesTab() {
   // El admin ve todas, también las VIP
   const load = useCallback(() => listCategories(true), [])
   const data = useAsync(load)
@@ -72,9 +115,7 @@ export function BlogSettingsPage() {
   const categories = data.data
 
   return (
-    <section className="settings" aria-labelledby="settings-title">
-      <h1 id="settings-title">Ajustes del blog</h1>
-
+    <>
       <div className="card settings__block">
         <h2>Categorías</h2>
         <p className="field__help">
@@ -140,7 +181,7 @@ export function BlogSettingsPage() {
           {error}
         </p>
       )}
-    </section>
+    </>
   )
 }
 

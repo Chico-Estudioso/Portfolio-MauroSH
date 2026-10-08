@@ -70,6 +70,8 @@ export interface Medal {
   /** Palo o icono de la carta */
   icon: string
   earned: (profile: Profile) => boolean
+  /** Especial: solo la da el admin a mano y no se ve hasta tenerla */
+  special?: boolean
 }
 
 /** Medallas en forma de carta (lista editable aquí) */
@@ -132,6 +134,31 @@ export const MEDALS: readonly Medal[] = [
   },
 ]
 
+/** Medallas especiales que da el admin a mano (lista editable aquí; ids de ≤ 40 caracteres) */
+export const SPECIAL_MEDALS: readonly Medal[] = (
+  [
+    ['leyenda', 'Leyenda de la mesa', 'Por ser historia viva del blog.', '👑'],
+    ['cazabugs', 'Cazabugs', 'Encontró un fallo en la web y avisó.', '🐛'],
+    ['artista', 'Artista del pixel', 'Por un dibujo, un fanart o algo creativo.', '🎨'],
+    ['campeon', 'Campeón del torneo', 'Ganó una partida o reto del blog.', '🏆'],
+    ['amigo', 'Amigo de la casa', 'Por estar siempre ahí.', '🍕'],
+  ] as const
+).map(([id, name, description, icon]) => ({
+  id,
+  name,
+  description,
+  icon,
+  special: true,
+  earned: (p: Profile) => p.medals.includes(id),
+}))
+
+const ALL_MEDALS = [...MEDALS, ...SPECIAL_MEDALS]
+
 export function earnedMedals(profile: Profile): Medal[] {
-  return MEDALS.filter((m) => m.earned(profile))
+  return ALL_MEDALS.filter((m) => m.earned(profile))
+}
+
+/** Las que se enseñan en un perfil: todas las normales y las especiales que tenga */
+export function medalsToShow(profile: Profile): Medal[] {
+  return [...SPECIAL_MEDALS.filter((m) => m.earned(profile)), ...MEDALS]
 }
