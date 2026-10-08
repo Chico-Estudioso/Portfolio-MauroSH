@@ -254,6 +254,11 @@ service cloud.firestore {
       allow read: if isAdmin();
     }
 
+    // Moderación: el admin lista todas las reacciones (collectionGroup)
+    match /{path=**}/reactions/{reactionId} {
+      allow read: if isAdmin();
+    }
+
     // ---------------------------------------------------------------- Blog secreto
     //
     // Cada categoría decide (categories/{id}):
@@ -513,6 +518,14 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['avatar', 'bio', 'updatedAt'])
         && validProfileEdit(request.resource.data);
+
+      // Medallas especiales dadas a mano por el admin (lista de ids). Solo ese campo.
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['medals'])
+        && isStrList(request.resource.data.medals, 30, 40);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['medals'])
+        && isStrList(request.resource.data.medals, 30, 40);
 
       allow delete: if isAdmin();
     }
