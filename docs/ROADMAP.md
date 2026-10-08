@@ -122,7 +122,7 @@ Lo que necesita una acción tuya (se revisa en cada fase):
 - `npm run migrate:members` para dar de alta como aprobadas cuentas antiguas (en producción no
   hacía falta: solo existe la del admin).
 
-## Fase 6 — Foro friki (en curso)
+## Fase 6 — Foro friki ✅
 
 ### 6a. Categorías con tipo y permisos ✅ (`fase-6a-categorias`)
 
@@ -183,10 +183,30 @@ Lo que necesita una acción tuya (se revisa en cada fase):
   - otro reacciona, quita y cambia fichas;
   - las cuentas cuadran (1 comentario y 1 ficha recibida).
 
-### Lo que falta de la fase 6
+### 6d. Panel del blog ✅ (`fase-6d-panel`)
 
-- **6d:** panel del blog con pestañas (Categorías, Pendientes, Miembros, Moderación y
-  Medallas a mano).
+`/secreto/ajustes` pasa a ser el **Panel del blog**, con pestañas accesibles (flechas, Inicio y
+Fin). La pestaña va en la URL (`?pestana=`).
+
+- **Categorías:** lo de antes (tipo, audiencia, quién publica o comenta y revisión).
+- **Pendientes:** propuestas de los miembros con previsualización. Se pueden aprobar y publicar,
+  editar antes o rechazar.
+- **Miembros:** aprobar, banear y VIP, más el nivel y la actividad de cada uno.
+- **Moderación:**
+  - comentarios recientes;
+  - fijar, cerrar o reabrir hilos;
+  - quitar reacciones (regla `collectionGroup` solo para el admin).
+- **Medallas:** las especiales se dan y se quitan a mano y nadie las ve hasta tenerlas.
+  - Son 👑 Leyenda de la mesa, 🐛 Cazabugs, 🎨 Artista del pixel, 🏆 Campeón del torneo y
+    🍕 Amigo de la casa.
+  - La lista se edita en `utils/levels.ts`.
+  - Las reglas solo dejan al admin tocar `profiles/{uid}.medals`.
+- E2E con los emuladores, incluido el de Functions:
+  - un hilo con revisión se aprueba y cuenta en las stats;
+  - una medalla especial avisa en vivo al miembro;
+  - quitar una reacción se ve al momento.
+
+**Fase 6 completa.**
 
 ## Fase 6 — Admin ✅ (`fase-2-portfolio`)
 
