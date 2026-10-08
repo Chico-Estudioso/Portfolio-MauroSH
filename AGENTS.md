@@ -26,7 +26,7 @@ React + Vite + TypeScript, React Router, Firebase (Auth, Firestore, Hosting), Fi
 - npm run set-admin -- <email> [--role admin|memberEsp|member] [--revoke] [--emulator] -> rol vía Admin SDK (solo local)
 - npm run migrate:media -- [--dry-run] -> pasa los archivos de Firestore (media) a Storage (cuando haya Blaze)
 - npm run deploy -> build + firebase deploy --only hosting,firestore:rules (manual)
-- npm run deploy:freno / logs:freno -> despliega el freno de gasto (Cloud Function) / ver sus registros
+- npm run deploy:freno / logs:freno -> despliega las Cloud Functions (freno de gasto y cuentas de actividad del blog) / ver los registros del freno
 - Deploy automático: cada push a `main` pasa la CI y despliega (.github/workflows/ci-deploy.yml)
 
 ## Reglas de código

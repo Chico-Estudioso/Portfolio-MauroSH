@@ -120,3 +120,8 @@ desplegar. Sin ese archivo el freno **nace armado**.
   imágenes se comprimen a ~10-200 KB para eso.
 - **Reglas abiertas**: las reglas cierran todo lo no contemplado; mantenerlo así.
 - **Imágenes de la función** en Artifact Registry: hay limpieza automática a 1 día.
+- **Funciones de actividad** (`contarPublicacion`, `contarComentario`, `contarReaccion` y
+  `reflejarMiembro`): cada post, comentario o reacción las dispara una vez, con unas pocas
+  lecturas y escrituras. Para un blog de amigos son céntimos como mucho, y además están dentro
+  de la cuota gratuita. Tienen `maxInstances: 2` y sin reintentos, así que un error no se repite
+  en bucle.

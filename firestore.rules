@@ -367,15 +367,15 @@ service cloud.firestore {
 
       allow delete: if isAdmin();
 
+      function post() {
+        return get(docPath('posts', postId)).data;
+      }
+
+      function postVisible() {
+        return post().status == 'published' && (post().vipOnly == false || isVip());
+      }
+
       match /comments/{commentId} {
-        function post() {
-          return get(docPath('posts', postId)).data;
-        }
-
-        function postVisible() {
-          return post().status == 'published' && (post().vipOnly == false || isVip());
-        }
-
         allow read: if isAdmin() || (isMember() && postVisible());
 
         allow create: if isMember()
@@ -398,6 +398,36 @@ service cloud.firestore {
         allow update: if false;
         allow delete: if isAdmin() || isOwner(resource.data);
       }
+
+      // Reacciones con fichas: una por persona y por cosa (el post o un comentario), cambiable.
+      // Id = uid (al post) o uid_idDelComentario. Cada uno solo escribe la suya.
+      match /reactions/{reactionId} {
+        allow read: if isAdmin() || (isMember() && postVisible());
+
+        allow create, update: if isMember()
+          && postVisible()
+          && request.resource.data.keys().hasOnly(['uid', 'target', 'chip', 'createdAt'])
+          && request.resource.data.keys().hasAll(['uid', 'target', 'chip', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.chip in ['🃏', '🔥', '💜', '😂', '🤯']
+          && request.resource.data.createdAt == request.time
+          && (
+            (request.resource.data.target == 'post' && reactionId == request.auth.uid)
+            || (request.resource.data.target is string
+                && request.resource.data.target != 'post'
+                && reactionId == request.auth.uid + '_' + request.resource.data.target
+                && exists(/databases/$(database)/documents/posts/$(postId)/comments/$(request.resource.data.target)))
+          );
+
+        allow delete: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      }
+    }
+
+    // Cuentas de cada post (comentarios, reacciones, último movimiento). Solo las escribe la
+    // función `actividad`. Un no VIP debe filtrar sus consultas por vipOnly == false.
+    match /postStats/{postId} {
+      allow read: if isAdmin() || (isMember() && (resource.data.vipOnly == false || isVip()));
+      allow write: if false;
     }
 
     match /categories/{categoryId} {
@@ -454,6 +484,35 @@ service cloud.firestore {
         && request.resource.data.vip is bool
         && request.resource.data.updatedAt == request.time
         && request.resource.data.updatedBy == request.auth.uid;
+
+      allow delete: if isAdmin();
+    }
+
+    // ---------------------------------------------------------------- Perfiles
+
+    // Perfil público dentro del blog (sin correo). Lo ven los miembros aprobados.
+    // Cada uno edita solo su avatar y su bio; nombre, VIP, stats y medallas los pone la
+    // función `actividad` (Admin SDK) o el admin: así los niveles no se pueden trucar.
+    function validProfileEdit(d) {
+      return d.avatar in ['joker', 'pico', 'sombrero', 'rayo', 'ficha', 'bloque', 'corazon', 'espada']
+        && isStr(d.bio, 160)
+        && d.updatedAt == request.time;
+    }
+
+    match /profiles/{uid} {
+      allow read: if isMember();
+
+      allow create: if isMember()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['avatar', 'bio', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['avatar', 'bio', 'updatedAt'])
+        && validProfileEdit(request.resource.data);
+
+      allow update: if isMember()
+        && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['avatar', 'bio', 'updatedAt'])
+        && validProfileEdit(request.resource.data);
 
       allow delete: if isAdmin();
     }

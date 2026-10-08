@@ -147,11 +147,46 @@ Lo que necesita una acción tuya (se revisa en cada fase):
   - el admin puede fijarlos y cerrarlos, y en un hilo cerrado solo responde el admin;
   - las reglas impiden a un miembro abrir un hilo ya fijado o cerrado.
 
+### 6c. Dopamina ✅ (`fase-6c-dopamina`)
+
+- **Reacciones con fichas** (🃏 🔥 💜 😂 🤯) al post y a cada comentario:
+  - una por persona y por cosa; pulsar la tuya otra vez la quita;
+  - se guardan en `posts/{id}/reactions/{uid o uid_comentario}`, y las reglas solo dejan
+    escribir la propia.
+- **Cuentas que no se pueden trucar:** cuatro Cloud Functions (`contarPublicacion`,
+  `contarComentario`, `contarReaccion` y `reflejarMiembro`, en `functions/src/actividad.ts`)
+  suman en `profiles/{uid}.stats` y `postStats/{id}`. Ningún cliente puede escribir ahí.
+- **Niveles con nombres de póker:** de Carta suelta a Joker.
+  - Los puntos y los umbrales se editan en `src/features/blog/utils/levels.ts`.
+  - Puntos: post o ficha 10, hilo 8, comentario 3, ficha recibida 2 y ficha dada 1.
+  - Reaccionar a lo tuyo no suma fichas recibidas.
+- **Medallas en forma de carta** (lista en el mismo archivo):
+  - primera palabra y primera carta;
+  - coleccionista (10 fichas de reseña);
+  - tertulia (hilo con 20 respuestas de otros);
+  - montaña de fichas (50 recibidas) y manos generosas (100 dadas);
+  - mesa VIP;
+  - de la primera partida (entrar en 2026).
+- **Perfiles** en `/secreto/miembro/:uid`:
+  - carta con avatar pixel (8 propios), bio, nivel con barra, jugadas, medallas y lo publicado;
+  - cada uno edita solo su avatar y su bio;
+  - el correo sigue privado en `members`.
+  - Los nombres de autor en posts, comentarios y foro enlazan al perfil.
+- **Premios:**
+  - confeti de fichas al publicar, comentar y subir de nivel;
+  - aviso con destello al ganar una medalla;
+  - contadores que suben;
+  - todo se desactiva con `prefers-reduced-motion`.
+- En el foro, cada hilo muestra su nº de respuestas y su último movimiento.
+- E2E con los emuladores, incluido el de Functions:
+  - un miembro responde y gana la medalla «Primera palabra», con aviso y confeti;
+  - otro reacciona, quita y cambia fichas;
+  - las cuentas cuadran (1 comentario y 1 ficha recibida).
+
 ### Lo que falta de la fase 6
 
-- Estanterías (reseñas de juegos, opiniones…), más categorías, permisos por categoría para
-  VIP, panel admin del blog más completo y más estética «dopamina». Se diseña con Mauro antes
-  de empezar.
+- **6d:** panel del blog con pestañas (Categorías, Pendientes, Miembros, Moderación y
+  Medallas a mano).
 
 ## Fase 6 — Admin ✅ (`fase-2-portfolio`)
 

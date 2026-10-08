@@ -19,6 +19,7 @@ export const LIMITS = {
   comment: 2000,
   categoryName: 50,
   platform: 60,
+  bio: 160,
   coverBytes: 5 * 1024 * 1024,
 } as const
 
@@ -142,4 +143,64 @@ export interface Comment {
   authorName: string
   content: string
   createdAt: Date | null
+}
+
+/** Fichas de reacción: una por persona y por cosa, cambiable */
+export const CHIPS = ['🃏', '🔥', '💜', '😂', '🤯'] as const
+export type Chip = (typeof CHIPS)[number]
+export const CHIP_LABEL: Record<Chip, string> = {
+  '🃏': 'Comodín',
+  '🔥': 'Fuego',
+  '💜': 'Me encanta',
+  '😂': 'Me parto',
+  '🤯': 'Me explota la cabeza',
+}
+
+export interface Reaction {
+  uid: string
+  /** 'post' o el id del comentario */
+  target: string
+  chip: Chip
+}
+
+/** Avatares pixel propios para el perfil (deben coincidir con firestore.rules) */
+export const AVATAR_IDS = [
+  'joker',
+  'pico',
+  'sombrero',
+  'rayo',
+  'ficha',
+  'bloque',
+  'corazon',
+  'espada',
+] as const
+export type AvatarId = (typeof AVATAR_IDS)[number]
+
+/** Cuentas de actividad: solo las escribe la Cloud Function (no se pueden trucar) */
+export interface Stats {
+  posts: number
+  reviews: number
+  threads: number
+  comments: number
+  reactionsGiven: number
+  reactionsReceived: number
+}
+
+export interface Profile {
+  uid: string
+  displayName: string
+  avatar: AvatarId
+  bio: string
+  vip: boolean
+  joinedAt: Date | null
+  /** Respuestas de otros en su hilo más animado */
+  bestThread: number
+  stats: Stats
+}
+
+/** Cuentas de un post (comentarios, fichas al post, último movimiento) */
+export interface PostStats {
+  comments: number
+  reactions: number
+  lastActivity: Date | null
 }

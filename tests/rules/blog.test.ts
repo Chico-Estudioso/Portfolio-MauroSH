@@ -561,3 +561,118 @@ describe('settings', () => {
     await assertFails(getDoc(doc(member(), 'settings/blog')))
   })
 })
+
+describe('reacciones con fichas', () => {
+  const reaction = (uid: string, target = 'post', chip = '🔥') => ({
+    uid,
+    target,
+    chip,
+    createdAt: serverTimestamp(),
+  })
+  const ref = (db: Db, id: string, post = 'publicado') => doc(db, 'posts', post, 'reactions', id)
+
+  it('un miembro reacciona al post y a un comentario, y cambia de ficha', async () => {
+    await assertSucceeds(setDoc(ref(member(), MEMBER), reaction(MEMBER)))
+    await assertSucceeds(setDoc(ref(member(), MEMBER), reaction(MEMBER, 'post', '💜')))
+    await assertSucceeds(
+      setDoc(ref(member(), `${MEMBER}_c-otro`), reaction(MEMBER, 'c-otro', '😂')),
+    )
+    await assertSucceeds(getDocs(collection(member(OTHER), 'posts', 'publicado', 'reactions')))
+  })
+
+  it('solo la suya: ni a nombre de otro ni con un id que no le toca', async () => {
+    await assertFails(setDoc(ref(member(), OTHER), reaction(OTHER)))
+    await assertFails(setDoc(ref(member(), OTHER), reaction(MEMBER)))
+    await assertFails(setDoc(ref(member(), `${MEMBER}_c-otro`), reaction(MEMBER, 'post')))
+    await assertFails(setDoc(ref(member(), `${MEMBER}_c-otro`), reaction(MEMBER, 'c-member')))
+  })
+
+  it('fichas válidas, comentario existente y nada de campos extra', async () => {
+    await assertFails(setDoc(ref(member(), MEMBER), reaction(MEMBER, 'post', '💩')))
+    await assertFails(setDoc(ref(member(), `${MEMBER}_nada`), reaction(MEMBER, 'nada')))
+    await assertFails(setDoc(ref(member(), MEMBER), { ...reaction(MEMBER), puntos: 99 }))
+    await assertFails(setDoc(ref(member(), MEMBER), { ...reaction(MEMBER), createdAt: EPOCH }))
+  })
+
+  it('sin sesión, pendiente, en un borrador o en lo VIP siendo no VIP, no', async () => {
+    await assertFails(setDoc(ref(anon(), 'x'), reaction('x')))
+    await assertFails(setDoc(ref(member(PENDING), PENDING), reaction(PENDING)))
+    await assertFails(setDoc(ref(member(), MEMBER, 'borrador'), reaction(MEMBER)))
+    await assertFails(setDoc(ref(member(), MEMBER, 'secreto'), reaction(MEMBER)))
+    await assertFails(getDocs(collection(member(), 'posts', 'secreto', 'reactions')))
+    await assertSucceeds(setDoc(ref(memberEsp(), ESP, 'secreto'), reaction(ESP)))
+  })
+
+  it('cada uno quita la suya; el admin cualquiera', async () => {
+    await assertSucceeds(setDoc(ref(member(), MEMBER), reaction(MEMBER)))
+    await assertFails(deleteDoc(ref(member(OTHER), MEMBER)))
+    await assertSucceeds(deleteDoc(ref(member(), MEMBER)))
+    await assertSucceeds(setDoc(ref(member(OTHER), OTHER), reaction(OTHER)))
+    await assertSucceeds(deleteDoc(ref(admin(), OTHER)))
+  })
+})
+
+describe('perfiles y cuentas', () => {
+  const edit = (overrides: Record<string, unknown> = {}) => ({
+    avatar: 'pico',
+    bio: 'Me gusta el Minecraft',
+    updatedAt: serverTimestamp(),
+    ...overrides,
+  })
+
+  beforeEach(async () => {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore()
+      await setDoc(doc(db, `profiles/${OTHER}`), {
+        displayName: 'Otro',
+        avatar: 'joker',
+        bio: '',
+        vip: false,
+        bestThread: 0,
+        stats: { comments: 3 },
+      })
+      await setDoc(doc(db, 'postStats/publicado'), { vipOnly: false, comments: 2 })
+      await setDoc(doc(db, 'postStats/secreto'), { vipOnly: true, comments: 1 })
+    })
+  })
+
+  it('los miembros aprobados leen perfiles; sin sesión o pendiente, no', async () => {
+    await assertSucceeds(getDoc(doc(member(), `profiles/${OTHER}`)))
+    await assertFails(getDoc(doc(anon(), `profiles/${OTHER}`)))
+    await assertFails(getDoc(doc(member(PENDING), `profiles/${OTHER}`)))
+  })
+
+  it('cada uno crea y edita solo su avatar y su bio', async () => {
+    await assertSucceeds(setDoc(doc(member(), `profiles/${MEMBER}`), edit()))
+    await assertSucceeds(updateDoc(doc(member(OTHER), `profiles/${OTHER}`), edit({ bio: 'Hola' })))
+    await assertFails(setDoc(doc(member(), `profiles/${OTHER}`), edit()))
+    await assertFails(setDoc(doc(member(PENDING), `profiles/${PENDING}`), edit()))
+  })
+
+  it('nadie se pone stats, VIP, nombre ni medallas', async () => {
+    await assertFails(setDoc(doc(member(), `profiles/${MEMBER}`), edit({ stats: { posts: 999 } })))
+    await assertFails(updateDoc(doc(member(OTHER), `profiles/${OTHER}`), { 'stats.comments': 999 }))
+    await assertFails(updateDoc(doc(member(OTHER), `profiles/${OTHER}`), { vip: true }))
+    await assertFails(
+      updateDoc(doc(member(OTHER), `profiles/${OTHER}`), edit({ displayName: 'Mauro' })),
+    )
+    await assertFails(updateDoc(doc(member(OTHER), `profiles/${OTHER}`), { bestThread: 50 }))
+  })
+
+  it('avatar de la lista y bio corta', async () => {
+    await assertFails(setDoc(doc(member(), `profiles/${MEMBER}`), edit({ avatar: 'pikachu' })))
+    await assertFails(setDoc(doc(member(), `profiles/${MEMBER}`), edit({ bio: 'x'.repeat(161) })))
+  })
+
+  it('postStats: se leen según la visibilidad del post y no las escribe nadie', async () => {
+    await assertSucceeds(getDoc(doc(member(), 'postStats/publicado')))
+    await assertFails(getDoc(doc(member(), 'postStats/secreto')))
+    await assertSucceeds(
+      getDocs(query(collection(member(), 'postStats'), where('vipOnly', '==', false))),
+    )
+    await assertFails(getDocs(collection(member(), 'postStats')))
+    await assertSucceeds(getDocs(collection(vipFlag(), 'postStats')))
+    await assertFails(setDoc(doc(admin(), 'postStats/publicado'), { comments: 100 }))
+    await assertFails(setDoc(doc(member(), 'postStats/publicado'), { comments: 100 }))
+  })
+})

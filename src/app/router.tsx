@@ -61,6 +61,12 @@ export const routes = [
             },
           },
           {
+            path: 'miembro/:uid',
+            lazy: async () => ({
+              Component: (await import('@/features/blog/pages/MemberPage')).MemberPage,
+            }),
+          },
+          {
             path: ':slug',
             lazy: async () => ({
               Component: (await import('@/features/blog/pages/PostPage')).PostPage,

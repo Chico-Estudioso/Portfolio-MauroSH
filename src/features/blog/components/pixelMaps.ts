@@ -125,3 +125,75 @@ export const BOLT: PixelMap = [
   '..YY....',
   '.Y......',
 ]
+
+/* ---------- Avatares de perfil (10×10, propios) ---------- */
+
+/** Mini Joker: gorro morado y verde */
+export const AVATAR_JOKER: PixelMap = [
+  '.P......G.',
+  '.PPP..GGG.',
+  '..PPPGGG..',
+  '.NNNNNNNN.',
+  '.NSSSSSSN.',
+  '.SBSSSSBS.',
+  '.SSSRRSSS.',
+  '.SBSSSSBS.',
+  '..SBBBBS..',
+  '...SSSS...',
+]
+
+/** Ficha de póker */
+export const AVATAR_CHIP: PixelMap = [
+  '...PPPP...',
+  '.PPWPPWPP.',
+  '.PPPPPPPP.',
+  'PWPPGGPPWP',
+  'PPPGGGGPPP',
+  'PPPGGGGPPP',
+  'PWPPGGPPWP',
+  '.PPPPPPPP.',
+  '.PPWPPWPP.',
+  '...PPPP...',
+]
+
+/** Bloque de hierba */
+export const AVATAR_BLOCK: PixelMap = [
+  'NNNNNNNNNN',
+  'NGNNGNNNGN',
+  'GGGGGGGGGG',
+  'GpGGpGpGGp',
+  'pppppppppp',
+  'ppBpppppBp',
+  'pppppBpppp',
+  'pBpppppppp',
+  'ppppppBppp',
+  'pppppppppp',
+]
+
+/** Corazón */
+export const AVATAR_HEART: PixelMap = [
+  '..........',
+  '.RRR..RRR.',
+  'RRRRRRRRRR',
+  'RRWRRRRRRR',
+  'RRRRRRRRRR',
+  '.RRRRRRRR.',
+  '..RRRRRR..',
+  '...RRRR...',
+  '....RR....',
+  '..........',
+]
+
+/** Espada pixel */
+export const AVATAR_SWORD: PixelMap = [
+  '........LL',
+  '.......LWL',
+  '......LWL.',
+  '.....LWL..',
+  '....LWL...',
+  '.Y.LWL....',
+  '..YWL.....',
+  '..BY......',
+  '.B..Y.....',
+  'B.........',
+]

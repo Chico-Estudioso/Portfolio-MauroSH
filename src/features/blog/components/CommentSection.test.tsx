@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AuthContextValue } from '@/features/auth/AuthContext'
 import { AuthTestProvider, fakeAuth, fakeUser } from '@/test/authContext'
@@ -24,9 +25,11 @@ vi.mock('../api/comments', () => ({
 
 function renderAs(auth: AuthContextValue) {
   return render(
-    <AuthTestProvider value={auth}>
-      <CommentSection slug="post" />
-    </AuthTestProvider>,
+    <MemoryRouter>
+      <AuthTestProvider value={auth}>
+        <CommentSection slug="post" />
+      </AuthTestProvider>
+    </MemoryRouter>,
   )
 }
 

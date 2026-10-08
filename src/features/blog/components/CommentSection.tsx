@@ -1,8 +1,12 @@
 import { useEffect, useId, useState, type SubmitEvent } from 'react'
+import { Link } from 'react-router'
 import { useAuth } from '@/features/auth/useAuth'
 import { hasRole } from '@/features/auth/roles'
 import { addComment, deleteComment, subscribeComments } from '../api/comments'
+import type { ReactionsState } from '../hooks/useReactions'
 import { LIMITS, type Comment } from '../types'
+import { celebrate } from '../utils/celebrate'
+import { ReactionBar } from './ReactionBar'
 import { formatDate } from '../utils/formatDate'
 import { displayName } from '../utils/displayName'
 
@@ -14,6 +18,8 @@ interface CommentSectionProps {
   closedReason?: string
   /** «Comentarios» o, en un hilo, «Respuestas» */
   title?: string
+  /** Fichas de reacción del post (incluyen las de cada comentario) */
+  reactions?: ReactionsState
 }
 
 export function CommentSection({
@@ -21,6 +27,7 @@ export function CommentSection({
   canComment = true,
   closedReason,
   title = 'Comentarios',
+  reactions,
 }: CommentSectionProps) {
   const { user, role } = useAuth()
   const isAdmin = hasRole(role, 'admin')
@@ -56,6 +63,7 @@ export function CommentSection({
     try {
       await addComment(slug, { uid: user.uid, name: displayName(user) }, text)
       setContent('')
+      celebrate('small')
     } catch {
       setError('No se ha podido publicar el comentario.')
     } finally {
@@ -91,12 +99,23 @@ export function CommentSection({
             return (
               <li key={comment.id} className="comment">
                 <p className="comment__meta">
-                  <strong>{comment.authorName}</strong> ·{' '}
+                  <strong>
+                    <Link to={`/secreto/miembro/${comment.authorId}`}>{comment.authorName}</Link>
+                  </strong>{' '}
+                  ·{' '}
                   <time dateTime={comment.createdAt?.toISOString()}>
                     {formatDate(comment.createdAt)}
                   </time>
                 </p>
                 <p className="comment__content">{comment.content}</p>
+                {reactions && (
+                  <ReactionBar
+                    compact
+                    summary={reactions.summaryFor(comment.id)}
+                    onReact={(chip) => void reactions.react(comment.id, chip)}
+                    label={`el comentario de ${comment.authorName}`}
+                  />
+                )}
                 {canDelete && (
                   <button
                     type="button"

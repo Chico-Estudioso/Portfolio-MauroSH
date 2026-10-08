@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
-import { useHasRole } from '@/features/auth/useAuth'
+import { useAuth, useHasRole } from '@/features/auth/useAuth'
 import { useTheme } from '@/shared/theme/ThemeContext'
 import { JokerCard } from './JokerCard'
 import { JokerSmile } from './JokerSmile'
+import { Logros } from './Logros'
 import { PixelArt } from './PixelArt'
 import { BOLT, PICKAXE, STRAW_HAT } from './pixelMaps'
 import '../blog.css'
@@ -22,6 +23,7 @@ function firstVisitThisSession(): boolean {
 /** Todo /secreto usa el tema "joker": morado chillón y verde, con fondo vivo */
 export function BlogLayout() {
   const isAdmin = useHasRole('admin')
+  const { user } = useAuth()
   const { reapply } = useTheme()
   const [unlocking] = useState(firstVisitThisSession)
 
@@ -63,12 +65,14 @@ export function BlogLayout() {
             <NavLink to="/secreto" end>
               Portada
             </NavLink>
+            {user && <NavLink to={`/secreto/miembro/${user.uid}`}>Mi perfil</NavLink>}
             {isAdmin && <NavLink to="/secreto/editor">Nuevo post</NavLink>}
             {isAdmin && <NavLink to="/secreto/ajustes">Ajustes del blog</NavLink>}
           </nav>
         </div>
       </div>
       <Outlet />
+      <Logros />
     </div>
   )
 }
