@@ -226,10 +226,6 @@
   font-size: var(--font-size-sm);
 }
 
-.link-button--danger {
-  color: var(--color-error);
-}
-
 /* ---------- Página /admin ---------- */
 .admin {
   display: grid;

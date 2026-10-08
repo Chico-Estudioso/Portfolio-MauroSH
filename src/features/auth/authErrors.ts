@@ -15,7 +15,11 @@ const MESSAGES: Record<string, string> = {
   'auth/popup-blocked':
     'El navegador ha bloqueado la ventana de Google. Permite las ventanas emergentes.',
   'auth/account-exists-with-different-credential':
-    'Ya tienes cuenta con ese email usando otro método. Entra con email y contraseña.',
+    'Ya tienes cuenta con ese email usando contraseña. Entra con email y contraseña, y vincula Google desde «Mi cuenta».',
+  'auth/requires-recent-login': 'Por seguridad, cierra sesión, vuelve a entrar y repite el cambio.',
+  'auth/credential-already-in-use': 'Esa cuenta de Google ya pertenece a otro usuario de la web.',
+  'auth/provider-already-linked': 'Ese método ya está vinculado a tu cuenta.',
+  'auth/no-such-provider': 'Ese método no estaba vinculado.',
   'auth/network-request-failed': 'Sin conexión. Revisa tu red.',
 }
 

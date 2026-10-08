@@ -66,7 +66,7 @@ describe('LoginPage', () => {
   it('con sesión muestra la cuenta, el rol y permite salir', async () => {
     const auth = fakeAuth({ user: fakeUser({ email: 'mauro@example.com' }), role: 'admin' })
     renderLogin(auth)
-    expect(screen.getByText('mauro@example.com')).toBeInTheDocument()
+    expect(screen.getByText(/Has entrado como/)).toHaveTextContent('mauro@example.com')
     expect(screen.getByText('Rol: Administrador')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
     expect(auth.signOut).toHaveBeenCalled()
