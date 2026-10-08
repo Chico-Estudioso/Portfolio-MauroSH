@@ -1067,3 +1067,491 @@ html[data-theme='joker'] body {
     transform: none;
   }
 }
+
+/* ---------- Foro: respuestas y último movimiento ---------- */
+.forum-row__counts {
+  display: grid;
+  justify-items: end;
+  gap: var(--space-1);
+  margin: 0 0 0 auto;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+/* ---------- Reacciones con fichas ---------- */
+.post__reactions {
+  margin-block: var(--space-6);
+}
+
+.reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.reaction {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 2.5rem;
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width) dashed var(--color-joker-purple-light);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    transform var(--duration-fast) ease,
+    background-color var(--duration-fast) ease;
+}
+
+.reaction:hover {
+  transform: translateY(-2px) rotate(-3deg);
+}
+
+.reaction:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.reaction[aria-pressed='true'] {
+  border-style: solid;
+  border-color: var(--color-neon);
+  background: var(--color-joker-purple);
+  color: var(--color-joker-lav);
+  box-shadow: 0 0 0 2px var(--color-neon);
+}
+
+.reaction__chip {
+  font-size: var(--font-size-lg);
+  line-height: 1;
+}
+
+.reaction__count {
+  display: inline-block;
+  min-inline-size: 1ch;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  animation: reaction-bump var(--duration-base) ease-out;
+}
+
+/* En los comentarios: solo las fichas usadas, y todas al pasar o enfocar */
+.reactions--compact {
+  margin-block-start: var(--space-2);
+}
+
+.reactions--compact .reaction {
+  min-block-size: 2rem;
+  padding-inline: var(--space-2);
+}
+
+.reactions--compact .reaction[data-empty] {
+  opacity: 0.45;
+}
+
+.reactions--compact:hover .reaction[data-empty],
+.reactions--compact:focus-within .reaction[data-empty] {
+  opacity: 1;
+}
+
+@keyframes reaction-bump {
+  0% {
+    transform: scale(1.8);
+    color: var(--color-neon);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ---------- Confeti de fichas ---------- */
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti__piece {
+  position: absolute;
+  top: -2rem;
+  left: var(--x);
+  font-size: var(--font-size-xl);
+  animation: confetti-fall 2.2s cubic-bezier(0.25, 0.6, 0.4, 1) var(--delay) both;
+}
+
+.confetti__piece:nth-child(4n + 2) {
+  color: var(--color-joker-pink);
+}
+
+.confetti__piece:nth-child(4n + 3) {
+  color: var(--color-joker);
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translate(0, 0) rotate(0);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate(var(--drift), 105vh) rotate(var(--spin));
+    opacity: 0.6;
+  }
+}
+
+/* ---------- Avisos de logros ---------- */
+.toasts {
+  position: fixed;
+  inset-block-end: var(--space-4);
+  inset-inline-end: var(--space-4);
+  z-index: 1001;
+  display: grid;
+  gap: var(--space-2);
+  max-inline-size: min(22rem, calc(100vw - 2 * var(--space-4)));
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-neon);
+  border-radius: var(--radius-md);
+  background: var(--color-joker-plum-2);
+  color: var(--color-joker-lav);
+  box-shadow: var(--shadow-glow);
+  font-weight: 700;
+  animation: toast-in var(--duration-base) ease-out;
+}
+
+.toast--medal {
+  border-color: var(--color-joker-straw);
+  animation:
+    toast-in var(--duration-base) ease-out,
+    medal-flash 1.2s ease-out 2;
+}
+
+.toast__close {
+  margin-inline-start: auto;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: var(--font-size-lg);
+  cursor: pointer;
+}
+
+@keyframes toast-in {
+  from {
+    transform: translateY(1rem) scale(0.9);
+    opacity: 0;
+  }
+}
+
+@keyframes medal-flash {
+  50% {
+    box-shadow:
+      0 0 0 3px var(--color-joker-straw),
+      0 0 32px var(--color-joker-straw);
+  }
+}
+
+/* ---------- Avatares ---------- */
+.avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  padding: var(--space-1);
+  border: var(--border-width) solid var(--color-joker-purple);
+  border-radius: var(--radius-md);
+  background: var(--color-joker-ink);
+}
+
+.avatar .pixel-art {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.avatar--sm {
+  inline-size: 2rem;
+  block-size: 2rem;
+}
+
+.avatar--md {
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+}
+
+.avatar--lg {
+  inline-size: 7rem;
+  block-size: 7rem;
+  padding: var(--space-3);
+  border-width: 4px;
+  box-shadow: var(--shadow-card);
+}
+
+/* ---------- Perfil de miembro ---------- */
+.member {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.member h2 {
+  margin: 0;
+}
+
+.member-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-6);
+  border: 4px solid var(--color-joker-purple);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    135deg,
+    var(--color-joker-plum-2),
+    var(--color-joker-plum) 60%,
+    var(--color-joker-ink)
+  );
+  box-shadow: var(--shadow-card);
+}
+
+.member-card__body {
+  display: grid;
+  flex: 1 1 16rem;
+  gap: var(--space-2);
+}
+
+.member-card__body h1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.member-card__since,
+.member-card__bio {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.member-card__bio {
+  color: var(--color-text);
+  font-style: italic;
+}
+
+.level {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.level p {
+  margin: 0;
+}
+
+.level__name {
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+  color: var(--color-joker);
+}
+
+.level__number {
+  color: var(--color-joker-purple-light);
+  font-size: var(--font-size-md);
+}
+
+.level__bar {
+  overflow: hidden;
+  block-size: 0.75rem;
+  border: var(--border-width) solid var(--color-joker-purple-light);
+  border-radius: var(--radius-pill);
+  background: var(--color-joker-ink);
+}
+
+.level__fill {
+  display: block;
+  block-size: 100%;
+  background: linear-gradient(90deg, var(--color-joker-purple), var(--color-neon));
+  transition: inline-size 0.8s ease-out;
+}
+
+.level__xp {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.level-pill {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-joker-purple);
+  color: var(--color-joker-lav);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+}
+
+.member-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.member-stats__item {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.member-stats__item dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.member-stats__item dd {
+  margin: 0;
+  color: var(--color-joker);
+  font-family: var(--font-display);
+  font-size: var(--font-size-2xl);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Medallas en forma de carta */
+.medals {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.medal {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--space-1);
+  aspect-ratio: 5 / 7;
+  padding: var(--space-3);
+  border: 3px dashed var(--color-joker-purple-light);
+  border-radius: var(--radius-md);
+  background: var(--color-joker-ink);
+  color: var(--color-text-muted);
+  text-align: center;
+  opacity: 0.6;
+  filter: grayscale(1);
+}
+
+.medal.is-earned {
+  border-style: solid;
+  border-color: var(--color-joker-straw);
+  background: linear-gradient(160deg, var(--color-joker-purple), var(--color-joker-plum-2));
+  color: var(--color-joker-lav);
+  box-shadow: 0 0 18px var(--color-joker-straw);
+  opacity: 1;
+  filter: none;
+}
+
+.medal__icon {
+  font-size: var(--font-size-3xl);
+}
+
+.medal__name {
+  font-weight: 700;
+}
+
+.medal__desc {
+  font-size: var(--font-size-xs);
+}
+
+.member-posts {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.member-posts__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.member-posts__item time {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.profile-form summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.profile-form form {
+  display: grid;
+  gap: var(--space-4);
+  margin-block-start: var(--space-4);
+}
+
+.avatar-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.avatar-picker legend {
+  margin-block-end: var(--space-2);
+  font-weight: 700;
+}
+
+.avatar-picker__option {
+  position: relative;
+  cursor: pointer;
+}
+
+.avatar-picker__option input[type='radio'] {
+  position: absolute;
+  opacity: 0;
+}
+
+.avatar-picker__option input:checked + .avatar {
+  border-color: var(--color-neon);
+  box-shadow: 0 0 0 3px var(--color-neon);
+}
+
+.avatar-picker__option input:focus-visible + .avatar {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti,
+  .reaction__count,
+  .toast,
+  .toast--medal {
+    animation: none;
+  }
+
+  .reaction:hover {
+    transform: none;
+  }
+
+  .level__fill {
+    transition: none;
+  }
+}

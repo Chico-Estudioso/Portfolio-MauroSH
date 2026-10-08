@@ -4,12 +4,13 @@ import { useAuth } from '@/features/auth/useAuth'
 import { useAsync } from '@/shared/hooks/useAsync'
 import { listCategories } from '../api/categories'
 import { listPosts } from '../api/posts'
+import { listPostStats } from '../api/profiles'
 import { ForumView } from '../components/ForumView'
 import { PostCard } from '../components/PostCard'
 import { ShelfView } from '../components/ShelfView'
 import { useBlogAccess } from '../hooks/useBlogAccess'
 import { canPostIn } from '../permissions'
-import { POST_STATUSES, STATUS_LABEL, type PostStatus } from '../types'
+import { POST_STATUSES, STATUS_LABEL, type PostStats, type PostStatus } from '../types'
 import { collectTags, filterPosts } from '../utils/filterPosts'
 
 function isStatus(value: string | null): value is PostStatus {
@@ -25,9 +26,12 @@ export function BlogHomePage() {
 
   const load = useCallback(
     () =>
-      Promise.all([listPosts({ all: isAdmin, uid, vip: isVip }), listCategories(isVip)]).then(
-        ([posts, categories]) => ({ posts, categories }),
-      ),
+      Promise.all([
+        listPosts({ all: isAdmin, uid, vip: isVip }),
+        listCategories(isVip),
+        // Las cuentas son un extra: si fallan, el blog se ve igual sin ellas
+        listPostStats(isVip).catch(() => new Map<string, PostStats>()),
+      ]).then(([posts, categories, stats]) => ({ posts, categories, stats })),
     [isAdmin, isVip, uid],
   )
   const data = useAsync(load, `${String(isAdmin)}:${String(isVip)}:${uid ?? ''}`)
@@ -167,7 +171,7 @@ export function BlogHomePage() {
       {selected?.type === 'estanteria' ? (
         <ShelfView posts={view.rest} category={selected} />
       ) : selected?.type === 'foro' ? (
-        <ForumView posts={view.rest} category={selected} />
+        <ForumView posts={view.rest} category={selected} stats={data.data.stats} />
       ) : view.total === 0 ? (
         <p className="blog__state">No hay cartas en esta mano. Prueba con otro filtro.</p>
       ) : (

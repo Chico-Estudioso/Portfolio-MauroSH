@@ -19,11 +19,12 @@ import {
   type PostStatus,
   type ReviewInfo,
 } from '../types'
+import { celebrate } from '../utils/celebrate'
 import { displayName } from '../utils/displayName'
 import { parseTags, slugify } from '../utils/slugify'
 
 /** Rutas que no pueden usarse como slug porque chocan con /secreto/editor y /secreto/ajustes */
-const RESERVED_SLUGS = ['editor', 'ajustes']
+const RESERVED_SLUGS = ['editor', 'ajustes', 'miembro']
 
 export function PostEditorPage() {
   const { slug: editingSlug } = useParams()
@@ -224,6 +225,8 @@ function PostForm({ existing, categories, isAdmin, author }: PostFormProps) {
           return
         }
         await createPost(input, author, category)
+        // Carta nueva sobre la mesa: confeti (si se publica ya, a lo grande)
+        celebrate(input.status === 'published' ? 'big' : 'small')
       }
       void navigate(`/secreto/${finalSlug}`)
     } catch {

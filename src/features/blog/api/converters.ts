@@ -1,6 +1,8 @@
 import { Timestamp, type DocumentData } from 'firebase/firestore'
 import {
   AUDIENCES,
+  AVATAR_IDS,
+  CHIPS,
   CATEGORY_TYPES,
   POST_KINDS,
   POST_STATUSES,
@@ -10,6 +12,10 @@ import {
   WHO_POSTS,
   type Category,
   type Comment,
+  type PostStats,
+  type Profile,
+  type Reaction,
+  type Stats,
   type Post,
   type PostStatus,
   type ReviewInfo,
@@ -99,4 +105,48 @@ export function toComment(id: string, data: DocumentData): Comment {
 /** Fecha de referencia de un post para ordenar: publicación o, si no, creación */
 export function postDate(post: Post): number {
   return (post.publishedAt ?? post.createdAt ?? new Date(0)).getTime()
+}
+
+const count = (value: unknown): number =>
+  typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0
+
+export function toReaction(data: DocumentData): Reaction | null {
+  const chip: unknown = data.chip
+  if (typeof data.uid !== 'string' || typeof data.target !== 'string') return null
+  if (typeof chip !== 'string' || !(CHIPS as readonly string[]).includes(chip)) return null
+  return { uid: data.uid, target: data.target, chip: chip as Reaction['chip'] }
+}
+
+function toStats(value: unknown): Stats {
+  const s = typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {}
+  return {
+    posts: count(s.posts),
+    reviews: count(s.reviews),
+    threads: count(s.threads),
+    comments: count(s.comments),
+    reactionsGiven: count(s.reactionsGiven),
+    reactionsReceived: count(s.reactionsReceived),
+  }
+}
+
+export function toProfile(uid: string, data: DocumentData | undefined): Profile {
+  const d = data ?? {}
+  return {
+    uid,
+    displayName: str(d.displayName, 'Miembro'),
+    avatar: oneOf(AVATAR_IDS, d.avatar, 'joker'),
+    bio: str(d.bio),
+    vip: d.vip === true,
+    joinedAt: date(d.joinedAt),
+    bestThread: count(d.bestThread),
+    stats: toStats(d.stats),
+  }
+}
+
+export function toPostStats(data: DocumentData): PostStats {
+  return {
+    comments: count(data.comments),
+    reactions: count(data.reactions),
+    lastActivity: date(data.lastActivity),
+  }
 }

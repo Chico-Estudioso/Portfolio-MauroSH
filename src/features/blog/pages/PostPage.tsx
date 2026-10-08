@@ -6,7 +6,9 @@ import { listCategories } from '../api/categories'
 import { getPost, setThreadFlags } from '../api/posts'
 import { CommentSection } from '../components/CommentSection'
 import { RatingChip } from '../components/RatingChip'
+import { ReactionBar } from '../components/ReactionBar'
 import { useBlogAccess } from '../hooks/useBlogAccess'
+import { useReactions } from '../hooks/useReactions'
 import { canCommentIn } from '../permissions'
 import { Markdown } from '@/shared/components/Markdown'
 import { PROGRESS_LABEL, STATUS_LABEL } from '../types'
@@ -26,6 +28,9 @@ export function PostPage() {
     [slug, isVip],
   )
   const data = useAsync(load, `${slug}:${String(isVip)}`)
+  // Solo hay fichas en lo publicado (las reglas no dejan leerlas en borradores)
+  const published = data.status === 'success' && data.data.post?.status === 'published'
+  const reactions = useReactions(slug, published)
 
   if (data.status === 'loading') {
     return (
@@ -70,7 +75,8 @@ export function PostPage() {
             </Link>
           )}
           {category && ' · '}
-          <time dateTime={date?.toISOString()}>{formatDate(date)}</time> · {post.authorName}
+          <time dateTime={date?.toISOString()}>{formatDate(date)}</time> ·{' '}
+          <Link to={`/secreto/miembro/${post.authorId}`}>{post.authorName}</Link>
         </p>
         {post.tags.length > 0 && (
           <ul className="tag-list" aria-label="Tags">
@@ -124,6 +130,21 @@ export function PostPage() {
       <Markdown>{post.content}</Markdown>
 
       {post.status === 'published' && (
+        <div className="post__reactions">
+          <ReactionBar
+            summary={reactions.summaryFor('post')}
+            onReact={(chip) => void reactions.react('post', chip)}
+            label="este post"
+          />
+          {reactions.error && (
+            <p role="alert" className="form-error">
+              No se han podido guardar o cargar las fichas.
+            </p>
+          )}
+        </div>
+      )}
+
+      {post.status === 'published' && (
         <CommentSection
           slug={post.slug}
           canComment={(!post.closed || isAdmin) && canCommentIn(category, access)}
@@ -135,6 +156,7 @@ export function PostPage() {
                 : 'Los comentarios de esta categoría están cerrados.'
           }
           title={post.kind === 'thread' ? 'Respuestas' : 'Comentarios'}
+          reactions={reactions}
         />
       )}
     </article>
