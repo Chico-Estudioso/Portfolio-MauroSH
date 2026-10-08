@@ -17,7 +17,18 @@ export interface AuthActions {
   signOut: () => Promise<void>
   /** Fuerza a refrescar el token para recoger claims recién asignados */
   refreshClaims: () => Promise<void>
+  /**
+   * Formas de entrar de la cuenta actual. Vincular o desvincular no cambia de cuenta: mismo
+   * uid, así que se conservan rol, aprobación, perfil y todo lo publicado. Devuelven los
+   * métodos que quedan vinculados.
+   */
+  linkPassword: (password: string) => Promise<SignInMethod[]>
+  linkGoogle: () => Promise<SignInMethod[]>
+  unlinkMethod: (method: SignInMethod) => Promise<SignInMethod[]>
 }
+
+/** Ids de proveedor de Firebase que usa la web */
+export type SignInMethod = 'password' | 'google.com'
 
 export type AuthContextValue = AuthState & AuthActions
 

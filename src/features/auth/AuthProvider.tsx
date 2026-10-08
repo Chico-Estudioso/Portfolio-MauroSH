@@ -1,16 +1,29 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
   createUserWithEmailAndPassword,
+  EmailAuthProvider,
+  linkWithCredential,
   onIdTokenChanged,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut as firebaseSignOut,
+  unlink,
+  updatePassword,
   updateProfile,
+  type User,
 } from 'firebase/auth'
+import { FirebaseError } from 'firebase/app'
 import { auth } from '@/lib/firebase'
 import { ensureMember } from './api/members'
 import { AuthContext, type AuthActions, type AuthState } from './AuthContext'
 import { roleFromClaims } from './roles'
+import { signInMethods } from './signInMethods'
+
+function currentUser(): User {
+  const user = auth.currentUser
+  if (!user) throw new Error('Sin sesión')
+  return user
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ loading: true, user: null, role: null })
@@ -62,6 +75,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       async refreshClaims() {
         await auth.currentUser?.getIdToken(true)
+      },
+      async linkPassword(password) {
+        const user = currentUser()
+        if (!user.email) throw new Error('La cuenta no tiene email')
+        try {
+          await linkWithCredential(user, EmailAuthProvider.credential(user.email, password))
+        } catch (err) {
+          // El email ya es el de esta misma cuenta (Firebase solo deja una cuenta por email):
+          // en ese caso se le pone la contraseña directamente, que también vincula el método
+          if (!(err instanceof FirebaseError && err.code === 'auth/email-already-in-use')) throw err
+          await updatePassword(user, password)
+          await user.reload()
+        }
+        return signInMethods(currentUser())
+      },
+      async linkGoogle() {
+        const { GoogleAuthProvider, browserPopupRedirectResolver, linkWithPopup } =
+          await import('./googleSignIn')
+        const provider = new GoogleAuthProvider()
+        provider.setCustomParameters({ prompt: 'select_account' })
+        const { user } = await linkWithPopup(currentUser(), provider, browserPopupRedirectResolver)
+        return signInMethods(user)
+      },
+      async unlinkMethod(method) {
+        const user = currentUser()
+        // Nunca dejar la cuenta sin forma de entrar
+        if (signInMethods(user).length < 2) throw new Error('Debe quedar al menos un método')
+        return signInMethods(await unlink(user, method))
       },
     }),
     [],

@@ -208,6 +208,22 @@ Fin). La pestaña va en la URL (`?pestana=`).
 
 **Fase 6 completa.**
 
+## Cuentas: formas de entrar ✅ (`fase-7-cuentas`)
+
+- En «Mi cuenta», el bloque **Formas de entrar** permite:
+  - vincular Google o añadir una contraseña a la cuenta;
+  - quitar un método, siempre que quede al menos uno.
+- Es siempre la misma cuenta (mismo uid): no se pierde el rol, la aprobación, el perfil ni lo
+  publicado.
+- Si alguien entra con Google con un email que ya tiene contraseña, el aviso le explica que
+  entre con la contraseña y vincule Google desde «Mi cuenta».
+- «He olvidado mi contraseña» ya estaba en el login: Firebase manda el correo.
+- Para añadir la contraseña se intenta `linkWithCredential`. Si Firebase responde que el email
+  ya existe (es el de la propia cuenta), se usa `updatePassword`, que también vincula el método.
+  El emulador siempre responde así.
+- La ventana de Google no se puede probar aquí (la red bloquea `apis.google.com`). El E2E entra
+  con una credencial de Google falsa del emulador.
+
 ## Arte propio ✅ (`fase-8-arte`)
 
 - Nueva pestaña **Arte** en el Panel del blog para sustituir con PNG propios:
