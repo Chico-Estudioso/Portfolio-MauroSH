@@ -134,7 +134,11 @@ export function toProfile(uid: string, data: DocumentData | undefined): Profile 
   return {
     uid,
     displayName: str(d.displayName, 'Miembro'),
-    avatar: oneOf(AVATAR_IDS, d.avatar, 'joker'),
+    // De serie o propio del admin (las reglas validan que exista)
+    avatar:
+      typeof d.avatar === 'string' && /^a-[a-z0-9]{4,30}$/.test(d.avatar)
+        ? d.avatar
+        : oneOf(AVATAR_IDS, d.avatar, 'joker'),
     bio: str(d.bio),
     vip: d.vip === true,
     joinedAt: date(d.joinedAt),

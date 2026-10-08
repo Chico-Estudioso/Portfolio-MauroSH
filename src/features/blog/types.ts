@@ -174,7 +174,10 @@ export const AVATAR_IDS = [
   'corazon',
   'espada',
 ] as const
-export type AvatarId = (typeof AVATAR_IDS)[number]
+/** Avatares de serie */
+export type BuiltinAvatarId = (typeof AVATAR_IDS)[number]
+/** De serie o propio del admin ("a-xxxx") */
+export type AvatarId = string
 
 /** Cuentas de actividad: solo las escribe la Cloud Function (no se pueden trucar) */
 export interface Stats {

@@ -16,6 +16,7 @@ import {
   type Category,
 } from '../types'
 import { slugify } from '../utils/slugify'
+import { ArteTab } from '../components/panel/ArteTab'
 import { MedalsTab } from '../components/panel/MedalsTab'
 import { MembersTab } from '../components/panel/MembersTab'
 import { ModerationTab } from '../components/panel/ModerationTab'
@@ -45,6 +46,7 @@ const TABS = [
   { id: 'miembros', label: 'Miembros' },
   { id: 'moderacion', label: 'Moderación' },
   { id: 'medallas', label: 'Medallas' },
+  { id: 'arte', label: 'Arte' },
 ] as const
 type TabId = (typeof TABS)[number]['id']
 
@@ -72,6 +74,7 @@ export function BlogSettingsPage() {
         {tab === 'miembros' && <MembersTab />}
         {tab === 'moderacion' && <ModerationTab />}
         {tab === 'medallas' && <MedalsTab />}
+        {tab === 'arte' && <ArteTab />}
       </Tabs>
     </section>
   )

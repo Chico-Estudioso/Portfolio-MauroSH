@@ -92,7 +92,9 @@ export function PostEditorPage() {
         <h1>Faltan categorías</h1>
         <p>
           Antes de escribir hay que crear al menos una categoría.{' '}
-          {isAdmin && <Link to="/secreto/ajustes">Ir a ajustes del blog</Link>}
+          {isAdmin && (
+            <Link to="/secreto/ajustes">Crea la primera en el Panel del blog → Categorías</Link>
+          )}
         </p>
       </section>
     )

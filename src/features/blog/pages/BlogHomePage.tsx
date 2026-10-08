@@ -102,6 +102,13 @@ export function BlogHomePage() {
         )}
       </div>
 
+      {isAdmin && categories.length === 0 && (
+        <p className="card blog-home__setup">
+          Aún no hay categorías, así que no se puede publicar nada.{' '}
+          <Link to="/secreto/ajustes">Crea la primera en el Panel del blog</Link>.
+        </p>
+      )}
+
       <div className="blog-filters">
         <div className="chip-row" role="group" aria-label="Filtrar por categoría">
           <button

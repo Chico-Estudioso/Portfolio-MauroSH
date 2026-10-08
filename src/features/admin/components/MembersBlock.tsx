@@ -16,7 +16,9 @@ export function MembersBlock({
   /** Algo más por miembro (en el panel del blog: su nivel y actividad) */
   renderExtra?: (member: Member) => ReactNode
 } = {}) {
-  const { user } = useAuth()
+  const { user, role } = useAuth()
+  // Tu propia cuenta de admin no se aprueba ni se banea: ya lo puede todo
+  const isMe = (m: Member) => role === 'admin' && m.uid === user?.uid
   const [members, setMembers] = useState<Member[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [announcement, setAnnouncement] = useState('')
@@ -47,7 +49,7 @@ export function MembersBlock({
     }
   }
 
-  const pending = members?.filter((m) => m.status === 'pending').length ?? 0
+  const pending = members?.filter((m) => m.status === 'pending' && !isMe(m)).length ?? 0
 
   return (
     <section className="card admin__block members" aria-labelledby="members-title">
@@ -68,7 +70,10 @@ export function MembersBlock({
               <li key={m.uid} className={`members__item members__item--${m.status}`}>
                 <div>
                   <p className="members__name">
-                    {name} <span className="members__status">{MEMBER_STATUS_LABEL[m.status]}</span>
+                    {name}{' '}
+                    <span className="members__status">
+                      {isMe(m) ? 'Tú · Admin' : MEMBER_STATUS_LABEL[m.status]}
+                    </span>
                     {m.vip && <span className="pill">VIP</span>}
                   </p>
                   <p className="members__meta">
@@ -76,41 +81,43 @@ export function MembersBlock({
                   </p>
                   {renderExtra?.(m)}
                 </div>
-                <div className="members__actions">
-                  {m.status !== 'active' && (
-                    <button
-                      type="button"
-                      className="button button--primary"
-                      onClick={() => void change(m, { status: 'active' })}
-                      aria-label={`${m.status === 'banned' ? 'Desbanear' : 'Aprobar'} a ${name}`}
-                    >
-                      {m.status === 'banned' ? 'Desbanear' : 'Aprobar'}
-                    </button>
-                  )}
-                  {m.status !== 'banned' && (
-                    <button
-                      type="button"
-                      className="button button--danger"
-                      onClick={() => {
-                        if (window.confirm(`¿Banear a ${name}? Perderá el acceso al blog.`)) {
-                          void change(m, { status: 'banned' })
-                        }
-                      }}
-                      aria-label={`Banear a ${name}`}
-                    >
-                      Banear
-                    </button>
-                  )}
-                  <label className="switch switch--small">
-                    <input
-                      type="checkbox"
-                      checked={m.vip}
-                      onChange={(e) => void change(m, { vip: e.target.checked })}
-                      aria-label={`VIP: ${name}`}
-                    />
-                    <span aria-hidden="true">VIP</span>
-                  </label>
-                </div>
+                {!isMe(m) && (
+                  <div className="members__actions">
+                    {m.status !== 'active' && (
+                      <button
+                        type="button"
+                        className="button button--primary"
+                        onClick={() => void change(m, { status: 'active' })}
+                        aria-label={`${m.status === 'banned' ? 'Desbanear' : 'Aprobar'} a ${name}`}
+                      >
+                        {m.status === 'banned' ? 'Desbanear' : 'Aprobar'}
+                      </button>
+                    )}
+                    {m.status !== 'banned' && (
+                      <button
+                        type="button"
+                        className="button button--danger"
+                        onClick={() => {
+                          if (window.confirm(`¿Banear a ${name}? Perderá el acceso al blog.`)) {
+                            void change(m, { status: 'banned' })
+                          }
+                        }}
+                        aria-label={`Banear a ${name}`}
+                      >
+                        Banear
+                      </button>
+                    )}
+                    <label className="switch switch--small">
+                      <input
+                        type="checkbox"
+                        checked={m.vip}
+                        onChange={(e) => void change(m, { vip: e.target.checked })}
+                        aria-label={`VIP: ${name}`}
+                      />
+                      <span aria-hidden="true">VIP</span>
+                    </label>
+                  </div>
+                )}
               </li>
             )
           })}

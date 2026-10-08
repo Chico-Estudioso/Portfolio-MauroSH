@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import '@/features/admin/admin.css'
 import { sortMembers, subscribeMembers, type Member } from '@/features/auth/api/members'
+import { useAuth } from '@/features/auth/useAuth'
 import { setSpecialMedals } from '../../api/profiles'
 import { SPECIAL_MEDALS } from '../../utils/levels'
 import { useProfiles } from './useProfiles'
 
 /** Medallas especiales: el admin las da o las quita a mano (la lista está en utils/levels.ts) */
 export function MedalsTab() {
+  const { user } = useAuth()
   const [members, setMembers] = useState<Member[] | null>(null)
   const { profiles } = useProfiles()
   const [error, setError] = useState<string | null>(null)
@@ -16,7 +18,7 @@ export function MedalsTab() {
     () =>
       subscribeMembers(
         (list) => {
-          setMembers(sortMembers(list).filter((m) => m.status === 'active'))
+          setMembers(sortMembers(list))
         },
         () => {
           setError('No se han podido cargar los miembros.')
@@ -24,6 +26,9 @@ export function MedalsTab() {
       ),
     [],
   )
+
+  // Los aprobados, y tú (el admin no necesita aprobación)
+  const eligible = members?.filter((m) => m.status === 'active' || m.uid === user?.uid) ?? null
 
   async function toggle(member: Member, medalId: string, on: boolean) {
     const current = profiles?.get(member.uid)?.medals ?? []
@@ -54,11 +59,11 @@ export function MedalsTab() {
           </li>
         ))}
       </ul>
-      {(members === null || profiles === null) && !error && <p role="status">Cargando…</p>}
-      {members?.length === 0 && <p>Todavía no hay miembros aprobados.</p>}
-      {members && profiles && members.length > 0 && (
+      {(eligible === null || profiles === null) && !error && <p role="status">Cargando…</p>}
+      {eligible?.length === 0 && <p>Todavía no hay miembros aprobados.</p>}
+      {eligible && profiles && eligible.length > 0 && (
         <ul className="medal-grid">
-          {members.map((member) => {
+          {eligible.map((member) => {
             const name = member.displayName || 'Sin nombre'
             const owned = profiles.get(member.uid)?.medals ?? []
             return (
