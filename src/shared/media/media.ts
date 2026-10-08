@@ -22,10 +22,18 @@ import {
 
 const MAX_IMAGE_SIDE = 1200
 
+export interface ImageOptions {
+  /** Lado máximo en píxeles (por defecto 1200) */
+  maxSide?: number
+  /** Pixel art: PNG sin suavizar, para que los bordes sigan nítidos */
+  pixel?: boolean
+}
+
 /** Reduce y recomprime una imagen en el navegador (WebP, o JPEG si no hay soporte) */
-export async function compressImage(file: File): Promise<Blob> {
+export async function compressImage(file: File, options: ImageOptions = {}): Promise<Blob> {
+  const { maxSide = MAX_IMAGE_SIDE, pixel = false } = options
   const bitmap = await createImageBitmap(file)
-  const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(bitmap.width, bitmap.height))
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height))
   const width = Math.round(bitmap.width * scale)
   const height = Math.round(bitmap.height * scale)
   const canvas = document.createElement('canvas')
@@ -33,12 +41,19 @@ export async function compressImage(file: File): Promise<Blob> {
   canvas.height = height
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('No se puede procesar la imagen en este navegador.')
+  ctx.imageSmoothingEnabled = !pixel
   ctx.drawImage(bitmap, 0, 0, width, height)
   bitmap.close()
   const toBlob = (type: string, quality: number) =>
     new Promise<Blob | null>((resolve) => {
       canvas.toBlob(resolve, type, quality)
     })
+  if (pixel) {
+    // PNG sin pérdida: el pixel art con WebP o JPEG se emborrona
+    const png = await toBlob('image/png', 1)
+    if (!png) throw new Error('No se ha podido procesar la imagen.')
+    return png
+  }
   const webp = await toBlob('image/webp', 0.82)
   if (webp?.type === 'image/webp') return webp
   const jpeg = await toBlob('image/jpeg', 0.85)
@@ -50,11 +65,16 @@ export async function compressImage(file: File): Promise<Blob> {
  * Sube una imagen o un PDF a Firestore (colección media, troceado en base64).
  * Devuelve la referencia "media:<id>" para guardar en el campo correspondiente.
  */
-export async function uploadMedia(file: File, kind: 'image' | 'pdf', uid: string): Promise<string> {
+export async function uploadMedia(
+  file: File,
+  kind: 'image' | 'pdf',
+  uid: string,
+  imageOptions?: ImageOptions,
+): Promise<string> {
   const invalid = validateUpload(file, kind)
   if (invalid) throw new Error(invalid)
 
-  const blob = kind === 'image' ? await compressImage(file) : file
+  const blob = kind === 'image' ? await compressImage(file, imageOptions) : file
   if (blob.size > MAX_FILE_BYTES) throw new Error('El archivo es demasiado grande.')
 
   const base64 = bytesToBase64(new Uint8Array(await blob.arrayBuffer()))
@@ -69,10 +89,10 @@ export async function uploadMedia(file: File, kind: 'image' | 'pdf', uid: string
   const dot = file.name.lastIndexOf('.')
   const baseName = dot > 0 ? file.name.slice(0, dot) : file.name
   await setDoc(ref, {
-    name: (kind === 'image' && blob.type === 'image/webp' ? `${baseName}.webp` : file.name).slice(
-      0,
-      200,
-    ),
+    name: (kind === 'image' && blob.type !== file.type
+      ? `${baseName}.${blob.type.split('/')[1] ?? 'img'}`
+      : file.name
+    ).slice(0, 200),
     mime: blob.type || file.type,
     size: blob.size,
     chunks: chunks.length,

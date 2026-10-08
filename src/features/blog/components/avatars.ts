@@ -1,4 +1,4 @@
-import type { AvatarId } from '../types'
+import type { BuiltinAvatarId } from '../types'
 import {
   AVATAR_BLOCK,
   AVATAR_CHIP,
@@ -12,7 +12,7 @@ import {
 } from './pixelMaps'
 
 /** Avatares a elegir en el perfil (los ids deben coincidir con firestore.rules) */
-export const AVATARS: Record<AvatarId, { label: string; map: PixelMap }> = {
+export const AVATARS: Record<BuiltinAvatarId, { label: string; map: PixelMap }> = {
   joker: { label: 'Joker', map: AVATAR_JOKER },
   pico: { label: 'Pico', map: PICKAXE },
   sombrero: { label: 'Sombrero de paja', map: STRAW_HAT },

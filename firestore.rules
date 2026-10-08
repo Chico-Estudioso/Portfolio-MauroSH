@@ -218,6 +218,25 @@ service cloud.firestore {
         && hasValidMeta(request.resource.data);
     }
 
+    // Arte del blog: PNG propios que sustituyen a los dibujos pixel (ranuras) y avatares
+    // añadidos por el admin. Solo lo ven los miembros (es parte del blog secreto).
+    //   slots:     { idRanura: { src: 'media:…', pixel: bool } }
+    //   avatars:   [ { id, label, src, pixel } ]
+    //   avatarIds: ids de los avatares propios (para comprobar perfiles sin recorrer la lista)
+    match /settings/arte {
+      allow read: if isMember();
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['slots', 'avatars', 'avatarIds',
+                                                 'updatedAt', 'updatedBy'])
+        && request.resource.data.slots is map
+        && request.resource.data.slots.size() <= 40
+        && request.resource.data.avatars is list
+        && request.resource.data.avatars.size() <= 40
+        && isStrList(request.resource.data.avatarIds, 40, 40)
+        && request.resource.data.avatarIds.size() == request.resource.data.avatars.size()
+        && hasValidMeta(request.resource.data);
+    }
+
     // Archivos guardados en Firestore (imágenes y PDFs) troceados en base64.
     // Lectura pública (se muestran en la web); solo el admin sube y borra.
     match /media/{mediaId} {
@@ -498,8 +517,16 @@ service cloud.firestore {
     // Perfil público dentro del blog (sin correo). Lo ven los miembros aprobados.
     // Cada uno edita solo su avatar y su bio; nombre, VIP, stats y medallas los pone la
     // función `actividad` (Admin SDK) o el admin: así los niveles no se pueden trucar.
+    // Avatar: uno de los dibujos de serie o uno de los propios que ha subido el admin
+    function validAvatar(id) {
+      return id in ['joker', 'pico', 'sombrero', 'rayo', 'ficha', 'bloque', 'corazon', 'espada']
+        || (id is string && id.matches('^a-[a-z0-9]{4,30}$')
+            && exists(docPath('settings', 'arte'))
+            && id in get(docPath('settings', 'arte')).data.avatarIds);
+    }
+
     function validProfileEdit(d) {
-      return d.avatar in ['joker', 'pico', 'sombrero', 'rayo', 'ficha', 'bloque', 'corazon', 'espada']
+      return validAvatar(d.avatar)
         && isStr(d.bio, 160)
         && d.updatedAt == request.time;
     }

@@ -10,6 +10,7 @@ import { LevelBadge } from '../components/LevelBadge'
 import { MedalCard } from '../components/MedalCard'
 import { RatingChip } from '../components/RatingChip'
 import { useBlogAccess } from '../hooks/useBlogAccess'
+import { useArte } from '../arte/useArte'
 import { useProfile } from '../hooks/useProfile'
 import { AVATAR_IDS, LIMITS, type AvatarId, type Post, type Profile } from '../types'
 import { celebrate } from '../utils/celebrate'
@@ -157,6 +158,12 @@ function ProfileForm({ uid, profile }: { uid: string; profile: Profile }) {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
   const bioId = useId()
+  const arte = useArte()
+  // Los de serie y los que ha subido el admin
+  const options = [
+    ...AVATAR_IDS.map((id) => ({ id, label: AVATARS[id].label })),
+    ...arte.avatars.map((a) => ({ id: a.id, label: a.label })),
+  ]
   const dirty = avatar !== profile.avatar || bio.trim() !== profile.bio
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -180,7 +187,7 @@ function ProfileForm({ uid, profile }: { uid: string; profile: Profile }) {
       <form onSubmit={(e) => void handleSubmit(e)}>
         <fieldset className="avatar-picker">
           <legend>Avatar</legend>
-          {AVATAR_IDS.map((id) => (
+          {options.map(({ id, label }) => (
             <label key={id} className="avatar-picker__option">
               <input
                 type="radio"
@@ -192,7 +199,7 @@ function ProfileForm({ uid, profile }: { uid: string; profile: Profile }) {
                 }}
               />
               <Avatar id={id} size="md" />
-              <span className="visually-hidden">{AVATARS[id].label}</span>
+              <span className="visually-hidden">{label}</span>
             </label>
           ))}
         </fieldset>

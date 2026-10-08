@@ -224,6 +224,27 @@ Fin). La pestaña va en la URL (`?pestana=`).
 - La ventana de Google no se puede probar aquí (la red bloquea `apis.google.com`). El E2E entra
   con una credencial de Google falsa del emulador.
 
+## Arte propio ✅ (`fase-8-arte`)
+
+- Nueva pestaña **Arte** en el Panel del blog para sustituir con PNG propios:
+  - la carta Joker (cara y dorso);
+  - las tres pegatinas del banner;
+  - la sonrisa;
+  - los 8 avatares de serie.
+- También se pueden **añadir avatares nuevos** (hasta 40), que los miembros eligen en su
+  perfil. Si se borra uno, quien lo tenía pasa a ver el Joker.
+- Cada imagen se encaja sola en su ranura sin deformarse y se reduce si es grande.
+  - Con «Pixel art» se guarda como PNG sin pérdida y se escala con bordes nítidos.
+  - Sin la imagen, se ve el dibujo de serie. Al cambiarla o quitarla, se borra el archivo
+    anterior.
+- Se guarda en `settings/arte` y en `media`, como la foto del portfolio: se ve al momento y no
+  hace falta desplegar.
+- Reglas:
+  - `settings/arte` solo lo escribe el admin y lo leen los miembros;
+  - un perfil solo acepta avatares de serie o propios que existan.
+- Arreglos: tu cuenta de admin ya no sale «Pendiente» en Miembros (sale «Tú · Admin», sin
+  botones). Sin categorías, la portada y el editor avisan de que hay que crear la primera.
+
 ## Fase 6 — Admin ✅ (`fase-2-portfolio`)
 
 - **Modo edición** en la propia web (solo admin, cargado en lazy): interruptor flotante, lápiz
