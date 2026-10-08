@@ -38,6 +38,8 @@ export function BlogHomePage() {
 
   const category = params.get('categoria')
   const tag = params.get('tag')
+  const rawQuery = params.get('q')?.trim() ?? ''
+  const query = rawQuery === '' ? null : rawQuery
   const statusParam = params.get('estado')
   const status = isAdmin && isStatus(statusParam) ? statusParam : null
 
@@ -54,8 +56,8 @@ export function BlogHomePage() {
     // Admin: sin chip de estado solo ve lo publicado. Member: lo publicado + sus propuestas.
     const visible =
       isAdmin && status === null ? posts.filter((p) => p.status === 'published') : posts
-    const filtered = filterPosts(visible, { category, tag, status })
-    const unfiltered = category === null && tag === null && status === null
+    const filtered = filterPosts(visible, { category, tag, status, query })
+    const unfiltered = category === null && tag === null && status === null && query === null
     const featured = unfiltered ? filtered.find((p) => p.status === 'published') : undefined
     return {
       featured,
@@ -64,7 +66,7 @@ export function BlogHomePage() {
       tags: collectTags(visible),
       categoriesById: new Map(categories.map((c) => [c.id, c])),
     }
-  }, [data, category, tag, status, isAdmin])
+  }, [data, category, tag, status, query, isAdmin])
 
   if (data.status === 'loading') {
     return (
@@ -108,6 +110,22 @@ export function BlogHomePage() {
           <Link to="/secreto/ajustes">Crea la primera en el Panel del blog</Link>.
         </p>
       )}
+
+      <div className="blog-search" role="search">
+        <label htmlFor="buscar-blog" className="visually-hidden">
+          Buscar en el blog
+        </label>
+        <input
+          id="buscar-blog"
+          type="search"
+          placeholder="🔍 Buscar posts, fichas, hilos, tags o autores…"
+          autoComplete="off"
+          defaultValue={params.get('q') ?? ''}
+          onChange={(e) => {
+            setFilter('q', e.target.value.trim() ? e.target.value : null)
+          }}
+        />
+      </div>
 
       <div className="blog-filters">
         <div className="chip-row" role="group" aria-label="Filtrar por categoría">
@@ -180,7 +198,11 @@ export function BlogHomePage() {
       ) : selected?.type === 'foro' ? (
         <ForumView posts={view.rest} category={selected} stats={data.data.stats} />
       ) : view.total === 0 ? (
-        <p className="blog__state">No hay cartas en esta mano. Prueba con otro filtro.</p>
+        <p className="blog__state">
+          {query
+            ? `No hay cartas que encajen con «${query}». Prueba con otras palabras.`
+            : 'No hay cartas en esta mano. Prueba con otro filtro.'}
+        </p>
       ) : (
         <>
           {view.featured && (

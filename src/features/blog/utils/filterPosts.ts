@@ -4,14 +4,45 @@ export interface PostFilters {
   category: string | null
   tag: string | null
   status: PostStatus | null
+  /** Texto de la barra de búsqueda */
+  query?: string | null
 }
 
-export function filterPosts(posts: Post[], { category, tag, status }: PostFilters): Post[] {
+/** Minúsculas y sin tildes, para que «pokemon» encuentre «Pokémon» */
+export function normalize(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+}
+
+/** ¿Aparecen todas las palabras buscadas en el título, extracto, tags, autor, plataforma o texto? */
+export function matchesQuery(post: Post, query: string): boolean {
+  const words = normalize(query).split(/\s+/).filter(Boolean)
+  if (words.length === 0) return true
+  const haystack = normalize(
+    [
+      post.title,
+      post.excerpt,
+      post.tags.join(' '),
+      post.authorName,
+      post.review?.platform ?? '',
+      post.content,
+    ].join(' '),
+  )
+  return words.every((w) => haystack.includes(w))
+}
+
+export function filterPosts(
+  posts: Post[],
+  { category, tag, status, query = null }: PostFilters,
+): Post[] {
   return posts.filter(
     (post) =>
       (category === null || post.categoryId === category) &&
       (tag === null || post.tags.includes(tag)) &&
-      (status === null || post.status === status),
+      (status === null || post.status === status) &&
+      (query === null || matchesQuery(post, query)),
   )
 }
 
