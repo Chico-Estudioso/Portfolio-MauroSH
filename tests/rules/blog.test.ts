@@ -707,3 +707,37 @@ describe('panel del blog (6d)', () => {
     await assertFails(getDocs(collectionGroup(member(), 'reactions')))
   })
 })
+
+describe('arte propio (settings/arte)', () => {
+  const arte = (avatarIds: string[] = ['a-gato01']) => ({
+    slots: { 'joker-cara': { src: 'media:abc', pixel: true } },
+    avatars: avatarIds.map((id) => ({ id, label: 'Gato', src: 'media:def', pixel: false })),
+    avatarIds,
+    updatedAt: serverTimestamp(),
+    updatedBy: ADMIN,
+  })
+
+  it('solo el admin lo escribe; lo leen los miembros, no los de fuera', async () => {
+    await assertSucceeds(setDoc(doc(admin(), 'settings/arte'), arte()))
+    await assertFails(setDoc(doc(member(), 'settings/arte'), { ...arte(), updatedBy: MEMBER }))
+    await assertSucceeds(getDoc(doc(member(), 'settings/arte')))
+    await assertFails(getDoc(doc(anon(), 'settings/arte')))
+    await assertFails(getDoc(doc(member(PENDING), 'settings/arte')))
+  })
+
+  it('valida la forma: ids y avatares cuadran, sin campos extra', async () => {
+    await assertFails(setDoc(doc(admin(), 'settings/arte'), { ...arte(), avatarIds: [] }))
+    await assertFails(setDoc(doc(admin(), 'settings/arte'), { ...arte(), otra: 1 }))
+  })
+
+  it('un miembro elige un avatar propio solo si existe', async () => {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await setDoc(doc(context.firestore(), 'settings/arte'), { ...arte(), updatedAt: EPOCH })
+    })
+    const edit = (avatar: string) => ({ avatar, bio: '', updatedAt: serverTimestamp() })
+    await assertSucceeds(setDoc(doc(member(), `profiles/${MEMBER}`), edit('a-gato01')))
+    await assertFails(setDoc(doc(member(OTHER), `profiles/${OTHER}`), edit('a-perro01')))
+    await assertFails(setDoc(doc(member(OTHER), `profiles/${OTHER}`), edit('../hack')))
+    await assertSucceeds(setDoc(doc(member(OTHER), `profiles/${OTHER}`), edit('rayo')))
+  })
+})
