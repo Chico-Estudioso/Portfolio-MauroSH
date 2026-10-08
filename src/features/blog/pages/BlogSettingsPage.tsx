@@ -8,6 +8,8 @@ import {
   CATEGORY_TYPE_LABEL,
   CATEGORY_TYPES,
   LIMITS,
+  isValidSuit,
+  MAX_SUIT_LENGTH,
   SUITS,
   WHO_COMMENTS,
   WHO_COMMENTS_LABEL,
@@ -85,7 +87,9 @@ function CategoriesTab() {
   const load = useCallback(() => listCategories(true), [])
   const data = useAsync(load)
   const [error, setError] = useState<string | null>(null)
+  const [info, setInfo] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [requested, setRequested] = useState<'existentes' | 'nueva'>('existentes')
 
   async function run(action: () => Promise<void>, failMessage: string) {
     setBusy(true)
@@ -116,6 +120,8 @@ function CategoriesTab() {
   }
 
   const categories = data.data
+  // Sin categorías no hay nada que listar: directamente a crear
+  const view = categories.length === 0 ? 'nueva' : requested
 
   return (
     <>
@@ -125,58 +131,98 @@ function CategoriesTab() {
           Cada categoría decide qué se publica (posts, fichas de reseña o hilos), quién la ve, quién
           publica en ella y quién comenta. Lo que no sea tuyo puede quedar pendiente de tu revisión.
         </p>
-        {categories.length === 0 ? (
-          <p>Aún no hay categorías.</p>
-        ) : (
+
+        <div className="chip-row" role="group" aria-label="Ver categorías">
+          <button
+            type="button"
+            className="chip"
+            aria-pressed={view === 'existentes'}
+            disabled={categories.length === 0}
+            onClick={() => {
+              setRequested('existentes')
+            }}
+          >
+            Existentes ({categories.length})
+          </button>
+          <button
+            type="button"
+            className="chip"
+            aria-pressed={view === 'nueva'}
+            onClick={() => {
+              setRequested('nueva')
+              setInfo(null)
+            }}
+          >
+            + Crear nueva
+          </button>
+        </div>
+
+        {view === 'existentes' ? (
           <ul className="category-list">
             {categories.map((c) => (
               <li key={c.id}>
-                <CategoryForm
-                  initial={withoutId(c)}
-                  busy={busy}
-                  submitLabel="Guardar"
-                  onSubmit={(next) =>
-                    void run(() => saveCategory(next), 'No se ha podido guardar la categoría.')
-                  }
-                  onDelete={() => {
-                    if (
-                      window.confirm(
-                        `¿Borrar la categoría «${c.name}»? Los posts que la usen se quedarán sin categoría.`,
-                      )
-                    ) {
-                      void run(() => deleteCategory(c.id), 'No se ha podido borrar la categoría.')
+                <details className="category-item">
+                  <summary>
+                    <span aria-hidden="true">{c.suit}</span> <strong>{c.name}</strong>{' '}
+                    <span className="category-item__meta">
+                      {CATEGORY_TYPE_LABEL[c.type]} · {AUDIENCE_LABEL[c.audience]}
+                    </span>
+                  </summary>
+                  <CategoryForm
+                    initial={withoutId(c)}
+                    busy={busy}
+                    submitLabel="Guardar"
+                    onSubmit={(next) =>
+                      void run(() => saveCategory(next), 'No se ha podido guardar la categoría.')
                     }
-                  }}
-                />
+                    onDelete={() => {
+                      if (
+                        window.confirm(
+                          `¿Borrar la categoría «${c.name}»? Los posts que la usen se quedarán sin categoría.`,
+                        )
+                      ) {
+                        void run(() => deleteCategory(c.id), 'No se ha podido borrar la categoría.')
+                      }
+                    }}
+                  />
+                </details>
               </li>
             ))}
           </ul>
+        ) : (
+          <CategoryForm
+            key={categories.length}
+            initial={{
+              ...NEW_CATEGORY,
+              name: '',
+              slug: '',
+              order: (categories.at(-1)?.order ?? 0) + 1,
+            }}
+            busy={busy}
+            submitLabel="Crear categoría"
+            onSubmit={(next) => {
+              const slug = slugify(next.name)
+              if (!slug) {
+                setError('El nombre necesita al menos una letra o número.')
+                return
+              }
+              if (categories.some((c) => c.id === slug)) {
+                setError(`Ya existe una categoría con el identificador «${slug}».`)
+                return
+              }
+              void run(async () => {
+                await saveCategory({ ...next, slug })
+                setRequested('existentes')
+                setInfo(`Categoría «${next.name}» creada.`)
+              }, 'No se ha podido crear la categoría.')
+            }}
+          />
         )}
-
-        <h3>Nueva categoría</h3>
-        <CategoryForm
-          key={categories.length}
-          initial={{
-            ...NEW_CATEGORY,
-            name: '',
-            slug: '',
-            order: (categories.at(-1)?.order ?? 0) + 1,
-          }}
-          busy={busy}
-          submitLabel="Añadir"
-          onSubmit={(next) => {
-            const slug = slugify(next.name)
-            if (!slug) {
-              setError('El nombre necesita al menos una letra o número.')
-              return
-            }
-            if (categories.some((c) => c.id === slug)) {
-              setError(`Ya existe una categoría con el identificador «${slug}».`)
-              return
-            }
-            void run(() => saveCategory({ ...next, slug }), 'No se ha podido crear la categoría.')
-          }}
-        />
+        {info && (
+          <p role="status" className="field__help">
+            {info}
+          </p>
+        )}
       </div>
 
       {error && (
@@ -198,6 +244,7 @@ interface CategoryFormProps {
 
 function CategoryForm({ initial, busy, submitLabel, onSubmit, onDelete }: CategoryFormProps) {
   const [values, setValues] = useState<CategoryFields>(initial)
+  const [suitError, setSuitError] = useState<string | null>(null)
   const id = useId()
   const isNew = initial.slug === ''
   const dirty = JSON.stringify(values) !== JSON.stringify(initial)
@@ -209,8 +256,14 @@ function CategoryForm({ initial, busy, submitLabel, onSubmit, onDelete }: Catego
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     const name = values.name.trim()
+    const suit = values.suit.trim()
     if (!name) return
-    onSubmit({ ...values, name })
+    if (!isValidSuit(suit)) {
+      setSuitError('El palo tiene que ser un emoji o símbolo (uno o dos como mucho).')
+      return
+    }
+    setSuitError(null)
+    onSubmit({ ...values, name, suit })
   }
 
   const label = isNew ? 'nueva categoría' : `«${initial.name}»`
@@ -218,21 +271,37 @@ function CategoryForm({ initial, busy, submitLabel, onSubmit, onDelete }: Catego
   return (
     <form className="category-form" onSubmit={handleSubmit} aria-label={`Ajustes de ${label}`}>
       <div className="category-form__row">
-        <div className="field">
+        <div className="field category-form__suit">
           <label htmlFor={`${id}-suit`}>Palo</label>
-          <select
+          <input
             id={`${id}-suit`}
+            required
+            maxLength={MAX_SUIT_LENGTH}
+            aria-describedby={`${id}-suit-help`}
             value={values.suit}
             onChange={(e) => {
-              set('suit', e.target.value as CategoryFields['suit'])
+              set('suit', e.target.value)
             }}
-          >
-            {SUITS.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
+          />
+          <details className="suit-picker">
+            <summary id={`${id}-suit-help`}>Elegir o pega cualquier emoji</summary>
+            <div className="suit-picker__grid" role="group" aria-label="Atajos de palo">
+              {SUITS.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  className="suit-picker__option"
+                  aria-pressed={values.suit === s}
+                  aria-label={`Usar ${s}`}
+                  onClick={() => {
+                    set('suit', s)
+                  }}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </details>
         </div>
         <div className="field category-form__name">
           <label htmlFor={`${id}-name`}>Nombre</label>
@@ -314,6 +383,12 @@ function CategoryForm({ initial, busy, submitLabel, onSubmit, onDelete }: Catego
         />
         Lo que publican los miembros queda pendiente de mi revisión
       </label>
+
+      {suitError && (
+        <p role="alert" className="form-error">
+          {suitError}
+        </p>
+      )}
 
       <div className="category-row__actions">
         <button

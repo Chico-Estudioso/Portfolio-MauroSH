@@ -1009,7 +1009,8 @@ html[data-theme='joker'] body {
 }
 
 .category-form__row:first-child {
-  grid-template-columns: 5rem minmax(10rem, 1fr) 6rem;
+  grid-template-columns: 7rem minmax(10rem, 1fr) 6rem;
+  align-items: start;
 }
 
 .category-form .field {
@@ -1761,4 +1762,78 @@ html[data-theme='joker'] body {
 .blog-home__setup {
   margin: 0;
   border-color: var(--color-joker-straw);
+}
+
+/* ---------- Categorías: existentes plegadas y palo libre ---------- */
+.category-item > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.category-item[open] > summary {
+  margin-block-end: var(--space-2);
+  border-color: var(--color-accent);
+}
+
+.category-item__meta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.category-form__suit input:not([type='checkbox']) {
+  font-size: var(--font-size-lg);
+  text-align: center;
+}
+
+.suit-picker {
+  position: relative;
+  margin-block-start: var(--space-1);
+  font-size: var(--font-size-xs);
+}
+
+.category-form .suit-picker > summary {
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.suit-picker__grid {
+  position: absolute;
+  z-index: 5;
+  inset-block-start: calc(100% + var(--space-1));
+  inset-inline-start: 0;
+  display: grid;
+  grid-template-columns: repeat(6, 2.25rem);
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: var(--border-width) solid var(--color-joker-purple);
+  border-radius: var(--radius-md);
+  background: var(--color-joker-plum-2);
+  box-shadow: var(--shadow-card);
+}
+
+.suit-picker__option {
+  display: grid;
+  place-items: center;
+  block-size: 2.25rem;
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--color-joker-ink);
+  font-size: var(--font-size-lg);
+  cursor: pointer;
+}
+
+.suit-picker__option[aria-pressed='true'] {
+  border-color: var(--color-neon);
+}
+
+.suit-picker__option:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 1px;
 }

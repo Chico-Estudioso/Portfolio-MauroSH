@@ -536,12 +536,17 @@ describe('categorías', () => {
     await assertFails(setDoc(doc(member(), 'categories/videojuegos'), nueva))
     await assertFails(setDoc(doc(memberEsp(), 'categories/videojuegos'), nueva))
     await assertSucceeds(setDoc(doc(admin(), 'categories/videojuegos'), nueva))
+    // Cualquier emoji como palo, también los compuestos
+    await assertSucceeds(updateDoc(doc(admin(), 'categories/videojuegos'), { suit: '🏴‍☠️' }))
+    await assertSucceeds(updateDoc(doc(admin(), 'categories/videojuegos'), { suit: '🎮' }))
     await assertSucceeds(updateDoc(doc(admin(), 'categories/anime'), { whoPosts: 'members' }))
     await assertSucceeds(deleteDoc(doc(admin(), 'categories/anime')))
   })
 
   const invalidas: [string, Record<string, unknown>][] = [
-    ['palo raro', { suit: '★' }],
+    ['palo vacío', { suit: '' }],
+    ['palo larguísimo', { suit: 'x'.repeat(17) }],
+    ['palo que no es texto', { suit: 7 }],
     ['slug distinto', { slug: 'otro' }],
     ['orden no entero', { order: 'uno' }],
     ['tipo inventado', { type: 'wiki' }],

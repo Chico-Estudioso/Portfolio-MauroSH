@@ -255,6 +255,15 @@ Fin). La pestaña va en la URL (`?pestana=`).
 - Con sesión aparece «Mi cuenta», que lleva a `/login`.
 - Es solo UX: la seguridad sigue en `firestore.rules`.
 
+## Categorías más cómodas ✅ (`fase-10-categorias`)
+
+- La pestaña Categorías se divide en **Existentes** y **+ Crear nueva**.
+  - Las existentes salen plegadas, una línea cada una con palo, nombre, tipo y audiencia, y se
+    abren para editarlas.
+  - Sin categorías, se abre directamente «Crear nueva».
+- El **palo** admite cualquier emoji o símbolo (como mucho dos), por ejemplo 🎮, ⚔️ o 🏴‍☠️.
+  Tiene atajos para los más comunes. Las reglas aceptan cualquier texto de 1 a 16 caracteres.
+
 ## Fase 6 — Admin ✅ (`fase-2-portfolio`)
 
 - **Modo edición** en la propia web (solo admin, cargado en lazy): interruptor flotante, lápiz

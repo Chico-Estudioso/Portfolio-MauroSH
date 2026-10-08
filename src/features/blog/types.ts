@@ -7,9 +7,44 @@ export const STATUS_LABEL: Record<PostStatus, string> = {
   pending: 'Pendiente de revisión',
 }
 
-/** Palos de la baraja disponibles para las categorías (🃏 = Joker) */
-export const SUITS = ['♠', '♥', '♦', '♣', '🃏'] as const
-export type Suit = (typeof SUITS)[number]
+/** Atajos para el palo de una categoría; se puede poner cualquier otro emoji o símbolo */
+export const SUITS = [
+  '♠',
+  '♥',
+  '♦',
+  '♣',
+  '🃏',
+  '🎮',
+  '🎬',
+  '📺',
+  '📚',
+  '🎵',
+  '🎲',
+  '⚔️',
+  '🐉',
+  '🏴‍☠️',
+  '⛏️',
+  '⚡',
+  '💜',
+  '💚',
+  '🍥',
+  '👾',
+  '🕹️',
+  '🧪',
+  '💻',
+  '🔥',
+] as const
+/** Cualquier emoji o símbolo corto (las reglas limitan a 16 caracteres) */
+export type Suit = string
+export const MAX_SUIT_LENGTH = 16
+
+/** ¿Vale como palo? No vacío, corto y como mucho 2 «caracteres visibles» */
+export function isValidSuit(value: string): boolean {
+  const v = value.trim()
+  if (v.length === 0 || v.length > MAX_SUIT_LENGTH) return false
+  if (typeof Intl.Segmenter !== 'function') return true
+  return [...new Intl.Segmenter('es', { granularity: 'grapheme' }).segment(v)].length <= 2
+}
 
 export const LIMITS = {
   title: 150,
