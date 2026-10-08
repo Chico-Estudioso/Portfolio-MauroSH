@@ -89,9 +89,11 @@ describe('App', () => {
 })
 
 describe('ruta /admin', () => {
-  it('sin sesión redirige a /login', async () => {
+  it('sin sesión vuelve a la portada, sin pantalla de login', async () => {
     renderAt('/admin')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Acceder' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Mauro Serrano Hevia' }),
+    ).toBeInTheDocument()
   })
 
   it('un member ve "Sin acceso"', async () => {
@@ -138,5 +140,27 @@ describe('ruta /secreto', () => {
     renderAt('/')
     await screen.findByRole('heading', { level: 1 })
     expect(screen.queryByRole('link', { name: /Secreto/ })).toBeNull()
+  })
+})
+
+describe('sin sesión parece un portfolio normal', () => {
+  it('la cabecera no tiene «Acceder» ni «Mi cuenta»', async () => {
+    renderAt('/')
+    await screen.findByRole('heading', { level: 1 })
+    expect(screen.queryByRole('link', { name: /Acceder|Mi cuenta/ })).toBeNull()
+  })
+
+  it('escribir /login a mano lleva a la portada', async () => {
+    renderAt('/login')
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Mauro Serrano Hevia' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByLabelText('Contraseña')).toBeNull()
+  })
+
+  it('con sesión, «Mi cuenta» sí está y abre la cuenta', async () => {
+    renderAt('/login', fakeAuth({ user: fakeUser(), role: 'member' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Tu cuenta' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Mi cuenta' })).toBeInTheDocument()
   })
 })

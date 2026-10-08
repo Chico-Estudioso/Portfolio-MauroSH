@@ -30,9 +30,13 @@ export function SiteHeader() {
               <NavLink to="/admin">Admin</NavLink>
             </li>
           )}
-          <li>
-            <NavLink to="/login">{user ? 'Mi cuenta' : 'Acceder'}</NavLink>
-          </li>
+          {/* Sin sesión no hay ni rastro de cuentas: la web parece un portfolio normal.
+              Solo se entra resolviendo el minijuego (/secreto/entrar). */}
+          {user && (
+            <li>
+              <NavLink to="/login">Mi cuenta</NavLink>
+            </li>
+          )}
           <li>
             <ThemeToggle />
           </li>

@@ -75,10 +75,22 @@ export const routes = [
         ],
       },
       {
+        // «Mi cuenta». Sin sesión no existe (vuelve a la portada): para entrar o crear cuenta
+        // hay que resolver el minijuego, que lleva a /secreto/entrar.
         path: 'login',
-        lazy: async () => ({
-          Component: (await import('@/features/auth/pages/LoginPage')).LoginPage,
-        }),
+        lazy: async () => {
+          const [{ LoginPage }, { RequireSession }] = await Promise.all([
+            import('@/features/auth/pages/LoginPage'),
+            import('@/features/auth/components/RequireSession'),
+          ])
+          return {
+            Component: () => (
+              <RequireSession>
+                <LoginPage />
+              </RequireSession>
+            ),
+          }
+        },
       },
       {
         path: 'admin',
