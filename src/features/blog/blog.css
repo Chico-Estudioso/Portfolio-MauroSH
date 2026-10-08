@@ -801,7 +801,49 @@ html[data-theme='joker'] body {
   gap: var(--space-2);
 }
 
+/* Ajustes de una categoría: tarjeta compacta con los campos en rejilla */
+.category-form {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.category-form__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.category-form__row:first-child {
+  grid-template-columns: 5rem minmax(10rem, 1fr) 6rem;
+}
+
+.category-form .field {
+  margin: 0;
+}
+
+.category-form input:not([type='checkbox']),
+.category-form select {
+  width: 100%;
+}
+
+.category-form .switch {
+  justify-self: start;
+}
+
+.category-form .switch input {
+  flex: none;
+}
+
 @media (width <= 40rem) {
+  .category-form__row:first-child {
+    grid-template-columns: 1fr;
+  }
+
   .category-row {
     grid-template-columns: 1fr;
   }

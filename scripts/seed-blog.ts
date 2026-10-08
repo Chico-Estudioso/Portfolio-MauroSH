@@ -58,8 +58,30 @@ const posts = [
   },
 ]
 
+// Permisos de ejemplo: por defecto, blog donde solo publica el admin. «Random» es un foro abierto.
+const PERMISOS = {
+  type: 'blog',
+  audience: 'members',
+  whoPosts: 'admin',
+  review: true,
+  whoComments: 'members',
+}
+const PERMISOS_POR_CATEGORIA: Record<string, Partial<typeof PERMISOS>> = {
+  'ejemplo-random': { type: 'foro', whoPosts: 'members', review: false },
+}
+const kindOf = (categoryId: string) => {
+  const type = PERMISOS_POR_CATEGORIA[categoryId]?.type ?? 'blog'
+  return type === 'foro' ? 'thread' : type === 'estanteria' ? 'review' : 'post'
+}
+
 const batch = db.batch()
-for (const c of categories) batch.set(db.doc(`categories/${c.slug}`), c)
+for (const c of categories) {
+  batch.set(db.doc(`categories/${c.slug}`), {
+    ...c,
+    ...PERMISOS,
+    ...PERMISOS_POR_CATEGORIA[c.slug],
+  })
+}
 for (const p of posts) {
   batch.set(db.doc(`posts/${p.slug}`), {
     title: p.title,
@@ -72,6 +94,8 @@ for (const p of posts) {
     authorId: 'seed',
     authorName: 'Ejemplo',
     status: p.status,
+    kind: kindOf(p.categoryId),
+    vipOnly: false,
     createdAt: p.date,
     updatedAt: p.date,
     publishedAt: p.status === 'published' ? p.date : null,
@@ -83,7 +107,6 @@ batch.set(db.doc('posts/post-de-ejemplo-1/comments/ejemplo'), {
   content: 'Comentario de ejemplo.',
   createdAt: FieldValue.serverTimestamp(),
 })
-batch.set(db.doc('settings/blog'), { membersCanPost: false })
 await batch.commit()
 
 console.log(

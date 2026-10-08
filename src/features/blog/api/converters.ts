@@ -1,8 +1,12 @@
 import { Timestamp, type DocumentData } from 'firebase/firestore'
 import {
+  AUDIENCES,
+  CATEGORY_TYPES,
+  POST_KINDS,
   POST_STATUSES,
   SUITS,
-  type BlogSettings,
+  WHO_COMMENTS,
+  WHO_POSTS,
   type Category,
   type Comment,
   type Post,
@@ -21,6 +25,13 @@ const isStatus = (value: unknown): value is PostStatus =>
 const isSuit = (value: unknown): value is Suit =>
   typeof value === 'string' && (SUITS as readonly string[]).includes(value)
 
+/** Valor de una lista cerrada o, si no encaja, el de por defecto */
+function oneOf<T extends string>(list: readonly T[], value: unknown, fallback: T): T {
+  return typeof value === 'string' && (list as readonly string[]).includes(value)
+    ? (value as T)
+    : fallback
+}
+
 export function toPost(slug: string, data: DocumentData): Post {
   const tags: unknown = data.tags
   return {
@@ -34,6 +45,8 @@ export function toPost(slug: string, data: DocumentData): Post {
     authorId: str(data.authorId),
     authorName: str(data.authorName, 'Anónimo'),
     status: isStatus(data.status) ? data.status : 'draft',
+    kind: oneOf(POST_KINDS, data.kind, 'post'),
+    vipOnly: data.vipOnly === true,
     createdAt: date(data.createdAt),
     updatedAt: date(data.updatedAt),
     publishedAt: date(data.publishedAt),
@@ -47,6 +60,12 @@ export function toCategory(id: string, data: DocumentData): Category {
     slug: str(data.slug, id),
     suit: isSuit(data.suit) ? data.suit : '🃏',
     order: typeof data.order === 'number' ? data.order : 0,
+    // Categorías antiguas sin estos campos: como antes (igual que en firestore.rules)
+    type: oneOf(CATEGORY_TYPES, data.type, 'blog'),
+    audience: oneOf(AUDIENCES, data.audience, 'members'),
+    whoPosts: oneOf(WHO_POSTS, data.whoPosts, 'admin'),
+    review: data.review !== false,
+    whoComments: oneOf(WHO_COMMENTS, data.whoComments, 'members'),
   }
 }
 
@@ -58,10 +77,6 @@ export function toComment(id: string, data: DocumentData): Comment {
     content: str(data.content),
     createdAt: date(data.createdAt),
   }
-}
-
-export function toSettings(data: DocumentData | undefined): BlogSettings {
-  return { membersCanPost: data?.membersCanPost === true }
 }
 
 /** Fecha de referencia de un post para ordenar: publicación o, si no, creación */

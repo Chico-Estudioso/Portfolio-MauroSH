@@ -1,10 +1,15 @@
-import { collection, deleteDoc, doc, getDocs, setDoc } from 'firebase/firestore'
+import { collection, deleteDoc, doc, getDocs, query, setDoc, where } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
 import type { Category } from '../types'
 import { toCategory } from './converters'
 
-export async function listCategories(): Promise<Category[]> {
-  const snap = await getDocs(collection(db, 'categories'))
+/**
+ * Los no VIP solo pueden pedir las categorías para todos (las reglas lo exigen en la
+ * consulta): las VIP no existen para ellos.
+ */
+export async function listCategories(vip: boolean): Promise<Category[]> {
+  const col = collection(db, 'categories')
+  const snap = await getDocs(vip ? col : query(col, where('audience', '==', 'members')))
   return snap.docs
     .map((d) => toCategory(d.id, d.data()))
     .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'es'))

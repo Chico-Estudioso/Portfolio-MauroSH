@@ -2,7 +2,6 @@ import { useCallback, useId, useState, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '@/features/auth/useAuth'
 import { deleteComment } from '@/features/blog/api/comments'
-import { getBlogSettings, setMembersCanPost } from '@/features/blog/api/settings'
 import { formatDate } from '@/features/blog/utils/formatDate'
 import {
   getPrivateProfile,
@@ -27,7 +26,6 @@ export function AdminPage() {
         <CvExport />
         <CvUpload />
         <PrivateDataForm />
-        <BlogSettingsBlock />
       </div>
       <MembersBlock />
       <CommentModeration />
@@ -273,44 +271,6 @@ function PrivateDataForm() {
           </div>
           {status && <p role="status">{status}</p>}
         </form>
-      )}
-    </div>
-  )
-}
-
-function BlogSettingsBlock() {
-  const settings = useAsync(getBlogSettings)
-  const [error, setError] = useState<string | null>(null)
-
-  async function toggle(value: boolean) {
-    setError(null)
-    try {
-      await setMembersCanPost(value)
-      settings.reload()
-    } catch {
-      setError('No se ha podido guardar.')
-    }
-  }
-
-  return (
-    <div className="card admin__block">
-      <h2>Ajustes del blog</h2>
-      {settings.status === 'success' ? (
-        <label className="switch">
-          <input
-            type="checkbox"
-            checked={settings.data.membersCanPost}
-            onChange={(e) => void toggle(e.target.checked)}
-          />
-          Los miembros pueden proponer posts (quedan pendientes de tu revisión)
-        </label>
-      ) : (
-        <p role="status">Cargando…</p>
-      )}
-      {error && (
-        <p role="alert" className="form-error">
-          {error}
-        </p>
       )}
     </div>
   )

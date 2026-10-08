@@ -1,19 +1,43 @@
-import { useId, useState, type SubmitEvent } from 'react'
+import { useCallback, useId, useState, type SubmitEvent } from 'react'
 import { useAsync } from '@/shared/hooks/useAsync'
 import { deleteCategory, listCategories, saveCategory } from '../api/categories'
-import { getBlogSettings, setMembersCanPost } from '../api/settings'
-import { LIMITS, SUITS, type Category, type Suit } from '../types'
+import {
+  AUDIENCE_LABEL,
+  AUDIENCES,
+  CATEGORY_TYPE_LABEL,
+  CATEGORY_TYPES,
+  LIMITS,
+  SUITS,
+  WHO_COMMENTS,
+  WHO_COMMENTS_LABEL,
+  WHO_POSTS,
+  WHO_POSTS_LABEL,
+  type Category,
+} from '../types'
 import { slugify } from '../utils/slugify'
 
-const loadAll = () =>
-  Promise.all([listCategories(), getBlogSettings()]).then(([categories, settings]) => ({
-    categories,
-    settings,
-  }))
+type CategoryFields = Omit<Category, 'id'>
+
+/** Valores de una categoría nueva: blog donde solo publicas tú y comentan todos */
+const NEW_CATEGORY: Omit<CategoryFields, 'name' | 'slug' | 'order'> = {
+  suit: '♠',
+  type: 'blog',
+  audience: 'members',
+  whoPosts: 'admin',
+  review: true,
+  whoComments: 'members',
+}
+
+/** Lo que se guarda: todo menos el id (es el propio documento; las reglas no lo aceptan) */
+function withoutId({ id: _id, ...fields }: Category): CategoryFields {
+  return fields
+}
 
 /** Solo admin (la ruta está protegida y las reglas lo exigen) */
 export function BlogSettingsPage() {
-  const data = useAsync(loadAll)
+  // El admin ve todas, también las VIP
+  const load = useCallback(() => listCategories(true), [])
+  const data = useAsync(load)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -45,46 +69,29 @@ export function BlogSettingsPage() {
     )
   }
 
-  const { categories, settings } = data.data
+  const categories = data.data
 
   return (
     <section className="settings" aria-labelledby="settings-title">
       <h1 id="settings-title">Ajustes del blog</h1>
 
       <div className="card settings__block">
-        <h2>Publicación de miembros</h2>
-        <label className="switch">
-          <input
-            type="checkbox"
-            checked={settings.membersCanPost}
-            disabled={busy}
-            onChange={(e) => {
-              const value = e.target.checked
-              void run(
-                () => setMembersCanPost(value),
-                'No se ha podido cambiar el permiso de publicación.',
-              )
-            }}
-          />
-          Los miembros pueden proponer posts
-        </label>
-        <p className="field__help">
-          Sus propuestas quedan como «Pendiente de revisión» y solo tú puedes publicarlas.
-        </p>
-      </div>
-
-      <div className="card settings__block">
         <h2>Categorías</h2>
+        <p className="field__help">
+          Cada categoría decide qué se publica (posts, fichas de reseña o hilos), quién la ve, quién
+          publica en ella y quién comenta. Lo que no sea tuyo puede quedar pendiente de tu revisión.
+        </p>
         {categories.length === 0 ? (
           <p>Aún no hay categorías.</p>
         ) : (
           <ul className="category-list">
             {categories.map((c) => (
               <li key={c.id}>
-                <CategoryRow
-                  category={c}
+                <CategoryForm
+                  initial={withoutId(c)}
                   busy={busy}
-                  onSave={(next) =>
+                  submitLabel="Guardar"
+                  onSubmit={(next) =>
                     void run(() => saveCategory(next), 'No se ha podido guardar la categoría.')
                   }
                   onDelete={() => {
@@ -103,14 +110,28 @@ export function BlogSettingsPage() {
         )}
 
         <h3>Nueva categoría</h3>
-        <NewCategoryForm
+        <CategoryForm
+          key={categories.length}
+          initial={{
+            ...NEW_CATEGORY,
+            name: '',
+            slug: '',
+            order: (categories.at(-1)?.order ?? 0) + 1,
+          }}
           busy={busy}
-          nextOrder={(categories.at(-1)?.order ?? 0) + 1}
-          existingIds={categories.map((c) => c.id)}
-          onError={setError}
-          onCreate={(category) =>
-            void run(() => saveCategory(category), 'No se ha podido crear la categoría.')
-          }
+          submitLabel="Añadir"
+          onSubmit={(next) => {
+            const slug = slugify(next.name)
+            if (!slug) {
+              setError('El nombre necesita al menos una letra o número.')
+              return
+            }
+            if (categories.some((c) => c.id === slug)) {
+              setError(`Ya existe una categoría con el identificador «${slug}».`)
+              return
+            }
+            void run(() => saveCategory({ ...next, slug }), 'No se ha podido crear la categoría.')
+          }}
         />
       </div>
 
@@ -123,153 +144,187 @@ export function BlogSettingsPage() {
   )
 }
 
-function SuitSelect({
-  id,
-  value,
-  onChange,
-}: {
-  id: string
-  value: Suit
-  onChange: (suit: Suit) => void
-}) {
-  return (
-    <select
-      id={id}
-      value={value}
-      onChange={(e) => {
-        onChange(e.target.value as Suit)
-      }}
-    >
-      {SUITS.map((s) => (
-        <option key={s} value={s}>
-          {s}
-        </option>
-      ))}
-    </select>
-  )
+interface CategoryFormProps {
+  initial: CategoryFields
+  busy: boolean
+  submitLabel: string
+  onSubmit: (category: CategoryFields) => void
+  onDelete?: () => void
 }
 
-function CategoryRow({
-  category,
-  busy,
-  onSave,
-  onDelete,
-}: {
-  category: Category
-  busy: boolean
-  onSave: (category: Omit<Category, 'id'>) => void
-  onDelete: () => void
-}) {
-  const [name, setName] = useState(category.name)
-  const [suit, setSuit] = useState<Suit>(category.suit)
-  const [order, setOrder] = useState(category.order)
-  const ids = { name: useId(), suit: useId(), order: useId() }
-  const dirty = name !== category.name || suit !== category.suit || order !== category.order
+function CategoryForm({ initial, busy, submitLabel, onSubmit, onDelete }: CategoryFormProps) {
+  const [values, setValues] = useState<CategoryFields>(initial)
+  const id = useId()
+  const isNew = initial.slug === ''
+  const dirty = JSON.stringify(values) !== JSON.stringify(initial)
 
-  return (
-    <div className="category-row">
-      <div className="field">
-        <label htmlFor={ids.suit}>Palo</label>
-        <SuitSelect id={ids.suit} value={suit} onChange={setSuit} />
-      </div>
-      <div className="field">
-        <label htmlFor={ids.name}>Nombre</label>
-        <input
-          id={ids.name}
-          required
-          maxLength={LIMITS.categoryName}
-          value={name}
-          onChange={(e) => {
-            setName(e.target.value)
-          }}
-        />
-      </div>
-      <div className="field">
-        <label htmlFor={ids.order}>Orden</label>
-        <input
-          id={ids.order}
-          type="number"
-          step={1}
-          value={order}
-          onChange={(e) => {
-            setOrder(Math.trunc(Number(e.target.value)))
-          }}
-        />
-      </div>
-      <div className="category-row__actions">
-        <button
-          type="button"
-          className="button"
-          disabled={busy || !dirty || name.trim() === ''}
-          onClick={() => {
-            onSave({ name: name.trim(), slug: category.slug, suit, order })
-          }}
-        >
-          Guardar
-        </button>
-        <button type="button" className="button button--danger" disabled={busy} onClick={onDelete}>
-          Borrar
-        </button>
-      </div>
-    </div>
-  )
-}
-
-function NewCategoryForm({
-  busy,
-  nextOrder,
-  existingIds,
-  onCreate,
-  onError,
-}: {
-  busy: boolean
-  nextOrder: number
-  existingIds: string[]
-  onCreate: (category: Omit<Category, 'id'>) => void
-  onError: (message: string) => void
-}) {
-  const [name, setName] = useState('')
-  const [suit, setSuit] = useState<Suit>('♠')
-  const ids = { name: useId(), suit: useId() }
+  function set<K extends keyof CategoryFields>(key: K, value: CategoryFields[K]) {
+    setValues((prev) => ({ ...prev, [key]: value }))
+  }
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    const slug = slugify(name)
-    if (!slug) {
-      onError('El nombre necesita al menos una letra o número.')
-      return
-    }
-    if (existingIds.includes(slug)) {
-      onError(`Ya existe una categoría con el identificador «${slug}».`)
-      return
-    }
-    onCreate({ name: name.trim(), slug, suit, order: nextOrder })
-    setName('')
+    const name = values.name.trim()
+    if (!name) return
+    onSubmit({ ...values, name })
   }
 
+  const label = isNew ? 'nueva categoría' : `«${initial.name}»`
+
   return (
-    <form className="category-row" onSubmit={handleSubmit}>
-      <div className="field">
-        <label htmlFor={ids.suit}>Palo</label>
-        <SuitSelect id={ids.suit} value={suit} onChange={setSuit} />
+    <form className="category-form" onSubmit={handleSubmit} aria-label={`Ajustes de ${label}`}>
+      <div className="category-form__row">
+        <div className="field">
+          <label htmlFor={`${id}-suit`}>Palo</label>
+          <select
+            id={`${id}-suit`}
+            value={values.suit}
+            onChange={(e) => {
+              set('suit', e.target.value as CategoryFields['suit'])
+            }}
+          >
+            {SUITS.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="field category-form__name">
+          <label htmlFor={`${id}-name`}>Nombre</label>
+          <input
+            id={`${id}-name`}
+            required
+            maxLength={LIMITS.categoryName}
+            value={values.name}
+            onChange={(e) => {
+              set('name', e.target.value)
+            }}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor={`${id}-order`}>Orden</label>
+          <input
+            id={`${id}-order`}
+            type="number"
+            step={1}
+            value={values.order}
+            onChange={(e) => {
+              set('order', Math.trunc(Number(e.target.value)))
+            }}
+          />
+        </div>
       </div>
-      <div className="field">
-        <label htmlFor={ids.name}>Nombre</label>
-        <input
-          id={ids.name}
-          required
-          maxLength={LIMITS.categoryName}
-          value={name}
-          onChange={(e) => {
-            setName(e.target.value)
+
+      <div className="category-form__row">
+        <Choice
+          id={`${id}-type`}
+          label="Qué se publica"
+          value={values.type}
+          options={CATEGORY_TYPES}
+          labels={CATEGORY_TYPE_LABEL}
+          onChange={(v) => {
+            set('type', v)
+          }}
+        />
+        <Choice
+          id={`${id}-audience`}
+          label="Quién la ve"
+          value={values.audience}
+          options={AUDIENCES}
+          labels={AUDIENCE_LABEL}
+          onChange={(v) => {
+            set('audience', v)
+          }}
+        />
+        <Choice
+          id={`${id}-posts`}
+          label="Quién publica"
+          value={values.whoPosts}
+          options={WHO_POSTS}
+          labels={WHO_POSTS_LABEL}
+          onChange={(v) => {
+            set('whoPosts', v)
+          }}
+        />
+        <Choice
+          id={`${id}-comments`}
+          label="Quién comenta"
+          value={values.whoComments}
+          options={WHO_COMMENTS}
+          labels={WHO_COMMENTS_LABEL}
+          onChange={(v) => {
+            set('whoComments', v)
           }}
         />
       </div>
+
+      <label className="switch">
+        <input
+          type="checkbox"
+          checked={values.review}
+          disabled={values.whoPosts === 'admin'}
+          onChange={(e) => {
+            set('review', e.target.checked)
+          }}
+        />
+        Lo que publican los miembros queda pendiente de mi revisión
+      </label>
+
       <div className="category-row__actions">
-        <button type="submit" className="button button--primary" disabled={busy}>
-          Añadir
+        <button
+          type="submit"
+          className={isNew ? 'button button--primary' : 'button'}
+          disabled={busy || (!isNew && !dirty) || values.name.trim() === ''}
+        >
+          {submitLabel}
         </button>
+        {onDelete && (
+          <button
+            type="button"
+            className="button button--danger"
+            disabled={busy}
+            onClick={onDelete}
+          >
+            Borrar
+          </button>
+        )}
       </div>
     </form>
+  )
+}
+
+function Choice<T extends string>({
+  id,
+  label,
+  value,
+  options,
+  labels,
+  onChange,
+}: {
+  id: string
+  label: string
+  value: T
+  options: readonly T[]
+  labels: Record<T, string>
+  onChange: (value: T) => void
+}) {
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <select
+        id={id}
+        value={value}
+        onChange={(e) => {
+          onChange(e.target.value as T)
+        }}
+      >
+        {options.map((o) => (
+          <option key={o} value={o}>
+            {labels[o]}
+          </option>
+        ))}
+      </select>
+    </div>
   )
 }

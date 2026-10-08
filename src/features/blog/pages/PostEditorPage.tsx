@@ -1,12 +1,12 @@
 import { useCallback, useId, useState, type SubmitEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useAuth } from '@/features/auth/useAuth'
-import { hasRole } from '@/features/auth/roles'
 import { useAsync } from '@/shared/hooks/useAsync'
 import { listCategories } from '../api/categories'
 import { uploadCover, validateCover } from '../api/covers'
 import { createPost, deletePost, getPost, postExists, updatePost } from '../api/posts'
-import { getBlogSettings } from '../api/settings'
+import { useBlogAccess } from '../hooks/useBlogAccess'
+import { canPostIn, memberStatusFor } from '../permissions'
 import { Markdown } from '@/shared/components/Markdown'
 import { isMediaRef } from '@/shared/media/encoding'
 import { MediaImage } from '@/shared/media/MediaImage'
@@ -19,19 +19,19 @@ const RESERVED_SLUGS = ['editor', 'ajustes']
 
 export function PostEditorPage() {
   const { slug: editingSlug } = useParams()
-  const { user, role } = useAuth()
-  const isAdmin = hasRole(role, 'admin')
+  const { user } = useAuth()
+  const access = useBlogAccess()
+  const { isAdmin, isVip } = access
 
   const load = useCallback(
     () =>
       Promise.all([
         editingSlug ? getPost(editingSlug) : Promise.resolve(null),
-        listCategories(),
-        getBlogSettings(),
-      ]).then(([post, categories, settings]) => ({ post, categories, settings })),
-    [editingSlug],
+        listCategories(isVip),
+      ]).then(([post, categories]) => ({ post, categories })),
+    [editingSlug, isVip],
   )
-  const data = useAsync(load, editingSlug ?? '')
+  const data = useAsync(load, `${editingSlug ?? ''}:${String(isVip)}`)
 
   if (data.status === 'loading') {
     return (
@@ -49,15 +49,17 @@ export function PostEditorPage() {
     )
   }
 
-  const { post, categories, settings } = data.data
-  const canWrite = editingSlug ? isAdmin : isAdmin || settings.membersCanPost
+  const { post, categories: all } = data.data
+  // Solo las categorías donde este usuario puede publicar
+  const categories = all.filter((c) => canPostIn(c, access))
+  const canWrite = editingSlug ? isAdmin : categories.length > 0
 
   if (!user || !canWrite) {
     return (
       <section className="blog__state">
         <h1>Sin acceso</h1>
         <p>
-          Ahora mismo solo el administrador puede escribir posts.{' '}
+          Ahora mismo no hay ninguna categoría donde puedas publicar.{' '}
           <Link to="/secreto">Volver a la mesa</Link>
         </p>
       </section>
@@ -123,6 +125,7 @@ function PostForm({ existing, categories, isAdmin, author }: PostFormProps) {
   const [slug, setSlug] = useState(existing?.slug ?? '')
   const [slugTouched, setSlugTouched] = useState(existing !== null)
   const [categoryId, setCategoryId] = useState(existing?.categoryId ?? categories[0]?.id ?? '')
+  const category = categories.find((c) => c.id === categoryId)
   const [tagsRaw, setTagsRaw] = useState(existing?.tags.join(', ') ?? '')
   const [excerpt, setExcerpt] = useState(existing?.excerpt ?? '')
   const [content, setContent] = useState(existing?.content ?? '')
@@ -183,13 +186,17 @@ function PostForm({ existing, categories, isAdmin, author }: PostFormProps) {
       categoryId,
       tags: parseTags(tagsRaw, LIMITS.tags),
       coverUrl: cover || null,
-      status: isAdmin ? status : ('pending' as const),
+      status: isAdmin || !category ? status : memberStatusFor(category),
+    }
+    if (!category) {
+      setError('Elige una categoría.')
+      return
     }
 
     setBusy(true)
     try {
       if (existing) {
-        await updatePost(existing, input)
+        await updatePost(existing, input, category)
       } else {
         // Solo el admin puede leer cualquier post para comprobarlo. Para un member, si el slug
         // ya existe la escritura cuenta como "update" y las reglas la rechazan.
@@ -197,7 +204,7 @@ function PostForm({ existing, categories, isAdmin, author }: PostFormProps) {
           setError('Ya existe un post con ese slug. Cambia el título o el slug.')
           return
         }
-        await createPost(input, author)
+        await createPost(input, author, category)
       }
       void navigate(`/secreto/${finalSlug}`)
     } catch {
@@ -227,17 +234,17 @@ function PostForm({ existing, categories, isAdmin, author }: PostFormProps) {
     }
   }
 
-  const statusOptions: PostStatus[] = isAdmin ? ['draft', 'published', 'pending'] : ['pending']
+  // Un miembro no elige: lo decide la categoría (con revisión, pendiente; sin ella, publicado)
+  const memberStatus = category ? memberStatusFor(category) : 'pending'
+  const statusOptions: PostStatus[] = isAdmin ? ['draft', 'published', 'pending'] : [memberStatus]
 
   return (
     <section className="editor" aria-labelledby="editor-title">
-      <h1 id="editor-title">
-        {isNew ? (isAdmin ? 'Nuevo post' : 'Proponer post') : 'Editar post'}
-      </h1>
-      {!isAdmin && (
+      <h1 id="editor-title">{isNew ? (isAdmin ? 'Nuevo post' : 'Publicar') : 'Editar post'}</h1>
+      {!isAdmin && memberStatus === 'pending' && (
         <p className="editor__note">
-          Tu propuesta quedará <strong>pendiente de revisión</strong> hasta que el administrador la
-          apruebe.
+          En esta categoría, lo que publicas queda <strong>pendiente de revisión</strong> hasta que
+          el administrador lo apruebe.
         </p>
       )}
 
@@ -296,7 +303,7 @@ function PostForm({ existing, categories, isAdmin, author }: PostFormProps) {
             <label htmlFor={ids.status}>Estado</label>
             <select
               id={ids.status}
-              value={isAdmin ? status : 'pending'}
+              value={isAdmin ? status : memberStatus}
               disabled={!isAdmin}
               onChange={(e) => {
                 setStatus(e.target.value as PostStatus)
@@ -457,7 +464,7 @@ function PostForm({ existing, categories, isAdmin, author }: PostFormProps) {
 
         <div className="editor__actions">
           <button type="submit" className="button button--primary" disabled={busy}>
-            {isAdmin ? 'Guardar' : 'Enviar propuesta'}
+            {isAdmin ? 'Guardar' : memberStatus === 'pending' ? 'Enviar a revisión' : 'Publicar'}
           </button>
           <Link className="button" to={existing ? `/secreto/${existing.slug}` : '/secreto'}>
             Cancelar

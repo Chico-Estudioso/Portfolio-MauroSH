@@ -255,26 +255,53 @@ service cloud.firestore {
     }
 
     // ---------------------------------------------------------------- Blog secreto
+    //
+    // Cada categoría decide (categories/{id}):
+    //   type        'blog' | 'estanteria' | 'foro'  -> qué se publica: post, ficha o hilo
+    //   audience    'members' | 'vip'               -> 'vip': ni existe para los no VIP
+    //   whoPosts    'admin' | 'vip' | 'members'     -> quién publica o abre hilos
+    //   review      bool                            -> lo de los miembros queda pendiente
+    //   whoComments 'members' | 'vip' | 'nobody'    -> quién comenta o responde
+    // Categorías antiguas sin estos campos: blog, para miembros, publica el admin, con revisión
+    // y comentan los miembros (como antes).
+    // Cada post copia vipOnly de su categoría para que las consultas de un no VIP puedan
+    // filtrar (where vipOnly == false) y las reglas lo garanticen sin leer la categoría.
 
-    // settings/blog.membersCanPost: si no existe el documento, cuenta como false
-    function membersCanPost() {
-      return exists(docPath('settings', 'blog'))
-        && get(docPath('settings', 'blog')).data.get('membersCanPost', false) == true;
+    function category(id) {
+      return get(docPath('categories', id)).data;
+    }
+
+    // ¿Este usuario cumple el nivel pedido ('members' | 'vip' | 'admin' | 'nobody')?
+    function meets(level) {
+      return isAdmin()
+        || (level == 'members' && isMember())
+        || (level == 'vip' && isVip());
+    }
+
+    function canSeeCategory(cat) {
+      return cat.get('audience', 'members') != 'vip' || isVip();
+    }
+
+    function kindFor(type) {
+      return type == 'estanteria' ? 'review' : (type == 'foro' ? 'thread' : 'post');
     }
 
     function validPost(postId) {
       let d = request.resource.data;
       return d.keys().hasOnly(['title', 'slug', 'content', 'excerpt', 'categoryId', 'tags',
-                               'coverUrl', 'authorId', 'authorName', 'status',
-                               'createdAt', 'updatedAt', 'publishedAt'])
+                               'coverUrl', 'authorId', 'authorName', 'status', 'kind',
+                               'vipOnly', 'createdAt', 'updatedAt', 'publishedAt'])
         && d.keys().hasAll(['title', 'slug', 'content', 'excerpt', 'categoryId', 'tags',
-                            'coverUrl', 'authorId', 'authorName', 'status',
-                            'createdAt', 'updatedAt', 'publishedAt'])
+                            'coverUrl', 'authorId', 'authorName', 'status', 'kind',
+                            'vipOnly', 'createdAt', 'updatedAt', 'publishedAt'])
         && d.slug == postId
         && d.title is string && d.title.size() > 0 && d.title.size() <= 150
         && d.content is string && d.content.size() <= 50000
         && d.excerpt is string && d.excerpt.size() <= 300
         && d.categoryId is string && exists(docPath('categories', d.categoryId))
+        // La clase y la visibilidad salen de la categoría: no se pueden falsear
+        && d.kind == kindFor(category(d.categoryId).get('type', 'blog'))
+        && d.vipOnly == (category(d.categoryId).get('audience', 'members') == 'vip')
         && d.tags is list && d.tags.size() <= 10
         && (d.coverUrl == null || (d.coverUrl is string && d.coverUrl.size() <= 2000))
         && d.authorId is string
@@ -285,21 +312,33 @@ service cloud.firestore {
         && (d.publishedAt == null || d.publishedAt is timestamp);
     }
 
+    // Un miembro publica en una categoría si la ve y su nivel llega a whoPosts.
+    // Si la categoría tiene revisión, entra 'pending'; si no, sale publicado al momento.
+    function memberCanCreate() {
+      let d = request.resource.data;
+      let cat = category(d.categoryId);
+      return isMember()
+        && canSeeCategory(cat)
+        && cat.get('whoPosts', 'admin') in ['members', 'vip']
+        && meets(cat.get('whoPosts', 'admin'))
+        && (
+          (cat.get('review', true) == true && d.status == 'pending' && d.publishedAt == null)
+          || (cat.get('review', true) == false && d.status == 'published'
+              && d.publishedAt == request.time)
+        );
+    }
+
     match /posts/{postId} {
-      // Los miembros solo ven lo publicado (las consultas deben filtrar por status);
-      // el autor ve además sus propuestas; el admin lo ve todo.
+      // Publicado (o propio) y visible: un no VIP debe filtrar sus consultas por vipOnly == false
       allow read: if isAdmin()
-        || (isMember() && (resource.data.status == 'published' || isOwner(resource.data)));
+        || (isMember()
+            && (resource.data.vipOnly == false || isVip())
+            && (resource.data.status == 'published' || isOwner(resource.data)));
 
       allow create: if validPost(postId)
         && request.resource.data.authorId == request.auth.uid
         && request.resource.data.createdAt == request.time
-        && (
-          isAdmin()
-          || (isMember() && membersCanPost()
-              && request.resource.data.status == 'pending'
-              && request.resource.data.publishedAt == null)
-        );
+        && (isAdmin() || memberCanCreate());
 
       allow update: if isAdmin()
         && validPost(postId)
@@ -309,14 +348,19 @@ service cloud.firestore {
       allow delete: if isAdmin();
 
       match /comments/{commentId} {
-        function postIsPublished() {
-          return get(docPath('posts', postId)).data.status == 'published';
+        function post() {
+          return get(docPath('posts', postId)).data;
         }
 
-        allow read: if isAdmin() || (isMember() && postIsPublished());
+        function postVisible() {
+          return post().status == 'published' && (post().vipOnly == false || isVip());
+        }
+
+        allow read: if isAdmin() || (isMember() && postVisible());
 
         allow create: if isMember()
-          && postIsPublished()
+          && postVisible()
+          && meets(category(post().categoryId).get('whoComments', 'members'))
           && request.resource.data.keys().hasOnly(['authorId', 'authorName', 'content', 'createdAt'])
           && request.resource.data.keys().hasAll(['authorId', 'authorName', 'content', 'createdAt'])
           && request.resource.data.authorId == request.auth.uid
@@ -335,24 +379,28 @@ service cloud.firestore {
     }
 
     match /categories/{categoryId} {
-      allow read: if isMember();
+      // Las categorías VIP no existen para los no VIP (deben filtrar por audience == 'members')
+      allow get: if isAdmin() || (isMember() && canSeeCategory(resource.data));
+      // Al listar, el campo es estricto: con un valor por defecto, Firestore dejaría listar
+      // todas sin filtrar (incluidas las VIP). Un no VIP debe filtrar por audience == 'members'.
+      allow list: if isAdmin() || (isMember() && (resource.data.audience == 'members' || isVip()));
       allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly(['name', 'slug', 'suit', 'order'])
-        && request.resource.data.keys().hasAll(['name', 'slug', 'suit', 'order'])
+        && request.resource.data.keys().hasOnly(['name', 'slug', 'suit', 'order', 'type',
+                                                 'audience', 'whoPosts', 'review', 'whoComments'])
+        && request.resource.data.keys().hasAll(['name', 'slug', 'suit', 'order', 'type',
+                                                'audience', 'whoPosts', 'review', 'whoComments'])
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 50
         && request.resource.data.slug == categoryId
         && request.resource.data.suit in ['♠', '♥', '♦', '♣', '🃏']
-        && request.resource.data.order is int;
+        && request.resource.data.order is int
+        && request.resource.data.type in ['blog', 'estanteria', 'foro']
+        && request.resource.data.audience in ['members', 'vip']
+        && request.resource.data.whoPosts in ['admin', 'vip', 'members']
+        && request.resource.data.review is bool
+        && request.resource.data.whoComments in ['members', 'vip', 'nobody'];
       allow delete: if isAdmin();
-    }
-
-    match /settings/blog {
-      allow read: if isMember();
-      allow write: if isAdmin()
-        && request.resource.data.keys().hasOnly(['membersCanPost'])
-        && request.resource.data.membersCanPost is bool;
     }
 
     // ---------------------------------------------------------------- Miembros
