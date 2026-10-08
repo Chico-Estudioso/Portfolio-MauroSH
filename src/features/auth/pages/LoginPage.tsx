@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router'
 import { useAuth } from '../useAuth'
 import { authErrorMessage } from '../authErrors'
 import { ROLE_LABEL } from '../roles'
+import { SignInMethods } from '../components/SignInMethods'
 
 type Mode = 'login' | 'register'
 
@@ -110,6 +111,7 @@ export function LoginPage({ allowRegister = false, afterLogin }: LoginPageProps 
             </p>
           )}
         </div>
+        <SignInMethods />
       </section>
     )
   }

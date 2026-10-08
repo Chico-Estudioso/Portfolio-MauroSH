@@ -245,6 +245,10 @@ main:focus {
   text-decoration-thickness: 3px;
 }
 
+.link-button--danger {
+  color: var(--color-error);
+}
+
 /* ---------- Auth ---------- */
 .auth__card {
   display: grid;
@@ -279,6 +283,33 @@ main:focus {
 
 .auth__info {
   margin: 0;
+}
+
+.auth {
+  display: grid;
+  gap: var(--space-6);
+  justify-items: start;
+}
+
+.auth__methods h2 {
+  margin: 0;
+  font-size: var(--font-size-xl);
+}
+
+.auth__method-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.auth__method-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
 }
 
 .button--danger {
