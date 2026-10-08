@@ -7,7 +7,7 @@ import {
   POST_KINDS,
   POST_STATUSES,
   PROGRESS,
-  SUITS,
+  MAX_SUIT_LENGTH,
   WHO_COMMENTS,
   WHO_POSTS,
   type Category,
@@ -31,7 +31,7 @@ const isStatus = (value: unknown): value is PostStatus =>
   typeof value === 'string' && (POST_STATUSES as readonly string[]).includes(value)
 
 const isSuit = (value: unknown): value is Suit =>
-  typeof value === 'string' && (SUITS as readonly string[]).includes(value)
+  typeof value === 'string' && value.length > 0 && value.length <= MAX_SUIT_LENGTH
 
 /** Valor de una lista cerrada o, si no encaja, el de por defecto */
 function oneOf<T extends string>(list: readonly T[], value: unknown, fallback: T): T {

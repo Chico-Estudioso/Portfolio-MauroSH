@@ -469,7 +469,10 @@ service cloud.firestore {
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 50
         && request.resource.data.slug == categoryId
-        && request.resource.data.suit in ['♠', '♥', '♦', '♣', '🃏']
+        // Palo: cualquier emoji o símbolo corto (♠, 🎮, 🏴‍☠️…)
+        && request.resource.data.suit is string
+        && request.resource.data.suit.size() > 0
+        && request.resource.data.suit.size() <= 16
         && request.resource.data.order is int
         && request.resource.data.type in ['blog', 'estanteria', 'foro']
         && request.resource.data.audience in ['members', 'vip']
