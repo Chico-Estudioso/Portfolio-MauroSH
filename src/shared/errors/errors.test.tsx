@@ -45,7 +45,7 @@ describe('RouteErrorPage', () => {
 describe('reloadOnStaleChunk', () => {
   it('recarga una vez al fallar un trozo y no entra en bucle', () => {
     const reload = vi.fn()
-    vi.spyOn(window, 'location', 'get').mockReturnValue({ ...window.location, reload })
+    vi.spyOn(window, 'location', 'get').mockReturnValue({ reload } as unknown as Location)
     reloadOnStaleChunk()
     window.dispatchEvent(new Event('vite:preloadError', { cancelable: true }))
     window.dispatchEvent(new Event('vite:preloadError', { cancelable: true }))
