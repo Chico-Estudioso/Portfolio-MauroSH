@@ -84,6 +84,7 @@ export function BlogLayout() {
               <NavLink to="/secreto" end>
                 Portada
               </NavLink>
+              <NavLink to="/secreto/listapp">ListApp</NavLink>
               {user && <NavLink to={`/secreto/miembro/${user.uid}`}>Mi perfil</NavLink>}
               {isAdmin && <NavLink to="/secreto/editor">Nuevo post</NavLink>}
               {isAdmin && <NavLink to="/secreto/ajustes">Panel del blog</NavLink>}
