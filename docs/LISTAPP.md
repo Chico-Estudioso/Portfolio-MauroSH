@@ -47,6 +47,45 @@ Documento `categories/listapp` en producción:
 Las reglas de Firestore siguen siendo la única barrera de seguridad: un miembro pendiente o
 baneado no puede leer ni escribir.
 
+## ListApp web (`/secreto/listapp`)
+
+La zona secreta del portfolio incluye un apartado propio de ListApp que usa la misma sesión y
+cuenta que el rincón secreto (no hay un registro separado). Tiene pestañas para **Objetivos**,
+**Notas**, **Recetas**, **Menú semanal**, **Proyectos IA** (con plantillas), **Guías** y
+**Copia y sincronización**. Los adjuntos de notas y las fotos de recetas solo viven en la app
+Android; al importar un backup se conservan sus rutas locales pero no se suben archivos.
+
+### Datos por usuario (`listapp/{uid}`)
+
+| Campo       | Tipo   | Descripción                                             |
+| ----------- | ------ | ------------------------------------------------------- |
+| `uid`       | string | UID de la cuenta; debe coincidir con el documento.      |
+| `payload`   | string | Backup JSON unificado de ListApp (formato v7).          |
+| `updatedAt` | int    | Milisegundos desde epoch de la última sincronización.   |
+| `updatedBy` | string | UID que realizó la escritura.                           |
+
+`updatedAt` se envía como `integerValue` en Firestore REST.
+
+Reglas de `firestore.rules`:
+
+- El **dueño** puede leer, crear, actualizar y borrar su documento `listapp/{uid}`
+  (`isMember() && request.auth.uid == uid`).
+- El **admin** (claim `role: admin`) cuenta como miembro activo aunque no tenga ficha, así que
+  puede leer cualquier documento y escribir/borrar el suyo.
+- Campos cerrados: solo `uid`, `payload`, `updatedAt` y `updatedBy`; `payload` no vacío y como
+  máximo **800 KB UTF-8** para dejar margen bajo el límite de 1 MiB por documento.
+- La API key pública sigue siendo la misma y las reglas son la única barrera de seguridad.
+
+### Sincronización con la app Android
+
+- En ListApp, *Ajustes → Cuenta web y foro ListApp → Sincronización con ListApp web* tiene
+  **Subir a la web** (escribe `listapp/{uid}` con el backup actual) y **Descargar de la web**
+  (carga el `payload` y reemplaza los datos locales de todos los módulos).
+- La sincronización es **manual** para no pisar cambios sin querer. Los adjuntos no se suben
+  y las rutas locales existentes se conservan si el archivo sigue en el móvil.
+- En la web los cambios se autoguardan con un pequeño retardo (y hay botón manual); la copia
+  también se puede exportar/importar como JSON desde la pestaña de copia.
+
 ## Dónde se configura en la app
 
 En ListApp, `data/PortfolioApi.kt` contiene el proyecto, la categoría y la API key pública

@@ -1,0 +1,424 @@
+/* ListApp dentro del rincón secreto. Solo tokens del tema. */
+
+.listapp {
+  display: grid;
+  gap: var(--space-6);
+  padding-block: var(--space-4) var(--space-8);
+}
+
+.listapp__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.listapp__kicker {
+  margin: 0 0 var(--space-1);
+  color: var(--color-highlight);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.listapp__intro {
+  max-width: 42rem;
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.listapp__sync {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: end;
+}
+
+.listapp__sync-status {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.listapp__sync-actions,
+.listapp__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.listapp__tabs {
+  gap: var(--space-3);
+}
+
+.listapp__info {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-weight: 600;
+}
+
+.listapp__summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listapp-summary {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  text-align: center;
+}
+
+.listapp-summary strong {
+  color: var(--color-heading);
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.listapp-summary span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.listapp-tab {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.listapp-tab__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.listapp-tab__header h2,
+.listapp-tab__header h3 {
+  margin: 0;
+}
+
+.listapp-list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listapp-card {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+.listapp-card.is-done {
+  opacity: 0.75;
+}
+
+.listapp-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.listapp-card__title {
+  color: var(--color-heading);
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  letter-spacing: var(--letter-spacing-display);
+  text-align: left;
+  text-decoration: none;
+}
+
+.listapp-card.is-done .listapp-card__title {
+  text-decoration: line-through;
+}
+
+.listapp-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.listapp-card__preview {
+  margin: 0;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.listapp-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.listapp-button-small {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-sm);
+}
+
+.listapp-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+}
+
+.listapp-badge--high {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.listapp-badge--low {
+  color: var(--color-text-muted);
+}
+
+.listapp-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.listapp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.listapp-tag {
+  color: var(--color-link);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.listapp-subtasks,
+.listapp-ingredients,
+.listapp-steps {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.listapp-ingredients {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: 0;
+  list-style: none;
+}
+
+.listapp-subtasks .is-done,
+.listapp-ingredients .is-done,
+.listapp-steps .is-done {
+  text-decoration: line-through;
+  opacity: 0.75;
+}
+
+.listapp-empty,
+.listapp-muted {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.listapp-form {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.listapp-form__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-3);
+}
+
+.listapp-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.listapp-fieldset {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.listapp-fieldset legend {
+  padding-inline: var(--space-1);
+  font-weight: 700;
+}
+
+.listapp-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+.listapp-checklist-editor {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listapp-checklist-editor li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.listapp-inline-add input,
+.listapp-inline-add select,
+.listapp-checklist-editor input:not([type='checkbox']) {
+  flex: 1 1 12rem;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-text);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.listapp-inline-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.listapp-detail {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.listapp-detail h2,
+.listapp-detail h3 {
+  margin: 0;
+}
+
+.listapp-detail__section {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.listapp-pre {
+  margin: 0;
+  padding: var(--space-3);
+  overflow-x: auto;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.listapp-transcript {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--color-accent);
+}
+
+.listapp-transcript p {
+  margin: 0;
+}
+
+.listapp-template summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.listapp-topic-section {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.listapp-topic {
+  margin: 0;
+  color: var(--color-highlight);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.listapp-week {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listapp-day {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+.listapp-day__title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  text-transform: capitalize;
+}
+
+.listapp-day__entries {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listapp-day__entries li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.listapp-dialog {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 32rem;
+}
+
+@media (width <= 40rem) {
+  .listapp__sync {
+    justify-items: start;
+  }
+}

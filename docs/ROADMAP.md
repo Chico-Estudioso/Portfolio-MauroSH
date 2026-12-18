@@ -218,6 +218,18 @@ Fin). La pestaña va en la URL (`?pestana=`).
 - La app ListApp incluye pantalla de cuenta web y foro ListApp (listar hilos, leerlos
   renderizados en Markdown, responder y abrir hilos nuevos).
 
+### 6f. ListApp web y sincronización ✅ (`fase-6f-listapp-web`)
+
+- Nuevo apartado **ListApp** dentro de `/secreto` (`/secreto/listapp`) con la misma sesión del
+  portfolio: Objetivos, Notas, Recetas, Menú semanal, Proyectos IA y plantillas, Guías y
+  Copia y sincronización (exportar/importar JSON, autoguardado y recarga manual).
+- Datos por usuario en Firestore `listapp/{uid}` con el backup JSON unificado (`payload`,
+  `updatedAt`, `updatedBy`, límite 800 KB UTF-8) y reglas de dueño/admin; tests de reglas
+  nuevos en `tests/rules/listapp.test.ts`.
+- Sincronización manual Android ↔ web en la app (subir/descargar copia); corregido el falso
+  «pendiente de aprobación» para cuentas admin en el login de ListApp.
+- Documentado el modelo y la sincronización en `docs/LISTAPP.md`.
+
 **Fase 6 completa.**
 
 ## Cuentas: formas de entrar ✅ (`fase-7-cuentas`)
