@@ -26,6 +26,10 @@ Proyecto: **portfolio-maurosh**. Esto solo hay que hacerlo una vez.
    > La config web no es secreta (acaba en el navegador), pero `.env.local` igualmente no se
    > sube. Lo que nunca debe salir de tu máquina son las **claves de servicio** (Admin SDK).
 
+> **App Android ListApp:** comparte el mismo proyecto y cuenta. Su integración (categoría
+> `ListApp` del foro, API key pública, cabecera `Referer` y llamadas REST) está documentada en
+> [docs/LISTAPP.md](LISTAPP.md).
+
 ## 2. Activar Firestore
 
 1. Menú lateral > **Compilación > Firestore Database > Crear base de datos**.

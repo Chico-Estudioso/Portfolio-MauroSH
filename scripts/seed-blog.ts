@@ -24,6 +24,7 @@ const categories = [
   { slug: 'ejemplo-codigo', name: 'Código (ejemplo)', suit: '♦', order: 3 },
   { slug: 'ejemplo-random', name: 'Random (ejemplo)', suit: '♣', order: 4 },
   { slug: 'ejemplo-juegos', name: 'Estantería de juegos (ejemplo)', suit: '🃏', order: 5 },
+  { slug: 'listapp', name: 'ListApp', suit: '♦', order: 6 },
 ]
 
 const day = (n: number) => Timestamp.fromDate(new Date(Date.UTC(2026, 0, n, 10)))
@@ -110,6 +111,8 @@ const PERMISOS = {
 const PERMISOS_POR_CATEGORIA: Record<string, Partial<typeof PERMISOS>> = {
   'ejemplo-random': { type: 'foro', whoPosts: 'members', review: false },
   'ejemplo-juegos': { type: 'estanteria' },
+  // Categoría real del foro usada por la app Android ListApp (con revisión previa).
+  listapp: { type: 'foro', whoPosts: 'members', review: true },
 }
 const kindOf = (categoryId: string) => {
   const type = PERMISOS_POR_CATEGORIA[categoryId]?.type ?? 'blog'

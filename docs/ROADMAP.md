@@ -31,7 +31,8 @@ Lo que necesita una acción tuya (se revisa en cada fase):
 - [ ] **Storage (opcional, no hace falta):** los archivos siguen en Firestore a 0 €. Si algún
       día se quiere, `npm run migrate:media` y `firebase deploy --only storage`.
 - [x] **`memberEsp` = VIP** (o `members/{uid}.vip`); sus permisos extra llegan con la fase 6.
-- [ ] **Crear las categorías reales del blog** en `/secreto/ajustes`.
+- [x] **Crear las categorías reales del blog** en `/secreto/ajustes` (incluida **ListApp**,
+      tipo foro, palo ♦, abierta a miembros con revisión previa).
 - [ ] **Fechas de DAW** por confirmar (puestas sep 2022 – jun 2024).
 
 ## Fase 0 — Base del repo ✅
@@ -205,6 +206,17 @@ Fin). La pestaña va en la URL (`?pestana=`).
   - un hilo con revisión se aprueba y cuenta en las stats;
   - una medalla especial avisa en vivo al miembro;
   - quitar una reacción se ve al momento.
+
+### 6e. Categoría ListApp y enlace con la app ✅ (`fase-6e-listapp`)
+
+- Creada en producción la categoría de foro **ListApp** (`categories/listapp`, palo ♦, solo
+  miembros, hilos de miembros con revisión previa y comentarios de miembros), con la misma
+  estética y permisos del foro; también se siembra en el emulador con `npm run seed:blog`.
+- Documentada la integración con la app Android en `docs/LISTAPP.md`: inicio de sesión con
+  Firebase Auth REST (misma cuenta del portfolio), lectura de hilos y respuestas con Firestore
+  REST y creación de hilos que quedan `pending` hasta que el admin los aprueba.
+- La app ListApp incluye pantalla de cuenta web y foro ListApp (listar hilos, leerlos
+  renderizados en Markdown, responder y abrir hilos nuevos).
 
 **Fase 6 completa.**
 

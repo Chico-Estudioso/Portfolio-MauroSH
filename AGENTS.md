@@ -66,5 +66,6 @@ React + Vite + TypeScript, React Router, Firebase (Auth, Firestore, Hosting), Fi
 - docs/CONTENT.md -> datos reales (CV, estudios...)
 - docs/DESIGN.md -> paleta y estilo
 - docs/FIREBASE_SETUP.md -> configuración de la consola de Firebase
+- docs/LISTAPP.md -> integración de la app Android ListApp con el foro (Auth/Firestore REST)
 - docs/SECURITY.md -> checklist de seguridad
 - docs/COSTES.md -> presupuesto y freno de gasto (Blaze)
