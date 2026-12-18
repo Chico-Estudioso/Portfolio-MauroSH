@@ -8,16 +8,16 @@ de Firebase (la misma API key restringida del proyecto web) y las reglas de Fire
 
 Documento `categories/listapp` en producción:
 
-| Campo         | Valor                  |
-| ------------- | ---------------------- |
-| `name`        | `ListApp`              |
-| `slug`        | `listapp`              |
-| `suit`        | `♦`                    |
-| `type`        | `foro`                 |
-| `audience`    | `members`              |
-| `whoPosts`    | `members`              |
+| Campo         | Valor                      |
+| ------------- | -------------------------- |
+| `name`        | `ListApp`                  |
+| `slug`        | `listapp`                  |
+| `suit`        | `♦`                        |
+| `type`        | `foro`                     |
+| `audience`    | `members`                  |
+| `whoPosts`    | `members`                  |
 | `review`      | `true` (pasan a `pending`) |
-| `whoComments` | `members`              |
+| `whoComments` | `members`                  |
 
 `npm run seed:blog` crea la misma categoría en el emulador local.
 
