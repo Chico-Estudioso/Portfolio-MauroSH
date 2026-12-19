@@ -72,7 +72,9 @@ export function NotesTab({ backup, onChange }: NotesTabProps) {
       )}
 
       {notes.length === 0 && !creating ? (
-        <p className="listapp-empty">No hay notas todavía. Las que crees aquí aparecerán en la app.</p>
+        <p className="listapp-empty">
+          No hay notas todavía. Las que crees aquí aparecerán en la app.
+        </p>
       ) : (
         <ul className="listapp-list">
           {notes.map((note) => (
@@ -114,7 +116,9 @@ export function NotesTab({ backup, onChange }: NotesTabProps) {
                     )
                   )}
                   {note.attachments.length > 0 && (
-                    <p className="listapp-muted">📎 {note.attachments.length} adjunto(s) (solo en la app)</p>
+                    <p className="listapp-muted">
+                      📎 {note.attachments.length} adjunto(s) (solo en la app)
+                    </p>
                   )}
                   {note.tags.length > 0 && (
                     <p className="listapp-tags">
@@ -214,7 +218,11 @@ function NoteForm({
   }
 
   return (
-    <form className="listapp-form" onSubmit={handleSubmit} aria-label={initial ? 'Editar nota' : 'Nueva nota'}>
+    <form
+      className="listapp-form"
+      onSubmit={handleSubmit}
+      aria-label={initial ? 'Editar nota' : 'Nueva nota'}
+    >
       <div className="field">
         <label htmlFor="note-title">Título</label>
         <input

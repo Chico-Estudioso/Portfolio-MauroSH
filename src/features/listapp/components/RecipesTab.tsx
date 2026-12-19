@@ -87,7 +87,9 @@ export function RecipesTab({ backup, onChange }: RecipesTabProps) {
   }
 
   if (editingId || creating || (selected && editingId)) {
-    const initial = editingId ? backup.recipes.find((item) => item.id === editingId) ?? null : null
+    const initial = editingId
+      ? (backup.recipes.find((item) => item.id === editingId) ?? null)
+      : null
     return (
       <div className="listapp-tab">
         <div className="listapp-tab__header">
@@ -271,10 +273,18 @@ function RecipeDetail({
           <button type="button" className="button listapp-button-small" onClick={onToggleFavorite}>
             {recipe.favorite ? '⭐ Quitar favorita' : '☆ Favorita'}
           </button>
-          <button type="button" className="button button--primary listapp-button-small" onClick={onEdit}>
+          <button
+            type="button"
+            className="button button--primary listapp-button-small"
+            onClick={onEdit}
+          >
             Editar
           </button>
-          <button type="button" className="button button--danger listapp-button-small" onClick={onDelete}>
+          <button
+            type="button"
+            className="button button--danger listapp-button-small"
+            onClick={onDelete}
+          >
             Eliminar
           </button>
         </div>
@@ -284,7 +294,9 @@ function RecipeDetail({
         <h2>{recipe.title || 'Receta sin título'}</h2>
         {recipe.description.trim() !== '' && <p>{recipe.description}</p>}
         <p className="listapp-card__meta">
-          <span>🍳 Cocinada {recipe.cookCount} {recipe.cookCount === 1 ? 'vez' : 'veces'}</span>
+          <span>
+            🍳 Cocinada {recipe.cookCount} {recipe.cookCount === 1 ? 'vez' : 'veces'}
+          </span>
           <span>Última vez: {formatDateTime(recipe.lastCookedAt)}</span>
           {recipe.servings && <span>👥 {recipe.servings}</span>}
           {recipe.prepTime && <span>⏱ {recipe.prepTime}</span>}
@@ -292,7 +304,11 @@ function RecipeDetail({
           {recipe.difficulty && <span>{recipe.difficulty}</span>}
         </p>
         <div className="listapp-card__actions">
-          <button type="button" className="button button--primary listapp-button-small" onClick={onMarkCooked}>
+          <button
+            type="button"
+            className="button button--primary listapp-button-small"
+            onClick={onMarkCooked}
+          >
             Marcar como cocinada
           </button>
         </div>
@@ -449,7 +465,11 @@ function RecipeForm({
   }
 
   return (
-    <form className="listapp-form" onSubmit={handleSubmit} aria-label={initial ? 'Editar receta' : 'Nueva receta'}>
+    <form
+      className="listapp-form"
+      onSubmit={handleSubmit}
+      aria-label={initial ? 'Editar receta' : 'Nueva receta'}
+    >
       <div className="field">
         <label htmlFor="recipe-title">Título</label>
         <input

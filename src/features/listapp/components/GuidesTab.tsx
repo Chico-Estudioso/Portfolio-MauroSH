@@ -100,7 +100,7 @@ export function GuidesTab({ backup, onChange }: GuidesTabProps) {
       )
     }
 
-    const initial = editingId ? backup.guides.find((item) => item.id === editingId) ?? null : null
+    const initial = editingId ? (backup.guides.find((item) => item.id === editingId) ?? null) : null
     return (
       <div className="listapp-tab">
         <div className="listapp-tab__header">
@@ -286,7 +286,11 @@ function GuideForm({
   }
 
   return (
-    <form className="listapp-form" onSubmit={handleSubmit} aria-label={initial ? 'Editar guía' : 'Nueva guía'}>
+    <form
+      className="listapp-form"
+      onSubmit={handleSubmit}
+      aria-label={initial ? 'Editar guía' : 'Nueva guía'}
+    >
       <div className="listapp-form__row">
         <div className="field">
           <label htmlFor="guide-topic">Tema</label>

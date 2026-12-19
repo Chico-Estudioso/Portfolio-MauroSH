@@ -112,11 +112,16 @@ export function GoalsTab({ backup, onChange }: GoalsTabProps) {
       )}
 
       {goals.length === 0 && !creating ? (
-        <p className="listapp-empty">Todavía no hay objetivos. Crea el primero o sincroniza la app.</p>
+        <p className="listapp-empty">
+          Todavía no hay objetivos. Crea el primero o sincroniza la app.
+        </p>
       ) : (
         <ul className="listapp-list">
           {goals.map((goal) => (
-            <li key={goal.id} className={goal.completed ? 'card listapp-card is-done' : 'card listapp-card'}>
+            <li
+              key={goal.id}
+              className={goal.completed ? 'card listapp-card is-done' : 'card listapp-card'}
+            >
               {editingId === goal.id ? (
                 <GoalForm
                   key={goal.id}
@@ -139,7 +144,9 @@ export function GoalsTab({ backup, onChange }: GoalsTabProps) {
                         }}
                         aria-label={`Marcar «${goal.title || 'objetivo'}» como completado`}
                       />
-                      <span className="listapp-card__title">{goal.title || 'Objetivo sin título'}</span>
+                      <span className="listapp-card__title">
+                        {goal.title || 'Objetivo sin título'}
+                      </span>
                     </label>
                     <span className={`listapp-badge listapp-badge--${goal.priority.toLowerCase()}`}>
                       {GOAL_PRIORITY_LABEL[goal.priority]}
@@ -219,9 +226,7 @@ function GoalForm({
   const [dueDate, setDueDate] = useState(dateInputValue(initial?.dueDate ?? null))
   const [recurrence, setRecurrence] = useState<GoalRecurrence>(initial?.recurrence ?? 'NONE')
   const [tags, setTags] = useState(tagsToText(initial?.tags ?? []))
-  const [subtasks, setSubtasks] = useState<ListAppSubtask[]>(
-    initial?.subtasks ?? [],
-  )
+  const [subtasks, setSubtasks] = useState<ListAppSubtask[]>(initial?.subtasks ?? [])
   const [newSubtask, setNewSubtask] = useState('')
 
   function addSubtask() {
@@ -268,7 +273,11 @@ function GoalForm({
   }
 
   return (
-    <form className="listapp-form" onSubmit={handleSubmit} aria-label={initial ? 'Editar objetivo' : 'Nuevo objetivo'}>
+    <form
+      className="listapp-form"
+      onSubmit={handleSubmit}
+      aria-label={initial ? 'Editar objetivo' : 'Nuevo objetivo'}
+    >
       <div className="field">
         <label htmlFor="goal-title">Título</label>
         <input

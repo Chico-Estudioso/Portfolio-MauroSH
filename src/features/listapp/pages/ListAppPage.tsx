@@ -25,10 +25,7 @@ type TabId = (typeof TABS)[number]['id']
 
 const isTab = (value: string | null): value is TabId => TABS.some((tab) => tab.id === value)
 
-type LoadState =
-  | { status: 'loading' }
-  | { status: 'error'; message: string }
-  | { status: 'ready' }
+type LoadState = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready' }
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error'
 
@@ -167,10 +164,7 @@ export function ListAppPage() {
   }
 
   const handleReload = () => {
-    if (
-      dirty &&
-      !window.confirm('Hay cambios sin guardar en la nube. ¿Descartarlos y recargar?')
-    ) {
+    if (dirty && !window.confirm('Hay cambios sin guardar en la nube. ¿Descartarlos y recargar?')) {
       return
     }
     setInfo(null)
@@ -258,7 +252,8 @@ export function ListAppPage() {
           <h1 id="listapp-title">ListApp</h1>
           <p className="listapp__intro">
             Tu espacio de ListApp dentro del rincón secreto. Usa la misma cuenta que en la app
-            Android: lo que guardes aquí se sincroniza con el móvil en <code>listapp/{'{uid}'}</code>.
+            Android: lo que guardes aquí se sincroniza con el móvil en{' '}
+            <code>listapp/{'{uid}'}</code>.
             {isAdmin && ' Como admin tienes acceso aunque tu ficha no esté aprobada.'}
           </p>
         </div>
@@ -391,8 +386,8 @@ export function ListAppPage() {
                 <h3>Copias JSON</h3>
                 <p className="field__help">
                   El mismo formato de backup de la app Android. Exporta o importa para pasar tus
-                  datos entre dispositivos. Los adjuntos (fotos, audios y archivos) solo viven en
-                  el móvil.
+                  datos entre dispositivos. Los adjuntos (fotos, audios y archivos) solo viven en el
+                  móvil.
                 </p>
                 <div className="listapp-card__actions">
                   <button type="button" className="button button--primary" onClick={handleExport}>

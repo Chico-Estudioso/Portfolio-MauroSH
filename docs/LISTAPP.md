@@ -57,12 +57,12 @@ Android; al importar un backup se conservan sus rutas locales pero no se suben a
 
 ### Datos por usuario (`listapp/{uid}`)
 
-| Campo       | Tipo   | Descripción                                             |
-| ----------- | ------ | ------------------------------------------------------- |
-| `uid`       | string | UID de la cuenta; debe coincidir con el documento.      |
-| `payload`   | string | Backup JSON unificado de ListApp (formato v7).          |
-| `updatedAt` | int    | Milisegundos desde epoch de la última sincronización.   |
-| `updatedBy` | string | UID que realizó la escritura.                           |
+| Campo       | Tipo   | Descripción                                           |
+| ----------- | ------ | ----------------------------------------------------- |
+| `uid`       | string | UID de la cuenta; debe coincidir con el documento.    |
+| `payload`   | string | Backup JSON unificado de ListApp (formato v7).        |
+| `updatedAt` | int    | Milisegundos desde epoch de la última sincronización. |
+| `updatedBy` | string | UID que realizó la escritura.                         |
 
 `updatedAt` se envía como `integerValue` en Firestore REST.
 
@@ -78,7 +78,7 @@ Reglas de `firestore.rules`:
 
 ### Sincronización con la app Android
 
-- En ListApp, *Ajustes → Cuenta web y foro ListApp → Sincronización con ListApp web* tiene
+- En ListApp, _Ajustes → Cuenta web y foro ListApp → Sincronización con ListApp web_ tiene
   **Subir a la web** (escribe `listapp/{uid}` con el backup actual) y **Descargar de la web**
   (carga el `payload` y reemplaza los datos locales de todos los módulos).
 - La sincronización es **manual** para no pisar cambios sin querer. Los adjuntos no se suben
