@@ -83,9 +83,7 @@ function ProjectsSection({ backup, onChange }: AiProjectsTabProps) {
     if (selectedId === id) setSelectedId(null)
   }
 
-  const selected = selectedId
-    ? backup.aiProjects.find((item) => item.id === selectedId)
-    : undefined
+  const selected = selectedId ? backup.aiProjects.find((item) => item.id === selectedId) : undefined
 
   if (selected && !editingId && !creating) {
     const templates = backup.aiTemplates.filter((template) =>
@@ -218,7 +216,7 @@ function ProjectsSection({ backup, onChange }: AiProjectsTabProps) {
 
   if (editingId || creating) {
     const initial = editingId
-      ? backup.aiProjects.find((item) => item.id === editingId) ?? null
+      ? (backup.aiProjects.find((item) => item.id === editingId) ?? null)
       : null
     return (
       <ProjectForm
@@ -256,7 +254,9 @@ function ProjectsSection({ backup, onChange }: AiProjectsTabProps) {
         </button>
       </div>
       {projects.length === 0 ? (
-        <p className="listapp-empty">Todavía no hay proyectos IA. Crea uno aquí o sincroniza la app.</p>
+        <p className="listapp-empty">
+          Todavía no hay proyectos IA. Crea uno aquí o sincroniza la app.
+        </p>
       ) : (
         <ul className="listapp-list">
           {projects.map((project) => {
@@ -343,9 +343,7 @@ function ProjectForm({
   const [newStep, setNewStep] = useState('')
   const [ideas, setIdeas] = useState((initial?.ideas ?? []).join('\n'))
   const [templateIds, setTemplateIds] = useState<string[]>(initial?.structureTemplateIds ?? [])
-  const [transcripts, setTranscripts] = useState<ListAppTranscript[]>(
-    initial?.transcripts ?? [],
-  )
+  const [transcripts, setTranscripts] = useState<ListAppTranscript[]>(initial?.transcripts ?? [])
   const [newTranscript, setNewTranscript] = useState('')
 
   function addStep() {
@@ -407,7 +405,11 @@ function ProjectForm({
   }
 
   return (
-    <form className="listapp-form" onSubmit={handleSubmit} aria-label={initial ? 'Editar proyecto' : 'Nuevo proyecto'}>
+    <form
+      className="listapp-form"
+      onSubmit={handleSubmit}
+      aria-label={initial ? 'Editar proyecto' : 'Nuevo proyecto'}
+    >
       <div className="listapp-form__row">
         <div className="field">
           <label htmlFor="project-title">Título</label>
@@ -680,7 +682,7 @@ function TemplatesSection({ backup, onChange }: AiProjectsTabProps) {
 
   if (editingId || creating) {
     const initial = editingId
-      ? backup.aiTemplates.find((item) => item.id === editingId) ?? null
+      ? (backup.aiTemplates.find((item) => item.id === editingId) ?? null)
       : null
     return (
       <TemplateForm
@@ -698,7 +700,9 @@ function TemplatesSection({ backup, onChange }: AiProjectsTabProps) {
   return (
     <>
       <div className="listapp-tab__header">
-        <p className="field__help">Plantillas de estructura y prompts reutilizables en proyectos.</p>
+        <p className="field__help">
+          Plantillas de estructura y prompts reutilizables en proyectos.
+        </p>
         <button
           type="button"
           className="button button--primary"
@@ -717,7 +721,9 @@ function TemplatesSection({ backup, onChange }: AiProjectsTabProps) {
           {backup.aiTemplates.map((template) => (
             <li key={template.id} className="card listapp-card">
               <div className="listapp-card__head">
-                <span className="listapp-card__title">{template.title || 'Plantilla sin título'}</span>
+                <span className="listapp-card__title">
+                  {template.title || 'Plantilla sin título'}
+                </span>
               </div>
               <pre className="listapp-pre">{template.content.slice(0, 600)}</pre>
               <div className="listapp-card__actions">
@@ -783,7 +789,11 @@ function TemplateForm({
   }
 
   return (
-    <form className="listapp-form" onSubmit={handleSubmit} aria-label={initial ? 'Editar plantilla' : 'Nueva plantilla'}>
+    <form
+      className="listapp-form"
+      onSubmit={handleSubmit}
+      aria-label={initial ? 'Editar plantilla' : 'Nueva plantilla'}
+    >
       <div className="field">
         <label htmlFor="template-title">Título</label>
         <input
