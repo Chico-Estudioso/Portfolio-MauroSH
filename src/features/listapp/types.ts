@@ -5,8 +5,11 @@
 
 export const LISTAPP_FORMAT = 'listapp-backup'
 export const LISTAPP_VERSION = 7
-/** Límite prudente (en bytes UTF-8) para que el documento de Firestore no pase de 1 MiB. */
-export const LISTAPP_PAYLOAD_LIMIT = 800_000
+/**
+ * Límite en bytes UTF-8 del payload. Firestore admite como máximo 1 MiB por documento,
+ * así que 1 MB de payload deja margen para `uid`, `updatedAt` y `updatedBy`.
+ */
+export const LISTAPP_PAYLOAD_LIMIT = 1_000_000
 
 export type GoalPriority = 'LOW' | 'MEDIUM' | 'HIGH'
 export type GoalRecurrence = 'NONE' | 'DAILY' | 'WEEKLY'

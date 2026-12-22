@@ -574,7 +574,7 @@ service cloud.firestore {
         && request.resource.data.updatedBy == request.auth.uid
         && request.resource.data.payload is string
         && request.resource.data.payload.size() > 0
-        && request.resource.data.payload.size() <= 900000
+        && request.resource.data.payload.size() <= 1000000
         && request.resource.data.updatedAt is int
         && request.resource.data.updatedAt > 0;
       allow delete: if isAdmin() || (isMember() && request.auth.uid == uid);

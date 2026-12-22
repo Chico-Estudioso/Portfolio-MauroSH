@@ -73,7 +73,8 @@ Reglas de `firestore.rules`:
 - El **admin** (claim `role: admin`) cuenta como miembro activo aunque no tenga ficha, así que
   puede leer cualquier documento y escribir/borrar el suyo.
 - Campos cerrados: solo `uid`, `payload`, `updatedAt` y `updatedBy`; `payload` no vacío y como
-  máximo **800 KB UTF-8** para dejar margen bajo el límite de 1 MiB por documento.
+  máximo **1 MB UTF-8 (1.000.000 bytes)** para dejar margen bajo el límite de 1 MiB por
+  documento de Firestore (ampliado desde 800 KB en la release 0.16.0 de ListApp).
 - La API key pública sigue siendo la misma y las reglas son la única barrera de seguridad.
 
 ### Sincronización con la app Android
