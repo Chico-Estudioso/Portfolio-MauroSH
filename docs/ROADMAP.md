@@ -224,8 +224,8 @@ Fin). La pestaña va en la URL (`?pestana=`).
   portfolio: Objetivos, Notas, Recetas, Menú semanal, Proyectos IA y plantillas, Guías y
   Copia y sincronización (exportar/importar JSON, autoguardado y recarga manual).
 - Datos por usuario en Firestore `listapp/{uid}` con el backup JSON unificado (`payload`,
-  `updatedAt`, `updatedBy`, límite 800 KB UTF-8) y reglas de dueño/admin; tests de reglas
-  nuevos en `tests/rules/listapp.test.ts`.
+  `updatedAt`, `updatedBy`, límite 1 MB UTF-8 ampliado desde 800 KB en la 0.16.0 de ListApp)
+  y reglas de dueño/admin; tests de reglas nuevos en `tests/rules/listapp.test.ts`.
 - Sincronización manual Android ↔ web en la app (subir/descargar copia); corregido el falso
   «pendiente de aprobación» para cuentas admin en el login de ListApp.
 - Documentado el modelo y la sincronización en `docs/LISTAPP.md`.

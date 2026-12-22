@@ -105,6 +105,15 @@ describe('listapp: lectura y escritura por usuario', () => {
     await assertSucceeds(setDoc(doc(admin(), 'listapp/mauro'), listAppDoc(ADMIN)))
   })
 
+  it('acepta un payload cerca del límite de 1 MB', async () => {
+    await assertSucceeds(
+      setDoc(
+        doc(user('activo'), 'listapp/activo'),
+        listAppDoc('activo', { payload: 'x'.repeat(1_000_000) }),
+      ),
+    )
+  })
+
   it('rechaza campos extra y payloads demasiado grandes', async () => {
     await assertFails(
       setDoc(doc(user('activo'), 'listapp/activo'), listAppDoc('activo', { extra: true })),
@@ -112,7 +121,7 @@ describe('listapp: lectura y escritura por usuario', () => {
     await assertFails(
       setDoc(
         doc(user('activo'), 'listapp/activo'),
-        listAppDoc('activo', { payload: 'x'.repeat(900_001) }),
+        listAppDoc('activo', { payload: 'x'.repeat(1_000_001) }),
       ),
     )
     await assertFails(

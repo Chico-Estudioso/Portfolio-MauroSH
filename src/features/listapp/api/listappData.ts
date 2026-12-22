@@ -30,7 +30,7 @@ export async function saveListAppData(
 ): Promise<number> {
   if (new TextEncoder().encode(payload).length > LISTAPP_PAYLOAD_LIMIT) {
     throw new Error(
-      'Los datos de ListApp ocupan demasiado para guardarlos en la nube (máximo 800 KB).',
+      'Los datos de ListApp ocupan demasiado para guardarlos en la nube (máximo 1 MB).',
     )
   }
   await setDoc(listAppDoc(uid), {
